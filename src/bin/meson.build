@@ -1,6 +1,7 @@
 executable('explore',
   'explore_main.c',
   'explore_pane.c',
+  'explore_search.c',
   'explore_open_with.c',
   'explore_places.c',
   'explore_clipboard.c',

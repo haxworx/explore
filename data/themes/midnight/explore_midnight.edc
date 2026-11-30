@@ -20,4 +20,5 @@
 #define EXPLORE_MUTED 150 167 194 255
 #define EXPLORE_CHROME 19 26 42 255
 #define EXPLORE_EDGE 48 65 91 255
+#define EXPLORE_THEME_ICON "explore_compass.svg"
 #include "../explore_theme.edc"

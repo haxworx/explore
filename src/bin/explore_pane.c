@@ -141,7 +141,7 @@ explore_pane_selected(void *data, Evas_Object *obj EINA_UNUSED, void *event_info
    explore_status_set(pane->window, file->trash_origin ? file->trash_origin : file->name);
 }
 
-static void
+void
 explore_open_path(Explore_Pane *pane, const char *path, Eina_Bool directory)
 {
    const char *args[] = { "xdg-open", path, NULL };

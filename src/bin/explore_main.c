@@ -710,6 +710,7 @@ explore_theme_content(Explore_Window *window)
                                  "explore/about", NULL);
    explore_transfers_toolbar_update(window);
    explore_transfers_retheme(window);
+   explore_find_retheme(window);
    elm_layout_part_cursor_set(window->browser, "bar", "sb_h_double_arrow");
    elm_layout_part_cursor_set(window->split, "bar", "sb_h_double_arrow");
 }
@@ -872,6 +873,18 @@ explore_search(void *data, Evas_Object *button EINA_UNUSED, void *event EINA_UNU
 }
 
 static void
+explore_search_names(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA_UNUSED)
+{
+   explore_find_show(data, EINA_FALSE);
+}
+
+static void
+explore_search_contents(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA_UNUSED)
+{
+   explore_find_show(data, EINA_TRUE);
+}
+
+static void
 explore_window_shortcut(void *data, Evas *canvas EINA_UNUSED,
                         Evas_Object *obj EINA_UNUSED, void *event)
 {
@@ -882,7 +895,10 @@ explore_window_shortcut(void *data, Evas *canvas EINA_UNUSED,
    if (!strcasecmp(key->keyname, "f"))
      {
         key->event_flags |= EVAS_EVENT_FLAG_ON_HOLD;
-        explore_pane_filter_show(window->active);
+        if (evas_key_modifier_is_set(key->modifiers, "Shift"))
+          explore_find_show(window, EINA_TRUE);
+        else
+          explore_pane_filter_show(window->active);
      }
    else if (!strcasecmp(key->keyname, "n") && window->service &&
             !evas_key_modifier_is_set(key->modifiers, "Shift"))
@@ -917,6 +933,8 @@ explore_toolbar_actions(void *data, Evas_Object *button, void *event EINA_UNUSED
      explore_context_item(window, menu, "plus", _("New Window"), explore_new_window, window, EINA_TRUE);
    explore_context_item(window, menu, "home", _("Home Folder"), explore_home_go, window, EINA_TRUE);
    explore_context_item(window, menu, "refresh", _("Refresh"), explore_refresh, window, EINA_TRUE);
+   explore_context_item(window, menu, "search", _("Find Files…"), explore_search_names, window, EINA_TRUE);
+   explore_context_item(window, menu, "search", _("Find in Files…"), explore_search_contents, window, EINA_TRUE);
    elm_menu_item_separator_add(menu, NULL);
    snprintf(size_label, sizeof(size_label), _("Icon Size: %s"),
             _(explore_size_labels[window->settings.icon_size[window->view]]));
@@ -944,7 +962,7 @@ explore_window_build(Explore_Window *window, const char *path)
 {
    Elm_Object_Item *views[3];
    const char *home;
-   Evas_Modifier_Mask control;
+   Evas_Modifier_Mask control, shift;
    Eina_Bool shortcuts_bound;
 
    home = eina_environment_home_get();
@@ -993,7 +1011,10 @@ explore_window_build(Explore_Window *window, const char *path)
    elm_object_part_content_set(window->split, "right", window->panes[1].box);
    window->active = &window->panes[0];
    control = evas_key_modifier_mask_get(evas_object_evas_get(window->win), "Control");
-   shortcuts_bound = evas_object_key_grab(window->win, "f", control, 0, EINA_FALSE);
+   shift = evas_key_modifier_mask_get(evas_object_evas_get(window->win), "Shift");
+   shortcuts_bound = evas_object_key_grab(window->win, "f", control, shift, EINA_FALSE);
+   shortcuts_bound |= evas_object_key_grab(window->win, "f", control | shift, 0, EINA_FALSE);
+   shortcuts_bound |= evas_object_key_grab(window->win, "F", control | shift, 0, EINA_FALSE);
    if (window->service)
      shortcuts_bound |= evas_object_key_grab(window->win, "n", control, 0, EINA_FALSE);
    if (shortcuts_bound)
@@ -1081,6 +1102,7 @@ explore_window_deleted(void *data, Evas *evas EINA_UNUSED,
    explore_job_cancel(&window->settings_job);
    if (window->theme_chooser) evas_object_del(window->theme_chooser);
    if (window->about_window) evas_object_del(window->about_window);
+   if (window->find_window) evas_object_del(window->find_window);
    if (window->theme_job) ecore_job_del(window->theme_job);
    if (window->theme_config_handler) ecore_event_handler_del(window->theme_config_handler);
    while (window->details)

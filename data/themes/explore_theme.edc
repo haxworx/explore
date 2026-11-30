@@ -382,6 +382,28 @@ collections {
          }
       }
    }
+   group { name: "explore/theme_icon";
+      parts {
+         part { name: "edge"; type: RECT; mouse_events: 0;
+            description { state: "default" 0.0;
+               aspect: 1 1; aspect_preference: BOTH;
+               color: EXPLORE_ACCENT;
+            }
+         }
+         part { name: "panel"; type: RECT; mouse_events: 0; scale: 1;
+            description { state: "default" 0.0; offset_scale: 1;
+               rel.to: "edge"; rel1.offset: 1 1; rel2.offset: -2 -2;
+               color: EXPLORE_PANEL;
+            }
+         }
+         part { name: "glyph"; type: VECTOR; mouse_events: 0; scale: 1;
+            description { state: "default" 0.0; offset_scale: 1;
+               rel.to: "panel"; rel1.offset: 1 1; rel2.offset: -2 -2;
+               image.normal: EXPLORE_THEME_ICON;
+            }
+         }
+      }
+   }
    #include "explore_theme_preview.edc"
 #ifdef EXPLORE_RETRO
    EXPLORE_PLACES(EXPLORE_PLACE_GROUP)

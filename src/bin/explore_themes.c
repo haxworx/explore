@@ -117,17 +117,29 @@ explore_theme_item_text(void *data, Evas_Object *list EINA_UNUSED, const char *p
 }
 
 static Evas_Object *
-explore_theme_item_spacer(void *data EINA_UNUSED, Evas_Object *list, const char *part)
+explore_theme_item_icon(void *data, Evas_Object *list, const char *part)
 {
    Explore_Theme_Chooser *chooser = evas_object_data_get(list, "explore.theme_chooser");
-   Evas_Object *spacer;
+   const Explore_Theme *theme = data;
+   Evas_Object *icon;
+   char *path;
+   int size;
 
    if (strcmp(part, "elm.swallow.icon")) return NULL;
-   spacer = evas_object_rectangle_add(evas_object_evas_get(list));
-   if (!spacer) return NULL;
-   evas_object_color_set(spacer, 0, 0, 0, 0);
-   evas_object_size_hint_min_set(spacer, 1, explore_list_icon_size(chooser->owner, EXPLORE_LIST));
-   return spacer;
+   path = explore_theme_path(chooser->owner, theme->name);
+   icon = elm_image_add(list);
+   if (icon && !(path && elm_image_file_set(icon, path, "explore/theme_icon")))
+     {
+        evas_object_del(icon);
+        icon = explore_icon_add(chooser->owner, list, "palette");
+     }
+   free(path);
+   if (!icon) return NULL;
+
+   size = explore_list_icon_size(chooser->owner, EXPLORE_LIST);
+   evas_object_size_hint_min_set(icon, size, size);
+   evas_object_size_hint_max_set(icon, size, size);
+   return icon;
 }
 
 static void
@@ -144,7 +156,7 @@ explore_theme_chooser_items(Explore_Theme_Chooser *chooser)
    if (!style) return;
    style->item_style = explore_list_item_style(owner);
    style->func.text_get = explore_theme_item_text;
-   style->func.content_get = explore_theme_item_spacer;
+   style->func.content_get = explore_theme_item_icon;
    elm_genlist_clear(chooser->list);
    elm_object_style_set(chooser->list, custom ? "explore/rails" : "default");
    for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_themes); i++)

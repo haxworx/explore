@@ -15,29 +15,32 @@
 #include <unistd.h>
 
 static Eina_Bool
-explore_trash_directory(const char *path, Eina_Bool create)
+explore_trash_directory(const char *path, Eina_Bool create, mode_t disallowed)
 {
    struct stat info;
 
    if (create && mkdir(path, 0700) && errno != EEXIST) return EINA_FALSE;
    return !lstat(path, &info) && S_ISDIR(info.st_mode) &&
-          info.st_uid == getuid() && !(info.st_mode & 0077);
+          info.st_uid == getuid() && !(info.st_mode & disallowed);
 }
 
 static Eina_Bool
-explore_trash_ready(const char *root, Eina_Bool create)
+explore_trash_ready(const char *root, Eina_Bool create, Eina_Bool home)
 {
    char *files, *info;
    Eina_Bool ready;
+   /* The home trash may already exist with standard directory permissions. */
+   mode_t disallowed = home ? 0022 : 0077;
 
-   if (!explore_trash_directory(root, create)) return EINA_FALSE;
+   if (!explore_trash_directory(root, create, disallowed)) return EINA_FALSE;
    if (asprintf(&files, "%s/files", root) < 0) return EINA_FALSE;
    if (asprintf(&info, "%s/info", root) < 0)
      {
         free(files);
         return EINA_FALSE;
      }
-   ready = explore_trash_directory(files, create) && explore_trash_directory(info, create);
+   ready = explore_trash_directory(files, create, disallowed) &&
+           explore_trash_directory(info, create, disallowed);
    free(files);
    free(info);
    return ready;
@@ -75,7 +78,7 @@ explore_trash_volume(const char *mount, Eina_Bool shared, Eina_Bool create)
    else if (asprintf(&root, "%s%s.Trash-%u", mount, !strcmp(mount, "/") ? "" : "/",
                      (unsigned int)getuid()) < 0) root = NULL;
 
-   if (root && !explore_trash_ready(root, create))
+   if (root && !explore_trash_ready(root, create, EINA_FALSE))
      {
         free(root);
         root = NULL;
@@ -151,7 +154,7 @@ explore_trash_roots(void)
 
    roots = NULL;
    home = explore_trash_home(EINA_FALSE);
-   if (home && explore_trash_ready(home, EINA_FALSE))
+   if (home && explore_trash_ready(home, EINA_FALSE, EINA_TRUE))
      roots = explore_trash_root_add(roots, home);
    else free(home);
    mounts = setmntent("/proc/self/mounts", "r");
@@ -250,7 +253,7 @@ explore_trash_put(const char *path)
    root = explore_trash_home(EINA_TRUE);
    error = EXDEV;
    if (root && !stat(efreet_data_home_get(), &target) && source.st_dev == target.st_dev)
-     error = explore_trash_ready(root, EINA_TRUE) ? explore_trash_put_in(path, root, NULL) : EACCES;
+     error = explore_trash_ready(root, EINA_TRUE, EINA_TRUE) ? explore_trash_put_in(path, root, NULL) : EACCES;
    free(root);
    if (error != EXDEV) return error;
 

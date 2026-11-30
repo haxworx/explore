@@ -19,4 +19,5 @@
 #define EXPLORE_MUTED 103 117 111 255
 #define EXPLORE_CHROME 238 232 219 255
 #define EXPLORE_EDGE 199 190 173 255
+#define EXPLORE_THEME_ICON "explore_palette.svg"
 #include "../explore_theme.edc"

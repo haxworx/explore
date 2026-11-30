@@ -30,4 +30,5 @@
 #define EXPLORE_MUTED 185 197 214 255
 #define EXPLORE_CHROME 9 12 19 255
 #define EXPLORE_EDGE 255 117 101 255
+#define EXPLORE_THEME_ICON "explore_split.svg"
 #include "../explore_theme.edc"

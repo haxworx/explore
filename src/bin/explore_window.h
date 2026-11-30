@@ -57,7 +57,7 @@ struct Explore_Window
    Evas_Object *dock_focused;
    Evas_Object *places, *drop_marker, *drop_target;
    Evas_Object *back, *forward, *up, *split, *context, *controls;
-   Evas_Object *search_button;
+   Evas_Object *search_button, *find_window;
    Evas_Object *view_menu, *theme_chooser;
    Eina_List *details;
    Explore_Job *favorite_job, *settings_job, *transfer_job, *delete_job;
@@ -120,6 +120,9 @@ void explore_item_classes_init(Explore_Window *window);
 void explore_pane_init(Explore_Window *window, Explore_Pane *pane);
 void explore_pane_filter_show(Explore_Pane *pane);
 void explore_pane_filter_toggle(Explore_Pane *pane);
+void explore_find_retheme(Explore_Window *window);
+void explore_find_show(Explore_Window *window, Eina_Bool contents);
+void explore_open_path(Explore_Pane *pane, const char *path, Eina_Bool directory);
 void explore_pane_status(Explore_Pane *pane);
 void explore_pane_refresh(Explore_Pane *pane);
 void explore_pane_select_all(Explore_Pane *pane);

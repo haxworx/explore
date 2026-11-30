@@ -9,4 +9,5 @@
 #define EXPLORE_INK 229 233 236 255
 #define EXPLORE_MUTED 147 156 164 255
 #define EXPLORE_CHROME 34 36 40 255
+#define EXPLORE_THEME_ICON "explore_folder.svg"
 #include "../explore_theme.edc"
