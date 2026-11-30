@@ -1,19 +1,41 @@
 group { name: "elm/button/base/default"; inherit: "explore/button/base"; }
 
-group { name: "elm/button/base/explore/window"; inherit: "elm/button/base/default"; min: 30 30;
+group { name: "elm/button/base/explore/window"; inherit: "elm/button/base/default";
+#ifdef EXPLORE_TITLE_BUTTON_SIZE
+   min: EXPLORE_TITLE_BUTTON_SIZE EXPLORE_TITLE_BUTTON_SIZE;
+#else
+   min: 30 30;
+#endif
    parts {
+      part { name: "elm.text";
+         description { state: "default" 0.0; visible: 0; text.min: 0 0;
+            rel1.offset: 0 0;
+            rel2.offset: -1 -1;
+         }
+         description { state: "with_icon" 0.0; visible: 0; text.min: 0 0;
+            rel1.offset: 0 0;
+            rel2.offset: -1 -1;
+         }
+      }
       part { name: "elm.swallow.content";
          description { state: "default" 0.0;
 #ifdef EXPLORE_ELARO_CHROME
-            rel1.offset: 5 5;
-            rel2.offset: -6 -6;
+            rel1.offset: 4 4;
+            rel2.offset: -5 -5;
 #else
             rel1.offset: 0 0;
             rel2.offset: -1 -1;
 #endif
          }
       }
-#ifdef EXPLORE_ELARO_CHROME
+#ifdef EXPLORE_RENDERED_CONTROLS
+      part { name: "face"; type: RECT; insert_after: "elm.swallow.content";
+         description { state: "default" 0.0; color: 0 0 0 0; }
+         description { state: "hover" 0.0; color: 255 255 255 40; }
+         description { state: "pressed" 0.0; color: 0 0 0 56; }
+         description { state: "disabled" 0.0; color: 0 0 0 0; }
+      }
+#elif defined(EXPLORE_ELARO_CHROME)
       part { name: "face"; type: RECT;
          description { state: "default" 0.0; color: 0 0 0 0; }
          description { state: "hover" 0.0; color: EXPLORE_EDGE; }
@@ -22,11 +44,30 @@ group { name: "elm/button/base/explore/window"; inherit: "elm/button/base/defaul
       }
 #else
       part { name: "face";
-         description { state: "default" 0.0; color: 255 255 255 0; }
+         description { state: "default" 0.0;
+#ifdef EXPLORE_BEVELED_CONTROLS
+            color: 255 255 255 255;
+#else
+            color: 255 255 255 0;
+#endif
+         }
          description { state: "hover" 0.0; color: 255 255 255 255; }
          description { state: "pressed" 0.0; color: 255 255 255 255; }
       }
 #endif
+   }
+}
+
+group { name: "elm/button/base/explore/header/menu";
+   inherit: "elm/button/base/explore/window";
+   min: EXPLORE_HEADER_MENU_SIZE EXPLORE_HEADER_MENU_SIZE;
+   parts {
+      part { name: "elm.swallow.content";
+         description { state: "default" 0.0;
+            rel1.offset: 0 0;
+            rel2.offset: -1 -1;
+         }
+      }
    }
 }
 

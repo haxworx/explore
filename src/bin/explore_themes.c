@@ -16,6 +16,7 @@ const Explore_Theme explore_themes[EXPLORE_THEME_COUNT] = {
    { "metallo", "Metallo" },
    { "rephormed", "Rephormed" },
    { "silver-surfer", "Silver Surfer" },
+   { "photon", "Photon" },
 };
 
 typedef struct

@@ -215,6 +215,8 @@ explore_delete_confirm(Explore_Pane *pane, const char *path, const struct stat *
    char *message;
    unsigned int count;
 
+   if (action == EXPLORE_FILE_TRASH_DELETE &&
+       (!pane->path || strcmp(pane->path, EXPLORE_TRASH_PATH))) return;
    window = pane->window;
    if (explore_transfers_busy(window) || explore_file_mutations_busy(window))
      {
@@ -228,8 +230,6 @@ explore_delete_confirm(Explore_Pane *pane, const char *path, const struct stat *
    if (!dialog) return;
    dialog->window = window;
    dialog->action = action;
-   if (action == EXPLORE_FILE_DELETE && pane->path && !strcmp(pane->path, EXPLORE_TRASH_PATH))
-     dialog->action = EXPLORE_FILE_TRASH_DELETE;
    EINA_LIST_FOREACH(items, node, item)
      {
         const Explore_File *file;

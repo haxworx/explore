@@ -149,6 +149,10 @@ explore_chrome_control_icon(Evas_Object *button, const char *file, const char *g
 {
    Evas_Object *icon = elm_object_content_get(button);
    int size = ELM_SCALE_SIZE(compact ? 17 : 22);
+   int button_width;
+
+   evas_object_size_hint_max_get(button, &button_width, NULL);
+   if (button_width > 0 && size > button_width) size = button_width;
 
    if (!icon)
      {
@@ -190,7 +194,8 @@ explore_chrome_sync(void *data, Evas_Object *window, void *event EINA_UNUSED)
      }
    if (surface)
      {
-        inset = maximized || !elm_win_borderless_get(window) ? 0 : 12;
+        inset = maximized || !elm_win_borderless_get(window) ||
+                elm_layout_data_get(layout, "flush_frame") ? 0 : 12;
 
         if (inset && elm_layout_data_get(layout, "retro_artwork"))
           ecore_evas_shadow_geometry_set(surface, 3, 3, 4, 4);
@@ -367,8 +372,9 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
       "explore/icon/minimize", "explore/icon/maximize", "explore/icon/close"
    };
    Eina_List *buttons;
-   Evas_Object *button;
-
+   Evas_Object *button, *spacer;
+   const char *theme_button_size, *theme_close_gap;
+   int button_size, configured_size, close_gap = 0;
    unsigned int index;
    Eina_Bool custom, retro, close_style;
 
@@ -378,6 +384,8 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
    elm_win_borderless_set(window, custom);
    elm_win_alpha_set(window, custom);
    explore_chrome_background_set(window, layout, !custom);
+   spacer = evas_object_data_del(controls, "explore.close_spacer");
+   if (spacer) evas_object_del(spacer);
    if (!custom)
      {
         evas_object_hide(controls);
@@ -385,14 +393,33 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
         return;
      }
 
+   button_size = retro ? 25 : 30;
+   theme_button_size = elm_layout_data_get(layout, "title_button_size");
+   if (theme_button_size && sscanf(theme_button_size, "%d", &configured_size) == 1 &&
+       configured_size > 0)
+     button_size = configured_size;
+   theme_close_gap = elm_layout_data_get(layout, "close_gap");
+   if (theme_close_gap && sscanf(theme_close_gap, "%d", &configured_size) == 1 &&
+       configured_size > 0)
+     close_gap = ELM_SCALE_SIZE(configured_size);
    buttons = elm_box_children_get(controls);
    index = 0;
 
    EINA_LIST_FREE(buttons, button)
      {
-        int size = ELM_SCALE_SIZE(retro ? 25 : 30);
+        int size = ELM_SCALE_SIZE(button_size);
         const char *style = "explore/window";
 
+        if (close_gap && index == EINA_C_ARRAY_LENGTH(groups) - 1)
+          {
+             spacer = evas_object_rectangle_add(evas_object_evas_get(controls));
+             evas_object_size_hint_min_set(spacer, close_gap, 0);
+             evas_object_color_set(spacer, 0, 0, 0, 0);
+             evas_object_pass_events_set(spacer, EINA_TRUE);
+             elm_box_pack_before(controls, spacer, button);
+             evas_object_data_set(controls, "explore.close_spacer", spacer);
+             evas_object_show(spacer);
+          }
         if (close_style && index == EINA_C_ARRAY_LENGTH(groups) - 1)
           style = "explore/close";
         else if (retro) style = "explore/window/compact";

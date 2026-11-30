@@ -225,7 +225,7 @@ explore_context_delete(void *data, Evas_Object *obj EINA_UNUSED, void *event EIN
 
    pane = data;
    window = pane->window;
-   explore_delete_confirm(pane, window->context_path, &window->context_info, EXPLORE_FILE_DELETE);
+   explore_delete_confirm(pane, window->context_path, &window->context_info, EXPLORE_FILE_TRASH_DELETE);
 }
 
 static void
@@ -370,7 +370,6 @@ explore_context_show(void *data, Evas_Object *obj, void *event_info)
 
    elm_menu_item_separator_add(menu, NULL);
    explore_context_item(window, menu, "trash", _("Move to Trash"), explore_context_trash, pane, can_remove);
-   explore_context_item(window, menu, "delete", _("Delete Permanently…"), explore_context_delete, pane, can_remove);
    elm_menu_item_separator_add(menu, NULL);
    explore_context_item(window, menu, "properties", _("Properties"), explore_context_properties, window, single);
    evas_object_show(menu);

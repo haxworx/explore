@@ -165,14 +165,12 @@ explore_file_operation_run(void *data, Ecore_Thread *thread)
      op->error = errno;
    else if (current.st_dev != op->info.st_dev || current.st_ino != op->info.st_ino)
      op->error = ESTALE;
-   else if (op->action == EXPLORE_FILE_DELETE)
-     op->error = ecore_thread_check(thread) ? ECANCELED : explore_remove_tree(op->path);
    else if (op->action == EXPLORE_FILE_TRASH)
      op->error = explore_trash_put(op->path);
    else if (op->action == EXPLORE_FILE_RESTORE)
      op->error = explore_trash_restore_to_origin(op->path, &op->destination);
    else if (op->action == EXPLORE_FILE_TRASH_DELETE)
-     op->error = explore_trash_remove(op->path);
+     op->error = ecore_thread_check(thread) ? ECANCELED : explore_trash_remove(op->path);
    else if (op->action == EXPLORE_FILE_RENAME)
      op->error = explore_file_rename(op);
    else

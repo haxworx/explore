@@ -140,7 +140,13 @@ group { name: "elm/button/base/explore/toolbar"; inherit: "explore/button/base";
          }
       }
       part { name: "face";
-         description { state: "default" 0.0; color: 255 255 255 0; }
+         description { state: "default" 0.0;
+#ifdef EXPLORE_BEVELED_CONTROLS
+            color: 255 255 255 255;
+#else
+            color: 255 255 255 0;
+#endif
+         }
          description { state: "hover" 0.0; color: 255 255 255 255; }
          description { state: "pressed" 0.0; color: 255 255 255 255; }
          description { state: "disabled" 0.0; color: 255 255 255 0; }

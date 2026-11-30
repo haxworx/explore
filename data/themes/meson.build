@@ -36,3 +36,5 @@ retro_edje_command = '"$1" -id "$2" -id "$3" -id "$4" "$5" "$6" && chmod a+r "$6
 foreach theme : ['metallo', 'rephormed', 'silver-surfer']
   subdir(theme)
 endforeach
+
+subdir('photon')

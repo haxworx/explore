@@ -10,7 +10,7 @@
 #include <unistd.h>
 
 /* Keep the IDs already stored in explore.eet when the picker changes order. */
-static const int explore_theme_ids[EXPLORE_THEME_COUNT] = { 0, 1, 2, 7, 9, 10 };
+static const int explore_theme_ids[EXPLORE_THEME_COUNT] = { 0, 1, 2, 7, 9, 10, 11 };
 
 static int
 explore_settings_theme_index(int id)

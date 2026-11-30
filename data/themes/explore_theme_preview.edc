@@ -1,9 +1,55 @@
 // A sample window assembled from each theme's own artwork and palette.
+#ifdef EXPLORE_CUSTOM
+#define SAMPLE_HEADER_HEIGHT EXPLORE_HEADER_HEIGHT
+#ifdef EXPLORE_RETRO
+#define SAMPLE_CONTROL_ICON_INSET 4
+#else
+#if EXPLORE_TITLE_BUTTON_SIZE > 22
+#define SAMPLE_CONTROL_ICON_INSET ((EXPLORE_TITLE_BUTTON_SIZE - 22) / 2)
+#else
+#define SAMPLE_CONTROL_ICON_INSET 0
+#endif
+#endif
+#ifdef EXPLORE_RENDERED_CONTROLS
+#define SAMPLE_CONTROL_TOP ((SAMPLE_HEADER_HEIGHT - EXPLORE_TITLE_BUTTON_SIZE) / 2 + 1)
+#define SAMPLE_MENU_Y_OFFSET 1
+#else
+#define SAMPLE_CONTROL_TOP ((SAMPLE_HEADER_HEIGHT - EXPLORE_TITLE_BUTTON_SIZE) / 2)
+#define SAMPLE_MENU_Y_OFFSET 0
+#endif
+#define SAMPLE_CONTROL_BOTTOM (SAMPLE_CONTROL_TOP + EXPLORE_TITLE_BUTTON_SIZE - 1)
+#define SAMPLE_CONTROL_LEFT(INDEX, GAP) (-EXPLORE_CONTROL_INSET - INDEX * EXPLORE_TITLE_BUTTON_SIZE - GAP)
+#define SAMPLE_CONTROL_RIGHT(INDEX, GAP) (SAMPLE_CONTROL_LEFT(INDEX, GAP) + EXPLORE_TITLE_BUTTON_SIZE - 1)
+#define SAMPLE_ACTIONS_BOUNDS \
+   rel1 { relative: 0 0; offset: EXPLORE_HEADER_MENU_X ((SAMPLE_HEADER_HEIGHT - EXPLORE_HEADER_MENU_SIZE) / 2 + SAMPLE_MENU_Y_OFFSET); } \
+   rel2 { relative: 0 0; offset: (EXPLORE_HEADER_MENU_X + EXPLORE_HEADER_MENU_SIZE - 1) ((SAMPLE_HEADER_HEIGHT + EXPLORE_HEADER_MENU_SIZE) / 2 - 1 + SAMPLE_MENU_Y_OFFSET); }
+#else
+#define SAMPLE_HEADER_HEIGHT 32
+#define SAMPLE_CONTROL_ICON_INSET 0
+#define SAMPLE_CONTROL_TOP 5
+#define SAMPLE_CONTROL_BOTTOM 25
+#endif
+
+#if defined(EXPLORE_BEVELED_CONTROLS) && !defined(EXPLORE_RENDERED_CONTROLS)
+#define SAMPLE_CONTROL_FACE(NAME, LEFT, RIGHT) \
+   part { name: NAME".face"; type: IMAGE; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; \
+         rel1 { relative: 1 0; offset: LEFT SAMPLE_CONTROL_TOP; } \
+         rel2 { relative: 1 0; offset: RIGHT SAMPLE_CONTROL_BOTTOM; } \
+         image.normal: "explore_button.svg"; image.border: 18 18 18 18; \
+         image.border_scale: 1; image.border_scale_by: .5; \
+      } \
+   }
+#else
+#define SAMPLE_CONTROL_FACE(NAME, LEFT, RIGHT)
+#endif
+
 #define SAMPLE_CONTROL(NAME, SOURCE, LEFT, RIGHT) \
+   SAMPLE_CONTROL_FACE(NAME, LEFT, RIGHT) \
    part { name: NAME; type: GROUP; source: SOURCE; mouse_events: 0; scale: 1; \
       description { state: "default" 0.0; offset_scale: 1; \
-         rel1 { relative: 1 0; offset: LEFT 5; } \
-         rel2 { relative: 1 0; offset: RIGHT 25; } \
+         rel1 { relative: 1 0; offset: (LEFT + SAMPLE_CONTROL_ICON_INSET) (SAMPLE_CONTROL_TOP + SAMPLE_CONTROL_ICON_INSET); } \
+         rel2 { relative: 1 0; offset: (RIGHT - SAMPLE_CONTROL_ICON_INSET) (SAMPLE_CONTROL_BOTTOM - SAMPLE_CONTROL_ICON_INSET); } \
       } \
    }
 
@@ -60,6 +106,29 @@
       } \
    }
 
+#ifdef EXPLORE_PREVIEW_LIST
+#define SAMPLE_LIST_ROW(NAME, ICON, LABEL, INDEX, BACKGROUND) \
+   part { name: NAME".row"; type: RECT; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; color: BACKGROUND; \
+         rel1 { to: "files"; relative: 0 0; offset: 1 (INDEX * 20 + 1); } \
+         rel2 { to: "files"; relative: 1 0; offset: -2 (INDEX * 20 + 20); } \
+      } \
+   } \
+   part { name: NAME".icon"; type: GROUP; source: ICON; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; \
+         rel1 { to: NAME".row"; relative: 0 0; offset: 2 0; } \
+         rel2 { to: NAME".row"; relative: 0 1; offset: 21 -1; } \
+      } \
+   } \
+   part { name: NAME".text"; type: TEXT; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK; \
+         rel1 { to: NAME".row"; offset: 24 0; } \
+         rel2 { to: NAME".row"; offset: -4 -1; } \
+         text { text: LABEL; font: EXPLORE_UI_FONT; size: 10; align: 0 .5; ellipsis: 1; } \
+      } \
+   }
+#endif
+
 #ifdef EXPLORE_RETRO
 #define SAMPLE_PLACE(NAME, Y, FILE, LABEL) \
    part { name: NAME".plate"; type: IMAGE; mouse_events: 0; scale: 1; \
@@ -84,11 +153,7 @@ group { name: "explore/theme_preview"; min: 292 168;
 #ifdef EXPLORE_CUSTOM
       part { name: "frame"; type: IMAGE; mouse_events: 0;
          description { state: "default" 0.0; image.normal: "explore_frame.svg";
-#ifdef EXPLORE_RETRO
             EXPLORE_FRAME_SLICES
-#else
-            image.border: 24 24 24 24; image.border_scale: 1; image.border_scale_by: .65;
-#endif
          }
       }
 #else
@@ -100,7 +165,7 @@ group { name: "explore/theme_preview"; min: 292 168;
       part { name: "banner"; type: IMAGE; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1;
             rel1.offset: 5 0;
-            rel2 { relative: 1 0; offset: -6 32; }
+            rel2 { relative: 1 0; offset: -6 (SAMPLE_HEADER_HEIGHT - 2); }
             image.normal: "explore_banner.svg"; color: 255 255 255 175;
             aspect: 6.66667 6.66667; aspect_preference: BOTH;
             align: .72 .5;
@@ -108,9 +173,14 @@ group { name: "explore/theme_preview"; min: 292 168;
       }
 #endif
       part { name: "title"; type: TEXT; mouse_events: 0; scale: 1;
-         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_TITLE_INK;
+#ifdef EXPLORE_CUSTOM
+            rel1.offset: 36 0;
+            rel2 { relative: 1 0; offset: (SAMPLE_CONTROL_LEFT(3, EXPLORE_CLOSE_GAP) - 4) (SAMPLE_HEADER_HEIGHT - 1); }
+#else
             rel1.offset: 12 0;
-            rel2 { relative: 1 0; offset: -85 31; }
+            rel2 { relative: 1 0; offset: -85 (SAMPLE_HEADER_HEIGHT - 1); }
+#endif
             text {
 #ifdef EXPLORE_RETRO
                text: EXPLORE_TITLE;
@@ -120,19 +190,57 @@ group { name: "explore/theme_preview"; min: 292 168;
 #ifdef EXPLORE_RETRO
                font: EXPLORE_TITLE_FONT; size: 10; align: EXPLORE_TITLE_ALIGN .5; ellipsis: 1;
 #else
-               font: EXPLORE_TITLE_FONT; size: 12; align: 0 .5; ellipsis: 1;
+               font: EXPLORE_TITLE_FONT; size: EXPLORE_TITLE_SIZE; align: EXPLORE_TITLE_ALIGNMENT .5; ellipsis: 1;
 #endif
             }
          }
       }
-#ifdef EXPLORE_RETRO
-      SAMPLE_CONTROL("minimize", "explore/icon/minimize", -65, -49)
-      SAMPLE_CONTROL("maximize", "explore/icon/maximize", -45, -29)
-      SAMPLE_CONTROL("close", "explore/icon/close", -25, -9)
+#ifdef EXPLORE_CUSTOM
+#if defined(EXPLORE_BEVELED_CONTROLS) && !defined(EXPLORE_RENDERED_CONTROLS)
+      part { name: "actions.face"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            SAMPLE_ACTIONS_BOUNDS
+            image.normal: "explore_button.svg"; image.border: 18 18 18 18;
+            image.border_scale: 1; image.border_scale_by: .5;
+         }
+      }
+#endif
+#ifdef EXPLORE_RENDERED_CONTROLS
+      part { name: "header.bounds"; type: SPACER; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel2 { relative: 1 0; offset: -1 (SAMPLE_HEADER_HEIGHT - 1); }
+         }
+      }
+      EXPLORE_MENU_BANK("header.bounds")
+#endif
+      part { name: "actions"; type: GROUP; source: "explore/icon/menu"; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            SAMPLE_ACTIONS_BOUNDS
+         }
+      }
+#ifdef EXPLORE_RENDERED_CONTROLS
+      part { name: "controls.bank"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1 { relative: 1 0; offset: (SAMPLE_CONTROL_LEFT(3, EXPLORE_CLOSE_GAP) - 4) 2; }
+            rel2 { relative: 1 0; offset: -3 (SAMPLE_HEADER_HEIGHT - 1); }
+            image.normal: "explore_control_bank.svg";
+            image.border: 2 1 0 0; image.border_scale: 1;
+         }
+      }
+      part { name: "controls.divider"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: 144 144 144 255;
+            rel1 { relative: 1 0; offset: (SAMPLE_CONTROL_LEFT(1, 0) - 3) 2; }
+            rel2 { relative: 1 0; offset: (SAMPLE_CONTROL_LEFT(1, 0) - 3) (SAMPLE_HEADER_HEIGHT - 1); }
+         }
+      }
+#endif
+      SAMPLE_CONTROL("minimize", "explore/icon/minimize", SAMPLE_CONTROL_LEFT(3, EXPLORE_CLOSE_GAP), SAMPLE_CONTROL_RIGHT(3, EXPLORE_CLOSE_GAP))
+      SAMPLE_CONTROL("maximize", "explore/icon/maximize", SAMPLE_CONTROL_LEFT(2, EXPLORE_CLOSE_GAP), SAMPLE_CONTROL_RIGHT(2, EXPLORE_CLOSE_GAP))
+      SAMPLE_CONTROL("close", "explore/icon/close", SAMPLE_CONTROL_LEFT(1, 0), SAMPLE_CONTROL_RIGHT(1, 0))
 #else
-      SAMPLE_CONTROL("minimize", "explore/icon/minimize", -75, -55)
-      SAMPLE_CONTROL("maximize", "explore/icon/maximize", -51, -31)
-      SAMPLE_CONTROL("close", "explore/icon/close", -27, -7)
+      SAMPLE_CONTROL("minimize", "explore/icon/minimize", -74, -54)
+      SAMPLE_CONTROL("maximize", "explore/icon/maximize", -50, -30)
+      SAMPLE_CONTROL("close", "explore/icon/close", -26, -6)
 #endif
       part { name: "toolbar";
 #ifdef EXPLORE_RETRO
@@ -142,12 +250,11 @@ group { name: "explore/theme_preview"; min: 292 168;
 #endif
          mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1;
-#if defined(EXPLORE_RETRO) && EXPLORE_RETRO_BOTTOM
-            rel1 { relative: 0 1; offset: 8 -54; }
-            rel2.offset: -9 -26;
+#ifdef EXPLORE_CUSTOM
+            EXPLORE_TOOLBAR_BOUNDS("frame")
 #else
-            rel1.offset: 8 33;
-            rel2 { relative: 1 0; offset: -9 61; }
+            rel1.offset: 8 SAMPLE_HEADER_HEIGHT;
+            rel2 { relative: 1 0; offset: -9 (SAMPLE_HEADER_HEIGHT + 29); }
 #endif
 #ifdef EXPLORE_RETRO
             image.normal: "explore_toolbar.svg";
@@ -157,6 +264,14 @@ group { name: "explore/theme_preview"; min: 292 168;
 #endif
          }
       }
+#if defined(EXPLORE_CUSTOM) && !defined(EXPLORE_RETRO)
+      part { name: "toolbar.divider"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_TOOLBAR_DIVIDER;
+            rel1 { to: "toolbar"; relative: 0 1; offset: 0 0; }
+            rel2 { to: "toolbar"; relative: 1 1; offset: -1 0; }
+         }
+      }
+#endif
       SAMPLE_NAV("back", "explore/icon/back", 4, 23)
       SAMPLE_NAV("forward", "explore/icon/forward", 27, 46)
       SAMPLE_NAV("up", "explore/icon/up", 50, 69)
@@ -176,15 +291,18 @@ group { name: "explore/theme_preview"; min: 292 168;
          description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_PANEL;
 #ifdef EXPLORE_RETRO
 #if EXPLORE_RETRO_BOTTOM
-            rel1 { relative: .23 0; offset: 0 38; }
-            rel2.offset: -10 -58;
+            rel1 { relative: .23 0; offset: 0 SAMPLE_HEADER_HEIGHT; }
+            rel2 { to_y: "toolbar"; relative: 1 0; offset: -4 -1; }
 #else
-            rel1 { relative: .23 0; offset: 0 66; }
-            rel2.offset: -10 -25;
+            rel1 { to_y: "toolbar"; relative: .23 1; offset: 0 0; }
+            rel2.offset: -4 (-EXPLORE_STATUS_HEIGHT - 1);
 #endif
             color: 255 255 255 255;
+#elif defined(EXPLORE_CUSTOM)
+            rel1 { to_y: "toolbar"; relative: 0 1; offset: 5 1; }
+            rel2.offset: -6 (-EXPLORE_STATUS_HEIGHT - 1);
 #else
-            rel1.offset: 9 66;
+            rel1 { to_y: "toolbar"; relative: 0 1; offset: 9 0; }
             rel2.offset: -10 -25;
 #endif
          }
@@ -203,6 +321,11 @@ group { name: "explore/theme_preview"; min: 292 168;
       SAMPLE_PLACE("favorites", 52, "explore_sidebar_heading.svg", "Favorites")
       SAMPLE_PLACE("project", 77, "explore_sidebar_active.svg", "Projects")
 #endif
+#ifdef EXPLORE_PREVIEW_LIST
+      SAMPLE_LIST_ROW("folder", "explore/icon/folder", "Documents", 0, EXPLORE_SELECTED)
+      SAMPLE_LIST_ROW("image", "explore/icon/photo", "reference.png", 1, EXPLORE_PANEL)
+      SAMPLE_LIST_ROW("document", "explore/icon/file", "notes.txt", 2, EXPLORE_PANEL)
+#else
       part { name: "selection";
 #ifdef EXPLORE_CUSTOM
          type: IMAGE;
@@ -231,16 +354,22 @@ group { name: "explore/theme_preview"; min: 292 168;
          }
       }
       SAMPLE_FILE("folder", "explore/icon/folder", "Documents", .17)
-#ifdef EXPLORE_RETRO
+#if defined(EXPLORE_RETRO) || defined(EXPLORE_PHOTO_ICON)
       SAMPLE_FILE("image", "explore/icon/photo", "reference.png", .5)
 #else
       SAMPLE_FILE("image", "explore/icon/file", "reference.png", .5)
 #endif
       SAMPLE_FILE("document", "explore/icon/file", "notes.txt", .83)
+#endif
       part { name: "status"; type: TEXT; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
+#ifdef EXPLORE_CUSTOM
+            rel1 { relative: 0 1; offset: 4 (-EXPLORE_STATUS_HEIGHT); }
+            rel2.offset: -5 -1;
+#else
             rel1 { relative: 0 1; offset: 9 -23; }
             rel2.offset: -10 -3;
+#endif
             text { text: "3 items"; font: EXPLORE_UI_FONT; size: 10; align: .5 .5; }
          }
       }
@@ -266,5 +395,6 @@ group { name: "explore/theme_preview"; min: 292 168;
 #undef SAMPLE_NAV
 #undef SAMPLE_NAV_FACE
 #undef SAMPLE_FILE
+#undef SAMPLE_LIST_ROW
 #undef SAMPLE_CAPTION_TYPE
 #undef SAMPLE_CAPTION_STYLE

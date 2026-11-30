@@ -848,7 +848,10 @@ explore_pane_transfer_key(void *data, Evas *canvas EINA_UNUSED,
    shift = evas_key_modifier_is_set(key->modifiers, "Shift");
    trash = pane->path && !strcmp(pane->path, EXPLORE_TRASH_PATH);
    if (!strcmp(key->keyname, "Delete"))
-     explore_delete_confirm(pane, NULL, NULL, shift || trash ? EXPLORE_FILE_DELETE : EXPLORE_FILE_TRASH);
+     {
+        if (trash) explore_delete_confirm(pane, NULL, NULL, EXPLORE_FILE_TRASH_DELETE);
+        else if (!shift) explore_delete_confirm(pane, NULL, NULL, EXPLORE_FILE_TRASH);
+     }
    else if (control && !strcasecmp(key->keyname, "a"))
      explore_pane_select_all(pane);
    else if (trash) return;
