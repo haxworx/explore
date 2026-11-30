@@ -19,7 +19,8 @@
 
 #include "explore_themes.h"
 
-static Eina_List *retired_windows;
+static Explore_Window *retired_windows;
+static Ecore_Job *retired_windows_job;
 
 Explore_Window *
 explore_service_window(Explore_Window *window)
@@ -834,6 +835,28 @@ explore_preview_update(void *data)
 }
 
 static void
+explore_retired_windows_free(void *data EINA_UNUSED)
+{
+   retired_windows_job = NULL;
+   while (retired_windows)
+     {
+        Explore_Window *window = retired_windows;
+        unsigned int i;
+
+        retired_windows = window->retired_next;
+        /* Item callbacks can run after the window's delete callback. */
+        for (i = 0; i < EINA_C_ARRAY_LENGTH(window->panes); i++)
+          explore_directory_free(window->panes[i].files);
+        elm_genlist_item_class_free(window->list_class);
+        elm_gengrid_item_class_free(window->grid_class);
+        free(window->context_path);
+        if (window->widget_theme) elm_theme_free(window->widget_theme);
+        free(window->theme);
+        free(window);
+     }
+}
+
+static void
 explore_window_deleted(void *data, Evas *evas EINA_UNUSED,
                        Evas_Object *obj, void *event_info EINA_UNUSED)
 {
@@ -884,8 +907,11 @@ explore_window_deleted(void *data, Evas *evas EINA_UNUSED,
    for (i = 0; i < EINA_C_ARRAY_LENGTH(window->panes); i++)
      explore_pane_clear(&window->panes[i]);
    explore_previews_free(window->previews);
-   retired_windows = eina_list_prepend(retired_windows, window);
+   window->retired_next = retired_windows;
+   retired_windows = window;
    if (!window->service->windows) elm_exit();
+   else if (!retired_windows_job)
+     retired_windows_job = ecore_job_add(explore_retired_windows_free, NULL);
 }
 
 static void
@@ -922,6 +948,14 @@ explore_window_open(Explore_Window *service, const char *path)
         return EINA_FALSE;
      }
    service->windows = eina_list_append(service->windows, window);
+   if (eina_list_last_data_get(service->windows) != window)
+     {
+        evas_object_del(window->win);
+        if (window->widget_theme) elm_theme_free(window->widget_theme);
+        free(window->theme);
+        free(window);
+        return EINA_FALSE;
+     }
    service->status_window = window;
    elm_win_title_set(window->win, "Explore");
    evas_object_data_set(window->win, "explore.confirm.close", window);
@@ -1094,20 +1128,8 @@ elm_main(int argc, char **argv)
         explore_transfers_close(&service);
         explore_job_cancel(&service.settings_job);
         explore_jobs_drain();
-        EINA_LIST_FREE(retired_windows, window)
-          {
-             unsigned int i;
-
-             /* Item callbacks can run after the window's delete callback. */
-             for (i = 0; i < EINA_C_ARRAY_LENGTH(window->panes); i++)
-               explore_directory_free(window->panes[i].files);
-             elm_genlist_item_class_free(window->list_class);
-             elm_gengrid_item_class_free(window->grid_class);
-             free(window->context_path);
-             if (window->widget_theme) elm_theme_free(window->widget_theme);
-             free(window->theme);
-             free(window);
-          }
+        if (retired_windows_job) ecore_job_del(retired_windows_job);
+        explore_retired_windows_free(NULL);
         if (!explore_settings_save(&service.settings))
           fprintf(stderr, _("Explore: could not save settings\n"));
         result = EXIT_SUCCESS;

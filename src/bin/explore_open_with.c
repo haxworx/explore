@@ -143,6 +143,7 @@ explore_open_with_add(Explore_Open_With *apps, const char *id,
                       Efreet_Desktop *desktop, Eina_Bool preferred)
 {
    Efreet_Desktop *existing;
+   Eina_List **entries;
 
    if (!strcmp(id, "explore.desktop") || eina_hash_find(apps->removed, id)) return;
    existing = eina_hash_find(apps->found, id);
@@ -150,8 +151,9 @@ explore_open_with_add(Explore_Open_With *apps, const char *id,
      {
         if (preferred && eina_list_data_find(apps->alternatives, existing))
           {
-             apps->alternatives = eina_list_remove(apps->alternatives, existing);
              apps->preferred = eina_list_append(apps->preferred, existing);
+             if (eina_list_last_data_get(apps->preferred) == existing)
+               apps->alternatives = eina_list_remove(apps->alternatives, existing);
           }
         return;
      }
@@ -163,10 +165,15 @@ explore_open_with_add(Explore_Open_With *apps, const char *id,
    if (desktop->try_exec && !ecore_file_app_installed(desktop->try_exec)) return;
    if (desktop->terminal && !explore_open_with_terminal()) return;
 
-   if (!eina_hash_add(apps->found, id, desktop)) return;
+   entries = preferred ? &apps->preferred : &apps->alternatives;
+   *entries = eina_list_append(*entries, desktop);
+   if (eina_list_last_data_get(*entries) != desktop) return;
+   if (!eina_hash_add(apps->found, id, desktop))
+     {
+        *entries = eina_list_remove_list(*entries, eina_list_last(*entries));
+        return;
+     }
    efreet_desktop_ref(desktop);
-   if (preferred) apps->preferred = eina_list_append(apps->preferred, desktop);
-   else apps->alternatives = eina_list_append(apps->alternatives, desktop);
 }
 
 static void

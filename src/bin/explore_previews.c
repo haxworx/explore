@@ -8,6 +8,8 @@
 
 #include "explore_process.h"
 
+#define EXPLORE_PREVIEW_STATE_LIMIT 4096
+
 typedef struct
 {
    const char *source, *target;
@@ -15,8 +17,7 @@ typedef struct
 
 typedef enum
 {
-   EXPLORE_PREVIEW_WAITING = 1,
-   EXPLORE_PREVIEW_READY,
+   EXPLORE_PREVIEW_READY = 1,
    EXPLORE_PREVIEW_FAILED
 } Explore_Preview_State;
 
@@ -24,7 +25,7 @@ struct Explore_Previews
 {
    char *directory;
    char *helper;
-   Eina_Hash *states;
+   Eina_Hash *states, *waiting;
    Eina_List *pending;
    Explore_Preview *current;
    Ecore_Exe *process;
@@ -41,6 +42,17 @@ explore_preview_free(Explore_Preview *preview)
    eina_stringshare_del(preview->source);
    eina_stringshare_del(preview->target);
    free(preview);
+}
+
+static void
+explore_preview_complete(Explore_Previews *previews, Explore_Preview *preview,
+                         Explore_Preview_State state)
+{
+   eina_hash_del_by_key(previews->waiting, preview->target);
+   if (eina_hash_population(previews->states) >= EXPLORE_PREVIEW_STATE_LIMIT)
+     eina_hash_free_buckets(previews->states);
+   eina_hash_add(previews->states, preview->target, (void *)state);
+   explore_preview_free(preview);
 }
 
 static Eina_Bool
@@ -72,11 +84,7 @@ explore_previews_advance(Explore_Previews *previews)
              previews->current = preview;
              previews->timeout = ecore_timer_add(10.0, explore_previews_timeout, previews);
           }
-        else
-          {
-             eina_hash_set(previews->states, preview->target, (void *)EXPLORE_PREVIEW_FAILED);
-             explore_preview_free(preview);
-          }
+        else explore_preview_complete(previews, preview, EXPLORE_PREVIEW_FAILED);
      }
 }
 
@@ -97,9 +105,8 @@ explore_previews_exited(void *data, int type EINA_UNUSED, void *event)
         previews->timeout = NULL;
      }
    ready = result->exited && !result->exit_code;
-   eina_hash_set(previews->states, previews->current->target,
-                 ready ? (void *)EXPLORE_PREVIEW_READY : (void *)EXPLORE_PREVIEW_FAILED);
-   explore_preview_free(previews->current);
+   explore_preview_complete(previews, previews->current,
+                            ready ? EXPLORE_PREVIEW_READY : EXPLORE_PREVIEW_FAILED);
    previews->current = NULL;
    previews->process = NULL;
    explore_previews_advance(previews);
@@ -119,14 +126,16 @@ explore_previews_new(const char *bin_dir, Explore_Previews_Cb changed, void *dat
    previews = calloc(1, sizeof(*previews));
    if (!previews) return NULL;
    previews->states = eina_hash_string_superfast_new(NULL);
+   previews->waiting = eina_hash_string_superfast_new(NULL);
    if (asprintf(&previews->directory, "%s/explore/thumbnails/v2", cache) < 0)
      previews->directory = NULL;
-   if (asprintf(&previews->helper, "%s/express_thumb", bin_dir) < 0) previews->helper = NULL;
+   if (asprintf(&previews->helper, "%s/explore_thumb", bin_dir) < 0) previews->helper = NULL;
    previews->changed = changed;
    previews->data = data;
    previews->handler = ecore_event_handler_add(ECORE_EXE_EVENT_DEL,
                                                explore_previews_exited, previews);
-   if (!previews->states || !previews->directory || !previews->helper || !previews->handler)
+   if (!previews->states || !previews->waiting || !previews->directory ||
+       !previews->helper || !previews->handler)
      {
         explore_previews_free(previews);
         return NULL;
@@ -150,16 +159,14 @@ explore_previews_request(Explore_Previews *previews, const Explore_File *file)
    if (file->thumbnail_ready) return file->thumbnail;
    state = eina_hash_find(previews->states, file->thumbnail);
    if (state == (void *)EXPLORE_PREVIEW_READY) return file->thumbnail;
-   if (state || eina_list_count(previews->pending) >= 48) return NULL;
-   if (!previews->process && !previews->pending &&
-       eina_hash_population(previews->states) >= 4096)
-     eina_hash_free_buckets(previews->states);
+   if (state || eina_list_count(previews->pending) >= 48 ||
+       eina_hash_find(previews->waiting, file->thumbnail)) return NULL;
    preview = calloc(1, sizeof(*preview));
    if (!preview) return NULL;
    preview->source = eina_stringshare_add(file->path);
    preview->target = eina_stringshare_add(file->thumbnail);
    if (!preview->source || !preview->target ||
-       !eina_hash_add(previews->states, preview->target, (void *)EXPLORE_PREVIEW_WAITING))
+       !eina_hash_add(previews->waiting, preview->target, preview))
      {
         explore_preview_free(preview);
         return NULL;
@@ -167,7 +174,7 @@ explore_previews_request(Explore_Previews *previews, const Explore_File *file)
    previews->pending = eina_list_append(previews->pending, preview);
    if (eina_list_last_data_get(previews->pending) != preview)
      {
-        eina_hash_del_by_key(previews->states, preview->target);
+        eina_hash_del_by_key(previews->waiting, preview->target);
         explore_preview_free(preview);
         return NULL;
      }
@@ -183,7 +190,7 @@ explore_previews_reset(Explore_Previews *previews)
    if (!previews) return;
    EINA_LIST_FREE(previews->pending, preview)
      {
-        eina_hash_del_by_key(previews->states, preview->target);
+        eina_hash_del_by_key(previews->waiting, preview->target);
         explore_preview_free(preview);
      }
 }
@@ -201,6 +208,7 @@ explore_previews_free(Explore_Previews *previews)
      }
    explore_preview_free(previews->current);
    explore_previews_reset(previews);
+   if (previews->waiting) eina_hash_free(previews->waiting);
    if (previews->states) eina_hash_free(previews->states);
    free(previews->helper);
    free(previews->directory);

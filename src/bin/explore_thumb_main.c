@@ -67,7 +67,7 @@ main(int argc, char **argv)
    expected = NULL;
    if (argc != 3 || argv[1][0] != '/' || argv[2][0] != '/')
      {
-        fprintf(stderr, "Usage: express_thumb ABSOLUTE_SOURCE ABSOLUTE_CACHE_FILE\n");
+        fprintf(stderr, "Usage: explore_thumb ABSOLUTE_SOURCE ABSOLUTE_CACHE_FILE\n");
         return EXIT_FAILURE;
      }
    output.source = argv[1];
@@ -93,7 +93,7 @@ main(int argc, char **argv)
    stop = ecore_event_handler_add(ECORE_EVENT_SIGNAL_EXIT, explore_thumb_stop, NULL);
    if ((!ecore_file_is_dir(directory) && !ecore_file_mkpath(directory) &&
         !ecore_file_is_dir(directory)) ||
-       asprintf(&output.temporary, "%s/.express-XXXXXX.png", directory) < 0)
+       asprintf(&output.temporary, "%s/.explore-XXXXXX.png", directory) < 0)
      {
         output.temporary = NULL;
         goto shutdown;

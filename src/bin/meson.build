@@ -18,7 +18,7 @@ executable('explore',
   install: true,
 )
 
-executable('express_thumb', 'explore_thumb_main.c',
+executable('explore_thumb', 'explore_thumb_main.c',
   include_directories: explore_inc,
   dependencies: [elementary, ethumb, explore_model_dep],
   install: true,

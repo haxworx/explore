@@ -13,6 +13,8 @@
 #include "explore_delete.h"
 #include "explore_i18n.h"
 
+#define EXPLORE_PANE_HISTORY_LIMIT 256
+
 static char *
 explore_item_text(void *data, Evas_Object *obj, const char *part)
 {
@@ -791,10 +793,17 @@ explore_pane_history_record(Explore_Pane *pane)
         pane->history = eina_list_remove_list(pane->history, entry);
      }
    pane->history = eina_list_append(pane->history, path);
-   if (eina_list_last_data_get(pane->history) == path)
-     pane->history_current = eina_list_last(pane->history);
-   else
-     free(path);
+   if (eina_list_last_data_get(pane->history) != path)
+     {
+        free(path);
+        return;
+     }
+   pane->history_current = eina_list_last(pane->history);
+   if (eina_list_count(pane->history) > EXPLORE_PANE_HISTORY_LIMIT)
+     {
+        free(eina_list_data_get(pane->history));
+        pane->history = eina_list_remove_list(pane->history, pane->history);
+     }
 }
 
 void

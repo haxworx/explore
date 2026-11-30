@@ -53,6 +53,7 @@ typedef struct
 
 struct Explore_Window
 {
+   Explore_Window *retired_next;
    Explore_Window *service, *status_window, *close_target, *clipboard_source;
    Eina_List *windows;
    const char *bin_dir;
