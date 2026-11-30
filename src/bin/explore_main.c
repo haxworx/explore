@@ -657,7 +657,7 @@ static void
 explore_dock_bind(Explore_Window *window)
 {
    Evas_Object *widgets[] = {
-      window->back, window->forward, window->up, window->view_menu,
+      window->back, window->forward, window->up, window->refresh_button, window->view_menu,
       window->search_button, window->transfers_button, window->panes[0].path_entry
    };
    unsigned int i;
@@ -700,6 +700,7 @@ explore_theme_content(Explore_Window *window)
    explore_toolbar_icon(window, window->back, "back", _("Back"));
    explore_toolbar_icon(window, window->forward, "forward", _("Forward"));
    explore_toolbar_icon(window, window->up, "up", _("Parent folder"));
+   explore_toolbar_icon(window, window->refresh_button, "refresh", _("Refresh"));
    explore_toolbar_state(window);
    explore_toolbar_actions_theme(window);
    explore_toolbar_icon(window, window->search_button, "search", _("Search this folder (Ctrl+F)"));
@@ -975,6 +976,7 @@ explore_window_build(Explore_Window *window, const char *path)
    window->back = explore_button_add(window->toolbar, NULL, explore_back, window);
    window->forward = explore_button_add(window->toolbar, NULL, explore_forward, window);
    window->up = explore_button_add(window->toolbar, NULL, explore_up_go, window);
+   window->refresh_button = explore_button_add(window->toolbar, NULL, explore_refresh, window);
    window->toolbar_spacer = evas_object_rectangle_add(evas_object_evas_get(window->toolbar));
    evas_object_color_set(window->toolbar_spacer, 0, 0, 0, 0);
    evas_object_pass_events_set(window->toolbar_spacer, EINA_TRUE);

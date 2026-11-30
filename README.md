@@ -6,7 +6,7 @@ Explore is written in C and uses EFL, with Elementary for the interface and Edje
 
 ## Screenshots
 
-All six themes show the same Apollo archive in icon view.
+All seven themes show the same Home folder in icon view.
 
 ### Default
 
@@ -32,7 +32,9 @@ All six themes show the same Apollo archive in icon view.
 
 ![Silver Surfer theme in icon view](docs/screenshots/silver-surfer.png)
 
-The sample photographs are public-domain NASA images from Wikimedia Commons. [Earthrise](https://commons.wikimedia.org/wiki/File:Earthrise.jpg) · [Blue Marble](https://commons.wikimedia.org/wiki/File:The_Blue_Marble_(remastered).jpg) · [Moonwalk](https://commons.wikimedia.org/wiki/File:Aldrin_Apollo_11_original.jpg) · [Eagle](https://commons.wikimedia.org/wiki/File:Apollo_11_Lunar_Module_Eagle_in_landing_configuration_in_lunar_orbit_from_the_Command_and_Service_Module_Columbia.jpg)
+### Photon
+
+![Photon theme in icon view](docs/screenshots/photon.png)
 
 ## Build and install
 

@@ -56,7 +56,7 @@ struct Explore_Window
    Eina_Bool dock_visible, dock_hovered;
    Evas_Object *dock_focused;
    Evas_Object *places, *drop_marker, *drop_target;
-   Evas_Object *back, *forward, *up, *split, *context, *controls;
+   Evas_Object *back, *forward, *up, *refresh_button, *split, *context, *controls;
    Evas_Object *search_button, *find_window;
    Evas_Object *view_menu, *theme_chooser;
    Eina_List *details;
