@@ -18,6 +18,20 @@
 static void explore_pane_focus(void *data, Evas_Object *obj, void *event_info);
 static void explore_pane_type_to_search(void *data, Evas *canvas, Evas_Object *obj, void *event);
 
+const char *
+explore_list_item_style(const Explore_Window *window)
+{
+   return window->settings.theme ? "explore" : "default";
+}
+
+int
+explore_list_icon_size(const Explore_Window *window, Explore_View view)
+{
+   static const int sizes[] = { 20, 30, 48 };
+
+   return ELM_SCALE_SIZE(sizes[window->settings.icon_size[view]]);
+}
+
 static char *
 explore_item_text(void *data, Evas_Object *obj, const char *part)
 {
@@ -67,10 +81,7 @@ explore_item_icon(void *data, Evas_Object *obj, const char *part)
      }
    if (pane->window->view != EXPLORE_ICONS)
      {
-        static const int sizes[] = { 20, 30, 48 };
-        int size;
-
-        size = ELM_SCALE_SIZE(sizes[pane->window->settings.icon_size[pane->window->view]]);
+        int size = explore_list_icon_size(pane->window, pane->window->view);
 
         evas_object_size_hint_min_set(image, size, size);
         evas_object_size_hint_max_set(image, size, size);
@@ -568,11 +579,9 @@ explore_pane_render_items(Explore_Pane *pane, Eina_Bool preserve_state)
 {
    Explore_Window *window;
    Eina_Bool grid;
-   const char *style;
 
    window = pane->window;
    grid = window->view == EXPLORE_ICONS;
-   style = window->settings.theme ? "explore" : "default";
    if (!preserve_state || !pane->items || grid != pane->items_grid)
      {
         explore_pane_anchor_clear(pane);
@@ -597,7 +606,7 @@ explore_pane_render_items(Explore_Pane *pane, Eina_Bool preserve_state)
         pane->restore_scroll = NULL;
      }
 
-   window->list_class->item_style = style;
+   window->list_class->item_style = explore_list_item_style(window);
    window->grid_class->item_style = window->widget_theme ? "explore" : "default";
    if (!preserve_state && pane->restore_selection)
      {

@@ -39,12 +39,17 @@ explore_place_text(void *data, Evas_Object *obj EINA_UNUSED, const char *part)
 static Evas_Object *
 explore_place_icon(void *data, Evas_Object *obj, const char *part)
 {
-   Explore_Place *place;
-
-   place = data;
+   Explore_Place *place = data;
+   Evas_Object *icon;
+   int size;
 
    if (!place->icon || strcmp(part, "elm.swallow.icon")) return NULL;
-   return explore_icon_add(place->window, obj, place->icon);
+   icon = explore_icon_add(place->window, obj, place->icon);
+   if (!icon) return NULL;
+   size = explore_list_icon_size(place->window, EXPLORE_LIST);
+   evas_object_size_hint_min_set(icon, size, size);
+   evas_object_size_hint_max_set(icon, size, size);
+   return icon;
 }
 
 static void
@@ -261,7 +266,7 @@ explore_places_theme(Explore_Window *window)
    heading->item_style = custom ? "explore_place_heading" : "group_index";
    heading->func.text_get = explore_place_text;
    heading->func.del = explore_place_free;
-   row->item_style = custom ? "explore_place" : "default";
+   row->item_style = explore_list_item_style(window);
    row->func.text_get = explore_place_text;
    row->func.content_get = explore_place_icon;
    row->func.del = explore_place_free;

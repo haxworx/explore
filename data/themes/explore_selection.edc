@@ -54,9 +54,7 @@ group { name: "elm/genlist/item/explore/default";
    data.item: "texts" "elm.text";
    data.item: "contents" "elm.swallow.icon";
    data.item: "treesize" "0";
-#ifdef EXPLORE_FLAT_GENLIST
-   min: 0 28;
-#endif
+   min: 0 40;
    parts {
 #ifdef EXPLORE_FLAT_GENLIST
       EXPLORE_GENLIST_SURFACE
@@ -115,19 +113,19 @@ group { name: "elm/genlist/item/explore/default";
          description { state: "default" 0.0; offset_scale: 1; fixed: 1 0;
             align: 0 0.5; min: 18 18;
 #ifdef EXPLORE_RETRO
-            rel1.offset: 12 5;
-            rel2 { relative: 0 1; offset: 12 -6; }
+            rel1.offset: 12 8;
+            rel2 { relative: 0 1; offset: 12 -9; }
 #else
-            rel1.offset: 8 4;
-            rel2 { relative: 0 1; offset: 8 -5; }
+            rel1.offset: 8 8;
+            rel2 { relative: 0 1; offset: 8 -9; }
 #endif
          }
       }
       part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
-            rel1 { relative: 1 0; to_x: "elm.swallow.icon"; offset: 7 3; }
-            rel2.offset: -9 -4;
-            text { font: EXPLORE_UI_FONT; size: 10; min: 0 1; align: 0 0.5; ellipsis: 1; }
+            rel1 { relative: 1 0; to_x: "elm.swallow.icon"; offset: 7 7; }
+            rel2.offset: -9 -8;
+            text { font: EXPLORE_UI_FONT; size: 11; min: 0 1; align: 0 0.5; ellipsis: 1; }
          }
       }
 #ifdef EXPLORE_RETRO

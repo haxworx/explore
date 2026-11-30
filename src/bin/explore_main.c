@@ -696,6 +696,7 @@ explore_size_select(void *data, Evas_Object *obj EINA_UNUSED, void *event_info)
 
    window->settings.icon_size[window->view] =
       (int)(uintptr_t)elm_object_item_data_get(event_info);
+   if (window->view == EXPLORE_LIST) explore_places_theme(window);
    explore_preferences_changed(window);
    explore_toolbar_state(window);
    explore_pane_render(&window->panes[0]);

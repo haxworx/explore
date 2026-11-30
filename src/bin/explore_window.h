@@ -131,6 +131,8 @@ void explore_pane_select_all(Explore_Pane *pane);
 void explore_windows_refresh_parent(Explore_Window *window, const char *path);
 void explore_trash_refresh(Explore_Window *window);
 void explore_pane_name_dialog(Explore_Pane *pane, const char *path, const struct stat *info);
+const char *explore_list_item_style(const Explore_Window *window);
+int explore_list_icon_size(const Explore_Window *window, Explore_View view);
 void explore_pane_render(Explore_Pane *pane);
 void explore_pane_go(Explore_Pane *pane, const char *path);
 void explore_pane_clear(Explore_Pane *pane);
