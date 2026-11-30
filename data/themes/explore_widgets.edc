@@ -4,17 +4,42 @@ group { name: "elm/button/base/explore/window"; inherit: "elm/button/base/defaul
    parts {
       part { name: "elm.swallow.content";
          description { state: "default" 0.0;
+#ifdef EXPLORE_ELARO_CHROME
+            rel1.offset: 5 5;
+            rel2.offset: -6 -6;
+#else
             rel1.offset: 0 0;
             rel2.offset: -1 -1;
+#endif
          }
       }
+#ifdef EXPLORE_ELARO_CHROME
+      part { name: "face"; type: RECT;
+         description { state: "default" 0.0; color: 0 0 0 0; }
+         description { state: "hover" 0.0; color: EXPLORE_EDGE; }
+         description { state: "pressed" 0.0; color: EXPLORE_PANEL; }
+         description { state: "disabled" 0.0; color: 0 0 0 0; }
+      }
+#else
       part { name: "face";
          description { state: "default" 0.0; color: 255 255 255 0; }
          description { state: "hover" 0.0; color: 255 255 255 255; }
          description { state: "pressed" 0.0; color: 255 255 255 255; }
       }
+#endif
    }
 }
+
+#ifdef EXPLORE_ELARO_CHROME
+group { name: "elm/button/base/explore/close"; inherit: "elm/button/base/explore/window";
+   parts {
+      part { name: "face";
+         description { state: "hover" 0.0; color: 214 66 86 48; }
+         description { state: "pressed" 0.0; color: 214 66 86 88; }
+      }
+   }
+}
+#endif
 
 #ifdef EXPLORE_RETRO
 group { name: "elm/button/base/explore/window/compact";

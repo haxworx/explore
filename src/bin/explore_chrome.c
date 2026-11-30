@@ -370,10 +370,11 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
    Evas_Object *button;
 
    unsigned int index;
-   Eina_Bool custom, retro;
+   Eina_Bool custom, retro, close_style;
 
    custom = elm_layout_data_get(layout, "custom_chrome") != NULL;
    retro = elm_layout_data_get(layout, "retro_artwork") != NULL;
+   close_style = retro || elm_layout_data_get(layout, "close_style") != NULL;
    elm_win_borderless_set(window, custom);
    elm_win_alpha_set(window, custom);
    explore_chrome_background_set(window, layout, !custom);
@@ -392,8 +393,9 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
         int size = ELM_SCALE_SIZE(retro ? 25 : 30);
         const char *style = "explore/window";
 
-        if (retro) style = index == EINA_C_ARRAY_LENGTH(groups) - 1 ?
-                           "explore/close" : "explore/window/compact";
+        if (close_style && index == EINA_C_ARRAY_LENGTH(groups) - 1)
+          style = "explore/close";
+        else if (retro) style = "explore/window/compact";
         elm_object_style_set(button, style);
         evas_object_size_hint_min_set(button, size, size);
         evas_object_size_hint_max_set(button, size, size);

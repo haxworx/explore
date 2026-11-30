@@ -148,7 +148,18 @@
 #define EXPLORE_CONTROL_PAINT EXPLORE_INK
 #endif
 #endif
+#ifdef EXPLORE_ELARO_CHROME
+#define EXPLORE_CONTROL(NAME, FILE) \
+   group { name: NAME; parts { \
+      part { name: "glyph"; type: VECTOR; mouse_events: 0; \
+         description { state: "default" 0.0; image.normal: FILE; color: EXPLORE_INK; \
+            aspect: 1 1; aspect_preference: BOTH; \
+         } \
+      } \
+   } }
+#else
 #define EXPLORE_CONTROL(NAME, FILE) EXPLORE_MOTION_ICON(NAME, FILE, EXPLORE_CONTROL_PAINT, 0, 0, 0, 1.08)
+#endif
 #ifdef EXPLORE_TINT_TOOLS
 #define EXPLORE_TOOL_PAINT EXPLORE_ACCENT
 #else
@@ -406,6 +417,9 @@ collections {
          item: "panel" EXPLORE_STR(EXPLORE_PANEL);
 #ifdef EXPLORE_CUSTOM
          item: "custom_chrome" "1";
+#ifdef EXPLORE_ELARO_CHROME
+         item: "close_style" "1";
+#endif
          item: "scrollbar_pressed" EXPLORE_STR(EXPLORE_INK);
 #endif
          item: "icon_gutter" EXPLORE_STR(EXPLORE_ICON_GUTTER);
@@ -447,6 +461,8 @@ collections {
                image.normal: "explore_frame.svg";
 #ifdef EXPLORE_RETRO
                EXPLORE_FRAME_SLICES
+#elif defined(EXPLORE_ELARO_CHROME)
+               image.border: 100 24 56 24; image.border_scale: 1; image.border_scale_by: 0.5;
 #else
                image.border: 20 20 20 20; image.border_scale_by: 0.5;
 #endif
@@ -555,7 +571,9 @@ collections {
 #endif
          part { name: "accent"; type: RECT; mouse_events: 0; scale: 1;
             description { state: "default" 0.0; offset_scale: 1;
-#if defined(EXPLORE_CUSTOM) && !defined(EXPLORE_RETRO)
+#ifdef EXPLORE_ELARO_CHROME
+               color: EXPLORE_EDGE;
+#elif defined(EXPLORE_CUSTOM) && !defined(EXPLORE_RETRO)
                color: EXPLORE_ACCENT;
 #else
                visible: 0;
