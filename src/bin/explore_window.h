@@ -22,8 +22,8 @@ typedef struct Explore_Window Explore_Window;
 typedef struct
 {
    Explore_Window *window;
-   Evas_Object *box, *path_entry, *items;
-   char *path, *drag_uri;
+   Evas_Object *box, *path_entry, *filter_entry, *items;
+   char *path, *drag_uri, *filter;
    Eina_Hash *restore_selection;
    Elm_Object_Item *drag_item;
    Eina_Bool toggle_click, toggle_selected, selection_pending;
@@ -45,7 +45,7 @@ typedef struct
    int restore_scroll_x, restore_scroll_y, restore_scroll_content_height;
    double restore_scroll_deadline;
    const Eina_List *next_file;
-   unsigned int count, visible;
+   unsigned int count, visible, matches;
    Explore_Job *load;
    Explore_Watch *watch;
    Eina_Bool dirty;
@@ -62,6 +62,7 @@ struct Explore_Window
    Eina_Bool path_in_toolbar;
    Evas_Object *places, *drop_marker, *drop_target;
    Evas_Object *back, *forward, *up, *home, *split, *context, *controls;
+   Evas_Object *search_button;
    Evas_Object *view_menu, *theme_button, *theme_chooser, *size_menu, *hidden_button, *refresh, *new_window;
    Eina_List *details;
    Explore_Job *favorite_job, *settings_job, *transfer_job, *delete_job;
@@ -122,6 +123,8 @@ void explore_navigation_update(Explore_Window *window);
 void explore_pane_history_go(Explore_Pane *pane, Eina_Bool forward);
 void explore_item_classes_init(Explore_Window *window);
 void explore_pane_init(Explore_Window *window, Explore_Pane *pane);
+void explore_pane_filter_show(Explore_Pane *pane);
+void explore_pane_filter_toggle(Explore_Pane *pane);
 void explore_pane_status(Explore_Pane *pane);
 void explore_pane_refresh(Explore_Pane *pane);
 void explore_pane_select_all(Explore_Pane *pane);

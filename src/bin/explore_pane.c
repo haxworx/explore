@@ -15,6 +15,9 @@
 
 #define EXPLORE_PANE_HISTORY_LIMIT 256
 
+static void explore_pane_focus(void *data, Evas_Object *obj, void *event_info);
+static void explore_pane_type_to_search(void *data, Evas *canvas, Evas_Object *obj, void *event);
+
 static char *
 explore_item_text(void *data, Evas_Object *obj, const char *part)
 {
@@ -81,7 +84,8 @@ explore_pane_status(Explore_Pane *pane)
    char message[64];
    unsigned int count;
 
-   count = pane->window->settings.hidden ? pane->count : pane->visible;
+   count = pane->filter ? pane->matches :
+           pane->window->settings.hidden ? pane->count : pane->visible;
 
    snprintf(message, sizeof(message), P_("%u item", "%u items", count), count);
    explore_status_set(pane->window, message);
@@ -501,6 +505,8 @@ explore_pane_populate(void *data)
         pane->next_file = eina_list_next(pane->next_file);
         if (!window->settings.hidden && file->name[0] == '.' &&
             strcmp(pane->path, EXPLORE_TRASH_PATH)) continue;
+        if (pane->filter && !strcasestr(file->name, pane->filter)) continue;
+        pane->matches++;
 
         if (grid)
           item = elm_gengrid_item_append(pane->items, window->grid_class, file,
@@ -533,6 +539,7 @@ explore_pane_populate(void *data)
         pane->restore_scroll = ecore_timer_add(1.0 / 60.0, explore_pane_restore_scroll, pane);
      }
    pane->populate = NULL;
+   if (pane->filter && pane == window->active) explore_pane_status(pane);
    return ECORE_CALLBACK_CANCEL;
 }
 
@@ -668,14 +675,17 @@ explore_pane_render_items(Explore_Pane *pane, Eina_Bool preserve_state)
    evas_object_size_hint_weight_set(pane->items, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
    evas_object_size_hint_align_set(pane->items, EVAS_HINT_FILL, EVAS_HINT_FILL);
    evas_object_smart_callback_add(pane->items, "activated", explore_pane_open, pane);
+   evas_object_smart_callback_add(pane->items, "focused", explore_pane_focus, pane);
    if (grid)
      evas_object_smart_callback_add(pane->items, "item,focused", explore_pane_selected, pane);
    evas_object_smart_callback_add(pane->items, "clicked,right", explore_context_show, pane);
    evas_object_event_callback_add(pane->items, EVAS_CALLBACK_MOUSE_UP, explore_context_empty, pane);
+   evas_object_event_callback_add(pane->items, EVAS_CALLBACK_KEY_DOWN, explore_pane_type_to_search, pane);
    explore_transfer_pane_bind(pane);
    elm_box_pack_end(pane->box, pane->items);
    evas_object_show(pane->items);
 
+   pane->matches = 0;
    pane->next_file = pane->files;
    if (explore_pane_populate(pane))
      pane->populate = ecore_idler_add(explore_pane_populate, pane);
@@ -890,6 +900,9 @@ explore_pane_loaded(void *owner, void *data)
      {
         char *markup;
 
+        free(pane->filter);
+        pane->filter = NULL;
+        elm_entry_entry_set(pane->filter_entry, "");
         explore_pane_history_record(pane);
         if (pane == &pane->window->panes[0]) explore_previews_reset(pane->window->previews);
         markup = elm_entry_utf8_to_markup(pane->path);
@@ -968,7 +981,7 @@ explore_path_activate(void *data, Evas_Object *obj, void *event_info EINA_UNUSED
 }
 
 static void
-explore_path_focus(void *data, Evas_Object *obj EINA_UNUSED, void *event_info EINA_UNUSED)
+explore_pane_focus(void *data, Evas_Object *obj EINA_UNUSED, void *event_info EINA_UNUSED)
 {
    Explore_Pane *pane;
 
@@ -977,6 +990,101 @@ explore_path_focus(void *data, Evas_Object *obj EINA_UNUSED, void *event_info EI
    pane->window->active = pane;
    explore_navigation_update(pane->window);
    explore_pane_status(pane);
+}
+
+static void
+explore_pane_filter_changed(void *data, Evas_Object *entry, void *event EINA_UNUSED)
+{
+   Explore_Pane *pane = data;
+   char *filter = elm_entry_markup_to_utf8(elm_entry_entry_get(entry));
+
+   if (!filter) return;
+   free(pane->filter);
+   pane->filter = NULL;
+   if (filter[0]) pane->filter = filter;
+   else free(filter);
+   if (pane->items) explore_pane_render_items(pane, EINA_FALSE);
+   explore_pane_status(pane);
+}
+
+static void
+explore_pane_filter_activate(void *data, Evas_Object *entry EINA_UNUSED, void *event EINA_UNUSED)
+{
+   Explore_Pane *pane = data;
+
+   if (pane->items) elm_object_focus_set(pane->items, EINA_TRUE);
+}
+
+static void
+explore_pane_filter_hide(Explore_Pane *pane)
+{
+   Evas_Object *entry = pane->filter_entry;
+
+   elm_box_unpack(pane->box, entry);
+   evas_object_hide(entry);
+   if (pane->filter)
+     {
+        elm_entry_entry_set(entry, "");
+        explore_pane_filter_changed(pane, entry, NULL);
+     }
+   explore_pane_filter_activate(pane, entry, NULL);
+}
+
+static void
+explore_pane_filter_key(void *data, Evas *canvas EINA_UNUSED,
+                        Evas_Object *entry EINA_UNUSED, void *event)
+{
+   Evas_Event_Key_Down *key = event;
+
+   if (strcmp(key->keyname, "Escape")) return;
+   key->event_flags |= EVAS_EVENT_FLAG_ON_HOLD;
+   explore_pane_filter_hide(data);
+}
+
+void
+explore_pane_filter_show(Explore_Pane *pane)
+{
+   Evas_Object *entry = pane->filter_entry;
+
+   if (!evas_object_visible_get(entry))
+     {
+        if (pane->items) elm_box_pack_before(pane->box, entry, pane->items);
+        else elm_box_pack_end(pane->box, entry);
+        evas_object_show(entry);
+     }
+   elm_object_focus_set(entry, EINA_TRUE);
+   elm_entry_select_all(entry);
+}
+
+void
+explore_pane_filter_toggle(Explore_Pane *pane)
+{
+   if (evas_object_visible_get(pane->filter_entry)) explore_pane_filter_hide(pane);
+   else explore_pane_filter_show(pane);
+}
+
+static void
+explore_pane_type_to_search(void *data, Evas *canvas EINA_UNUSED,
+                           Evas_Object *obj EINA_UNUSED, void *event)
+{
+   Explore_Pane *pane = data;
+   Evas_Event_Key_Down *key = event;
+   char *markup;
+
+   if ((key->event_flags & EVAS_EVENT_FLAG_ON_HOLD) ||
+       !key->string || (unsigned char)key->string[0] <= ' ' || key->string[0] == 0x7f ||
+       evas_key_modifier_is_set(key->modifiers, "Control") ||
+       evas_key_modifier_is_set(key->modifiers, "Alt") ||
+       evas_key_modifier_is_set(key->modifiers, "Super")) return;
+
+   markup = elm_entry_utf8_to_markup(key->string);
+   if (!markup) return;
+   key->event_flags |= EVAS_EVENT_FLAG_ON_HOLD;
+   explore_pane_filter_show(pane);
+   elm_entry_entry_set(pane->filter_entry, markup);
+   elm_entry_cursor_end_set(pane->filter_entry);
+   free(markup);
+   explore_pane_filter_changed(pane, pane->filter_entry, NULL);
 }
 
 void
@@ -994,9 +1102,19 @@ explore_pane_init(Explore_Window *window, Explore_Pane *pane)
    evas_object_size_hint_weight_set(pane->path_entry, EVAS_HINT_EXPAND, 0);
    evas_object_size_hint_align_set(pane->path_entry, EVAS_HINT_FILL, 0.5);
    evas_object_smart_callback_add(pane->path_entry, "activated", explore_path_activate, pane);
-   evas_object_smart_callback_add(pane->path_entry, "focused", explore_path_focus, pane);
+   evas_object_smart_callback_add(pane->path_entry, "focused", explore_pane_focus, pane);
    elm_box_pack_end(pane->box, pane->path_entry);
    evas_object_show(pane->path_entry);
+   pane->filter_entry = elm_entry_add(pane->box);
+   elm_entry_single_line_set(pane->filter_entry, EINA_TRUE);
+   elm_entry_scrollable_set(pane->filter_entry, EINA_TRUE);
+   elm_object_part_text_set(pane->filter_entry, "guide", _("Search this folder"));
+   evas_object_size_hint_weight_set(pane->filter_entry, EVAS_HINT_EXPAND, 0);
+   evas_object_size_hint_align_set(pane->filter_entry, EVAS_HINT_FILL, 0.5);
+   evas_object_smart_callback_add(pane->filter_entry, "changed,user", explore_pane_filter_changed, pane);
+   evas_object_smart_callback_add(pane->filter_entry, "activated", explore_pane_filter_activate, pane);
+   evas_object_smart_callback_add(pane->filter_entry, "focused", explore_pane_focus, pane);
+   evas_object_event_callback_add(pane->filter_entry, EVAS_CALLBACK_KEY_DOWN, explore_pane_filter_key, pane);
    evas_object_show(pane->box);
 }
 
@@ -1026,5 +1144,6 @@ explore_pane_clear(Explore_Pane *pane)
    explore_job_cancel(&pane->load);
    explore_watch_free(pane->watch);
    free(pane->path);
+   free(pane->filter);
    if (pane->restore_selection) eina_hash_free(pane->restore_selection);
 }

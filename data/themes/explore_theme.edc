@@ -141,11 +141,14 @@
 
 #define EXPLORE_ICON(NAME, FILE) EXPLORE_MOTION_ICON(NAME, FILE, 255 255 255 255, 0, -1, 0, 1.08)
 
+#ifndef EXPLORE_CONTROL_PAINT
 #ifdef EXPLORE_RETRO
-#define EXPLORE_CONTROL(NAME, FILE) EXPLORE_MOTION_ICON(NAME, FILE, 255 255 255 255, 0, 0, 0, 1.08)
+#define EXPLORE_CONTROL_PAINT 255 255 255 255
 #else
-#define EXPLORE_CONTROL(NAME, FILE) EXPLORE_MOTION_ICON(NAME, FILE, EXPLORE_INK, 0, 0, 0, 1.08)
+#define EXPLORE_CONTROL_PAINT EXPLORE_INK
 #endif
+#endif
+#define EXPLORE_CONTROL(NAME, FILE) EXPLORE_MOTION_ICON(NAME, FILE, EXPLORE_CONTROL_PAINT, 0, 0, 0, 1.08)
 #ifdef EXPLORE_TINT_TOOLS
 #define EXPLORE_TOOL_PAINT EXPLORE_ACCENT
 #else
@@ -223,6 +226,7 @@ images {
    vector: "explore_list.svg";
    vector: "explore_grid.svg";
    vector: "explore_size.svg";
+   vector: "explore_search.svg";
    vector: "explore_hidden.svg";
    vector: "explore_visible.svg";
 #ifdef EXPLORE_CUSTOM
@@ -318,6 +322,7 @@ collections {
    EXPLORE_TOOL_ICON("explore/icon/list", "explore_list.svg")
    EXPLORE_TOOL_ICON("explore/icon/grid", "explore_grid.svg")
    EXPLORE_TOOL_ICON("explore/icon/size", "explore_size.svg")
+   EXPLORE_TOOL_ICON("explore/icon/search", "explore_search.svg")
    EXPLORE_TOOL_ICON("explore/icon/hidden", "explore_hidden.svg")
    EXPLORE_TOOL_ICON("explore/icon/visible", "explore_visible.svg")
    group { name: "explore/drop_indicator";

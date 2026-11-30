@@ -27,7 +27,7 @@ retro_artwork = explore_app_icon + files(
 retro_artwork += files('midnight/icons/explore_shadow.png')
 retro_icons = [
   'folder', 'file', 'photo', 'trash', 'back', 'forward', 'up', 'home',
-  'refresh', 'plus', 'palette', 'split', 'list', 'grid', 'size',
+  'refresh', 'plus', 'palette', 'split', 'list', 'grid', 'size', 'search',
   'hidden', 'visible', 'grip', 'compass', 'minimize', 'maximize', 'restore', 'close',
 ]
 retro_places = ['desktop', 'documents', 'downloads', 'pictures', 'filesystem']

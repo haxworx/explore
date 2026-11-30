@@ -82,6 +82,7 @@ explore_icon_add(Explore_Window *window, Evas_Object *parent, const char *name)
       { "list", "view-list-details", "list" },
       { "grid", "view-grid", "view-list-icons" },
       { "size", "zoom-in", "zoom" },
+      { "search", "edit-find", "search" },
       { "hidden", "view-hidden-files", "user-invisible" },
       { "visible", "view-visible", "user-available" },
       { "trash", "user-trash", "delete" },
@@ -325,6 +326,7 @@ explore_toolbar_icon(Explore_Window *window, Evas_Object *button,
    evas_object_size_hint_max_set(button, size ? size : -1, size ? size : -1);
    evas_object_size_hint_align_set(button, 0.5, 0.5);
    elm_object_access_info_set(button, hint);
+   elm_object_tooltip_text_set(button, hint);
 }
 
 static void
@@ -464,7 +466,10 @@ explore_theme_labels_update(Explore_Window *window)
    unsigned int i;
 
    for (i = 0; i < EINA_C_ARRAY_LENGTH(window->panes); i++)
-     explore_chrome_entry_style(window->panes[i].path_entry, window->layout, !!window->widget_theme);
+     {
+        explore_chrome_entry_style(window->panes[i].path_entry, window->layout, !!window->widget_theme);
+        explore_chrome_entry_style(window->panes[i].filter_entry, window->layout, !!window->widget_theme);
+     }
    if (window->widget_theme)
      {
         const char *status = elm_object_text_get(window->status);
@@ -574,6 +579,7 @@ explore_theme_content(Explore_Window *window)
    explore_toolbar_icon(window, window->refresh, "refresh", _("Refresh folders"));
    if (window->new_window) explore_toolbar_icon(window, window->new_window, "plus", _("New Window"));
    explore_toolbar_state(window);
+   explore_toolbar_icon(window, window->search_button, "search", _("Search this folder (Ctrl+F)"));
    explore_places_theme(window);
    explore_toolbar_icon(window, window->transfers_button, "transfers", _("Transfers"));
    explore_toolbar_icon(window, window->about_button, "about", _("About Explore"));
@@ -737,6 +743,26 @@ explore_new_window(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA_UN
 }
 
 static void
+explore_search(void *data, Evas_Object *button EINA_UNUSED, void *event EINA_UNUSED)
+{
+   Explore_Window *window = data;
+
+   explore_pane_filter_toggle(window->active);
+}
+
+static void
+explore_search_key(void *data, Evas *canvas EINA_UNUSED,
+                   Evas_Object *obj EINA_UNUSED, void *event)
+{
+   Explore_Window *window = data;
+   Evas_Event_Key_Down *key = event;
+
+   if (strcasecmp(key->keyname, "f") || !evas_key_modifier_is_set(key->modifiers, "Control")) return;
+   key->event_flags |= EVAS_EVENT_FLAG_ON_HOLD;
+   explore_pane_filter_show(window->active);
+}
+
+static void
 explore_window_build(Explore_Window *window, const char *path)
 {
    Elm_Object_Item *views[3];
@@ -772,6 +798,7 @@ explore_window_build(Explore_Window *window, const char *path)
      elm_hoversel_item_add(window->size_menu, _(explore_size_labels[i]), NULL, ELM_ICON_NONE,
                            NULL, (void *)(uintptr_t)i);
    window->hidden_button = explore_button_add(window->toolbar, NULL, explore_hidden_toggle, window);
+   window->search_button = explore_button_add(window->toolbar, NULL, explore_search, window);
    window->transfers_spacer = evas_object_rectangle_add(evas_object_evas_get(window->toolbar));
    evas_object_color_set(window->transfers_spacer, 0, 0, 0, 0);
    evas_object_pass_events_set(window->transfers_spacer, EINA_TRUE);
@@ -802,6 +829,10 @@ explore_window_build(Explore_Window *window, const char *path)
    elm_object_part_content_set(window->split, "left", window->panes[0].box);
    elm_object_part_content_set(window->split, "right", window->panes[1].box);
    window->active = &window->panes[0];
+   if (evas_object_key_grab(window->win, "f",
+                            evas_key_modifier_mask_get(evas_object_evas_get(window->win), "Control"),
+                            0, EINA_FALSE))
+     evas_object_event_callback_add(window->win, EVAS_CALLBACK_KEY_DOWN, explore_search_key, window);
    explore_navigation_update(window);
    explore_theme_content(window);
    if (window->settings.view)
