@@ -1,0 +1,20 @@
+executable('explore',
+  'explore_main.c',
+  'explore_pane.c',
+  'explore_places.c',
+  'explore_clipboard.c',
+  'explore_delete.c',
+  'explore_properties.c',
+  'explore_previews.c',
+  'explore_process.c',
+  'explore_chrome.c',
+  include_directories: explore_inc,
+  dependencies: [elementary, explore_model_dep, ecore_x],
+  install: true,
+)
+
+executable('express_thumb', 'explore_thumb_main.c',
+  include_directories: explore_inc,
+  dependencies: [elementary, ethumb, explore_model_dep],
+  install: true,
+)

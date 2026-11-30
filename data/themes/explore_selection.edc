@@ -1,0 +1,96 @@
+#define EXPLORE_ROW_SIGNALS \
+   program { signal: "elm,state,selected"; source: "elm"; \
+      action: STATE_SET "selected" 0.0; transition: DECELERATE 0.15; \
+      target: "selection"; target: "indicator"; \
+   } \
+   program { signal: "elm,state,unselected"; source: "elm"; \
+      action: STATE_SET "default" 0.0; transition: DECELERATE 0.10; \
+      target: "selection"; target: "indicator"; \
+   } \
+   program { signal: "elm,state,odd"; source: "elm"; \
+      action: STATE_SET "alternate" 0.0; target: "surface"; \
+   } \
+   program { signal: "elm,state,even"; source: "elm"; \
+      action: STATE_SET "default" 0.0; target: "surface"; \
+   }
+
+group { name: "elm/genlist/item/explore/default";
+   alias: "elm/genlist/item_odd/explore/default";
+   alias: "elm/genlist/item_compress/explore/default";
+   alias: "elm/genlist/item_compress_odd/explore/default";
+   data.item: "texts" "elm.text";
+   data.item: "contents" "elm.swallow.icon";
+   data.item: "treesize" "0";
+   parts {
+      part { name: "surface"; type: RECT;
+         description { state: "default" 0.0; color: EXPLORE_PANEL; }
+         description { state: "alternate" 0.0; color: EXPLORE_RAISED; }
+      }
+      part { name: "selection"; type: RECT; mouse_events: 0;
+         description { state: "default" 0.0; color: 0 0 0 0; }
+         description { state: "selected" 0.0; color: EXPLORE_SELECTED; }
+      }
+      part { name: "indicator"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: 0 0 0 0;
+            rel1.offset: 0 3;
+            rel2 { relative: 0 1; offset: 2 -4; }
+         }
+         description { state: "selected" 0.0; inherit: "default" 0.0; color: EXPLORE_ACCENT; }
+      }
+      part { name: "elm.swallow.icon"; type: SWALLOW; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; fixed: 1 0;
+            align: 0 0.5; min: 18 18;
+            rel1.offset: 8 4;
+            rel2 { relative: 0 1; offset: 8 -5; }
+         }
+      }
+      part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
+            rel1 { relative: 1 0; to_x: "elm.swallow.icon"; offset: 7 3; }
+            rel2.offset: -9 -4;
+            text { font: "Sans"; size: 10; min: 0 1; align: 0 0.5; ellipsis: 1; }
+         }
+      }
+   }
+   programs { EXPLORE_ROW_SIGNALS }
+}
+
+group { name: "elm/gengrid/item/explore/default";
+   data.item: "texts" "elm.text";
+   data.item: "contents" "elm.swallow.icon";
+   parts {
+      part { name: "surface"; type: RECT;
+         description { state: "default" 0.0; color: EXPLORE_PANEL; }
+         description { state: "alternate" 0.0; color: EXPLORE_PANEL; }
+      }
+      part { name: "selection"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: 0 0 0 0;
+            rel1.offset: 3 3; rel2.offset: -4 -4;
+         }
+         description { state: "selected" 0.0; inherit: "default" 0.0; color: EXPLORE_SELECTED; }
+      }
+      part { name: "indicator"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; rel.to: "selection"; color: 255 255 255 0;
+            image.normal: "explore_button_focus.svg";
+            image.border: 18 18 18 18; image.border_scale: 1; image.border_scale_by: 0.5;
+         }
+         description { state: "selected" 0.0; inherit: "default" 0.0; color: 255 255 255 255; }
+      }
+      part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
+            rel1 { relative: 0 1; offset: 12 -26; }
+            rel2.offset: -13 -6;
+            text { font: "Sans"; size: 10; align: 0.5 0.5; ellipsis: 1; }
+         }
+      }
+      part { name: "elm.swallow.icon"; type: SWALLOW; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1.offset: 9 9;
+            rel2 { relative: 1 0; to_y: "elm.text"; offset: -10 -3; }
+         }
+      }
+   }
+   programs { EXPLORE_ROW_SIGNALS }
+}
+
+#undef EXPLORE_ROW_SIGNALS
