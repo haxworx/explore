@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 #include "explore_window.h"
 
+#include <Efreet_Mime.h>
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
@@ -46,6 +47,26 @@ explore_item_text(void *data, Evas_Object *obj, const char *part)
 }
 
 static Evas_Object *
+explore_item_mime_icon(Evas_Object *parent, const Explore_File *file)
+{
+   const char *mime, *theme, *group;
+   Evas_Object *icon;
+
+   mime = file->directory ? "inode/directory" :
+          elm_need_efreet() ? efreet_mime_type_get(file->path) : NULL;
+   if (!mime) return NULL;
+
+   group = eina_slstr_printf("e/icons/fileman/mime/%s", mime);
+   theme = elm_theme_group_path_find(elm_theme_default_get(), group);
+   if (!theme) return NULL;
+
+   icon = elm_icon_add(parent);
+   if (icon && elm_image_file_set(icon, theme, group)) return icon;
+   if (icon) evas_object_del(icon);
+   return NULL;
+}
+
+static Evas_Object *
 explore_item_icon(void *data, Evas_Object *obj, const char *part)
 {
    const Explore_File *file;
@@ -70,6 +91,8 @@ explore_item_icon(void *data, Evas_Object *obj, const char *part)
              image = NULL;
           }
      }
+   if (!image && !pane->window->widget_theme)
+     image = explore_item_mime_icon(obj, file);
    if (!image)
      {
         const char *icon = file->directory ? "folder" : "file";

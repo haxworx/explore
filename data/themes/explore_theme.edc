@@ -828,7 +828,7 @@ collections {
 #ifdef EXPLORE_CUSTOM
          part { name: "explore.status.label"; type: TEXT; mouse_events: 0; scale: 1;
             description { state: "default" 0.0; rel.to: "explore.status"; color: EXPLORE_INK;
-               text { font: EXPLORE_UI_FONT; size: 10; align: .5 .5; ellipsis: 1; }
+               text { font: EXPLORE_UI_FONT; size: 10; align: 1.0 .5; ellipsis: 1; }
             }
          }
 #endif

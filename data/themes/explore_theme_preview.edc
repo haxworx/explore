@@ -370,7 +370,7 @@ group { name: "explore/theme_preview"; min: 292 168;
             rel1 { relative: 0 1; offset: 9 -23; }
             rel2.offset: -10 -3;
 #endif
-            text { text: "3 items"; font: EXPLORE_UI_FONT; size: 10; align: .5 .5; }
+            text { text: "3 items"; font: EXPLORE_UI_FONT; size: 10; align: 1.0 .5; }
          }
       }
 #ifdef EXPLORE_RETRO

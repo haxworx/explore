@@ -157,7 +157,8 @@ explore_status_set(Explore_Window *window, const char *message)
    if (!window->status) return;
    markup = elm_entry_utf8_to_markup(message);
 
-   elm_object_text_set(window->status, markup);
+   elm_object_text_set(window->status,
+                       eina_slstr_printf("<align=right>%s</align>", markup ? markup : ""));
    if (window->widget_theme)
      elm_object_part_text_set(window->layout, "explore.status.label", message);
    free(markup);
