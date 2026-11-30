@@ -10,6 +10,7 @@
 #include "explore_file_ops.h"
 #include "explore_chrome.h"
 #include "explore_job.h"
+#include "explore_transfers.h"
 
 typedef struct
 {
@@ -26,7 +27,9 @@ typedef struct
 static void
 explore_properties_text(Evas_Object *label, const char *text)
 {
-   char *markup = elm_entry_utf8_to_markup(text);
+   char *markup;
+
+   markup = elm_entry_utf8_to_markup(text);
 
    elm_object_text_set(label, markup);
    free(markup);
@@ -36,7 +39,9 @@ static void
 explore_properties_deleted(void *data, Evas *evas EINA_UNUSED,
                            Evas_Object *obj, void *event EINA_UNUSED)
 {
-   Explore_Properties *props = data;
+   Explore_Properties *props;
+
+   props = data;
 
    props->owner->details = eina_list_remove(props->owner->details, obj);
    explore_job_cancel(&props->job);
@@ -48,7 +53,9 @@ explore_properties_deleted(void *data, Evas *evas EINA_UNUSED,
 static void
 explore_properties_close(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA_UNUSED)
 {
-   Explore_Properties *props = data;
+   Explore_Properties *props;
+
+   props = data;
 
    evas_object_del(props->window);
 }
@@ -56,8 +63,11 @@ explore_properties_close(void *data, Evas_Object *obj EINA_UNUSED, void *event E
 static Evas_Object *
 explore_properties_field(Evas_Object *box, const char *label)
 {
-   Evas_Object *caption = elm_label_add(box);
-   Evas_Object *entry = elm_entry_add(box);
+   Evas_Object *caption;
+   Evas_Object *entry;
+
+   caption = elm_label_add(box);
+   entry = elm_entry_add(box);
 
    elm_object_text_set(caption, label);
    evas_object_size_hint_align_set(caption, 0, 0.5);
@@ -78,25 +88,36 @@ static const mode_t explore_permission_bits[] = {
 static void
 explore_properties_permissions_table(Explore_Properties *props, Evas_Object *box)
 {
+   unsigned int row;
    static const char *roles[] = { "Owner", "Group", "Others" };
    static const char *rights[] = { "Read", "Write", "Execute" };
-   Evas_Object *frame = elm_frame_add(box);
-   Evas_Object *table = elm_table_add(frame);
+   Evas_Object *frame;
+   Evas_Object *table;
+
+   frame = elm_frame_add(box);
+   table = elm_table_add(frame);
 
    elm_object_text_set(frame, "Permissions");
    elm_table_padding_set(table, 12, 4);
-   for (unsigned int row = 0; row < EINA_C_ARRAY_LENGTH(roles); row++)
+   for (row = 0; row < EINA_C_ARRAY_LENGTH(roles); row++)
      {
-        Evas_Object *label = elm_label_add(table);
+        unsigned int col;
+        Evas_Object *label;
+
+        label = elm_label_add(table);
 
         elm_object_text_set(label, roles[row]);
         evas_object_size_hint_align_set(label, 0.0, 0.5);
         elm_table_pack(table, label, 0, row, 1, 1);
         evas_object_show(label);
-        for (unsigned int col = 0; col < EINA_C_ARRAY_LENGTH(rights); col++)
+        for (col = 0; col < EINA_C_ARRAY_LENGTH(rights); col++)
           {
-             unsigned int index = row * EINA_C_ARRAY_LENGTH(rights) + col;
-             Evas_Object *check = elm_check_add(table);
+             unsigned int index;
+             Evas_Object *check;
+
+             index = row * EINA_C_ARRAY_LENGTH(rights) + col;
+
+             check = elm_check_add(table);
 
              props->permission[index] = check;
              elm_object_text_set(check, rights[col]);
@@ -115,10 +136,15 @@ explore_properties_permissions_table(Explore_Properties *props, Evas_Object *box
 static void
 explore_properties_preview(Explore_Properties *props)
 {
-   Explore_File file = { .path = props->path, .thumbnail = props->thumbnail,
+   Explore_File file;
+   const char *thumbnail;
+   const char *group;
+
+   file = (Explore_File){ .path = props->path, .thumbnail = props->thumbnail,
                          .thumbnail_ready = props->thumbnail_ready };
-   const char *thumbnail = explore_previews_request(props->owner->previews, &file);
-   const char *group = S_ISDIR(props->info.st_mode) ? "explore/icon/folder" : "explore/icon/file";
+
+   thumbnail = explore_previews_request(props->owner->previews, &file);
+   group = S_ISDIR(props->info.st_mode) ? "explore/icon/folder" : "explore/icon/file";
 
    if (thumbnail && elm_image_file_set(props->preview, thumbnail, NULL)) return;
    elm_image_file_set(props->preview, props->owner->theme, group);
@@ -126,15 +152,44 @@ explore_properties_preview(Explore_Properties *props)
 
 static void explore_properties_submit(Explore_Properties *props, Explore_File_Action action);
 
+static const char *
+explore_properties_size(off_t size)
+{
+   static const char *const units[] = { "B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB" };
+   double scaled;
+   unsigned int unit;
+   int precision;
+
+   if (size < 1024) return eina_slstr_printf("%jd B", (intmax_t)size);
+   scaled = size;
+   unit = 0;
+   while (scaled >= 1024 && unit + 1 < EINA_C_ARRAY_LENGTH(units))
+     {
+        scaled /= 1024;
+        unit++;
+     }
+   if (scaled >= 1023.5 && unit + 1 < EINA_C_ARRAY_LENGTH(units))
+     {
+        scaled /= 1024;
+        unit++;
+     }
+   precision = scaled < 10 ? 2 : scaled < 100 ? 1 : 0;
+   return eina_slstr_printf("%.*f %s (%jd bytes)", precision, scaled, units[unit], (intmax_t)size);
+}
+
 static void
 explore_properties_done(void *context, void *data)
 {
-   Explore_Properties *props = context;
-   Explore_File_Operation *op = data;
+   unsigned int i;
+   Explore_Properties *props;
+   Explore_File_Operation *op;
    const char *type, *name, *owner, *group, *link;
    char modified[64] = "Unknown", accessed[64] = "Unknown";
    char *markup;
    struct tm time;
+
+   props = context;
+   op = data;
 
    if (op->error)
      {
@@ -146,6 +201,7 @@ explore_properties_done(void *context, void *data)
      }
    if (op->action != EXPLORE_FILE_INSPECT)
      {
+        explore_windows_refresh_parent(props->owner, op->path);
         if (op->destination)
           {
              free(props->path);
@@ -173,19 +229,21 @@ explore_properties_done(void *context, void *data)
    group = op->group ? op->group : eina_slstr_printf("%ju", (uintmax_t)op->info.st_gid);
    link = op->link ? eina_slstr_printf("\nLink target: %s", op->link) : "";
    explore_properties_text(props->summary,
-      eina_slstr_printf("%s · %jd bytes\nOwner: %s · Group: %s\nModified: %s\nAccessed: %s%s",
-                        type, (intmax_t)op->info.st_size, owner, group, modified, accessed, link));
+                           eina_slstr_printf("%s · %s\nOwner: %s · Group: %s\nModified: %s\nAccessed: %s%s",
+                           type, explore_properties_size(op->info.st_size), owner, group,
+                           modified, accessed, link));
    name = strrchr(props->path, '/');
    markup = elm_entry_utf8_to_markup(name ? name + 1 : props->path);
    elm_entry_entry_set(props->name, markup);
    free(markup);
-   for (unsigned int i = 0; i < EINA_C_ARRAY_LENGTH(explore_permission_bits); i++)
+   for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_permission_bits); i++)
      {
         elm_check_state_set(props->permission[i], !!(op->info.st_mode & explore_permission_bits[i]));
         elm_object_disabled_set(props->permission[i], S_ISLNK(op->info.st_mode));
      }
-   elm_object_disabled_set(props->rename, EINA_FALSE);
-   elm_object_disabled_set(props->permissions, S_ISLNK(op->info.st_mode));
+   elm_object_disabled_set(props->rename, explore_transfers_busy(props->owner));
+   elm_object_disabled_set(props->permissions, explore_transfers_busy(props->owner) ||
+                           S_ISLNK(op->info.st_mode));
    explore_properties_text(props->status, "");
 }
 
@@ -195,6 +253,12 @@ explore_properties_submit(Explore_Properties *props, Explore_File_Action action)
    Explore_File_Operation *op;
 
    if (props->job) return;
+   if (action != EXPLORE_FILE_INSPECT &&
+       (explore_transfers_busy(props->owner) || explore_file_mutations_busy(props->owner)))
+     {
+        explore_properties_text(props->status, "Wait for pending file operations.");
+        return;
+     }
    op = explore_file_operation_new(props->path);
    if (!op)
      {
@@ -205,7 +269,9 @@ explore_properties_submit(Explore_Properties *props, Explore_File_Action action)
    op->action = action;
    if (action == EXPLORE_FILE_INSPECT)
      {
-        const char *cache = explore_previews_path(props->owner->previews);
+        const char *cache;
+
+        cache = explore_previews_path(props->owner->previews);
 
         if (cache) op->cache = strdup(cache);
      }
@@ -213,10 +279,16 @@ explore_properties_submit(Explore_Properties *props, Explore_File_Action action)
      op->name = elm_entry_markup_to_utf8(elm_entry_entry_get(props->name));
    else if (action == EXPLORE_FILE_PERMISSIONS)
      {
+        unsigned int i;
         op->mode = props->info.st_mode & (S_ISUID | S_ISGID | S_ISVTX);
-        for (unsigned int i = 0; i < EINA_C_ARRAY_LENGTH(explore_permission_bits); i++)
+        for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_permission_bits); i++)
           if (elm_check_state_get(props->permission[i]))
             op->mode |= explore_permission_bits[i];
+     }
+   if (action != EXPLORE_FILE_INSPECT)
+     {
+        props->owner->property_mutations++;
+        op->mutation_counter = &props->owner->property_mutations;
      }
    if (!explore_job_start(&props->job, explore_file_operation_run,
                           explore_properties_done, explore_file_operation_free, props, op))
@@ -245,7 +317,9 @@ static Evas_Object *
 explore_properties_button(Explore_Properties *props, Evas_Object *box,
                           const char *label, Evas_Smart_Cb cb)
 {
-   Evas_Object *button = elm_button_add(box);
+   Evas_Object *button;
+
+   button = elm_button_add(box);
 
    elm_object_text_set(button, label);
    evas_object_smart_callback_add(button, "clicked", cb, props);
@@ -267,13 +341,33 @@ explore_properties_frame(Explore_Properties *props)
 }
 
 void
+explore_properties_transfer_state(Explore_Window *window)
+{
+   const Eina_List *node;
+   Evas_Object *details;
+   Explore_Properties *props;
+   Eina_Bool disabled;
+
+   EINA_LIST_FOREACH(window->details, node, details)
+     {
+        props = evas_object_data_get(details, "explore.properties");
+        disabled = explore_transfers_busy(window) || props->job || !props->info.st_mode;
+        elm_object_disabled_set(props->rename, disabled);
+        elm_object_disabled_set(props->permissions, disabled || S_ISLNK(props->info.st_mode));
+     }
+}
+
+void
 explore_properties_theme_update(Explore_Window *window)
 {
    Eina_List *node;
    Evas_Object *details;
 
    EINA_LIST_FOREACH(window->details, node, details)
-     explore_properties_frame(evas_object_data_get(details, "explore.properties"));
+     {
+        elm_object_theme_set(details, window->widget_theme);
+        explore_properties_frame(evas_object_data_get(details, "explore.properties"));
+     }
 }
 
 void
@@ -284,7 +378,9 @@ explore_properties_previews_update(Explore_Window *window)
 
    EINA_LIST_FOREACH(window->details, node, details)
      {
-        Explore_Properties *props = evas_object_data_get(details, "explore.properties");
+        Explore_Properties *props;
+
+        props = evas_object_data_get(details, "explore.properties");
 
         if (props->thumbnail) explore_properties_preview(props);
      }
@@ -293,8 +389,10 @@ explore_properties_previews_update(Explore_Window *window)
 void
 explore_properties_show(Explore_Window *window, const char *path)
 {
-   Explore_Properties *props = calloc(1, sizeof(*props));
+   Explore_Properties *props;
    Evas_Object *box, *scroller, *actions, *header;
+
+   props = calloc(1, sizeof(*props));
 
    if (!props) return;
    props->owner = window;
@@ -315,7 +413,8 @@ explore_properties_show(Explore_Window *window, const char *path)
         free(props);
         return;
      }
-   elm_win_title_set(props->window, "File Details");
+   elm_object_theme_set(props->window, window->widget_theme);
+   elm_win_title_set(props->window, "Properties");
    elm_win_autodel_set(props->window, EINA_TRUE);
    evas_object_data_set(props->window, "explore.properties", props);
    evas_object_event_callback_add(props->window, EVAS_CALLBACK_DEL,

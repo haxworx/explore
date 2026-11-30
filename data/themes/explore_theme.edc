@@ -1,5 +1,6 @@
 #define EXPLORE_STR_(value) #value
 #define EXPLORE_STR(value) EXPLORE_STR_(value)
+#define EXPLORE_ICON_GUTTER 8
 
 #define EXPLORE_HIT(NAME, R1, DX1, DY1, R2, DX2, DY2) \
    part { name: NAME; type: RECT; mouse_events: 1; \
@@ -19,6 +20,7 @@
 
 images {
    vector: "explore_folder.svg";
+   vector: "explore_trash.svg";
    vector: "explore_file.svg";
    vector: "explore_up.svg";
    vector: "explore_home.svg";
@@ -28,6 +30,7 @@ images {
    image: "explore_shadow.png" COMP;
    vector: "explore_grip.svg";
    vector: "explore_refresh.svg";
+   vector: "explore_plus.svg";
    vector: "explore_back.svg";
    vector: "explore_forward.svg";
    vector: "explore_palette.svg";
@@ -44,15 +47,17 @@ images {
    image: "explore_button_hover.svg" COMP;
    image: "explore_button_pressed.svg" COMP;
    image: "explore_button_focus.svg" COMP;
+   image: "explore_selection_pattern.svg" COMP;
 #endif
 }
 
 collections {
 #ifdef EXPLORE_CUSTOM
    #include "explore_widgets.edc"
-   #include "explore_selection.edc"
 #endif
+   #include "explore_selection.edc"
    EXPLORE_ICON("explore/icon/folder", "explore_folder.svg")
+   EXPLORE_ICON("explore/icon/trash", "explore_trash.svg")
    EXPLORE_ICON("explore/icon/file", "explore_file.svg")
    EXPLORE_ICON("explore/icon/up", "explore_up.svg")
    EXPLORE_ICON("explore/icon/home", "explore_home.svg")
@@ -60,6 +65,7 @@ collections {
    EXPLORE_ICON("explore/icon/maximize", "explore_maximize.svg")
    EXPLORE_ICON("explore/icon/close", "explore_close.svg")
    EXPLORE_ICON("explore/icon/refresh", "explore_refresh.svg")
+   EXPLORE_ICON("explore/icon/plus", "explore_plus.svg")
    EXPLORE_ICON("explore/icon/back", "explore_back.svg")
    EXPLORE_ICON("explore/icon/forward", "explore_forward.svg")
    EXPLORE_ICON("explore/icon/palette", "explore_palette.svg")
@@ -70,6 +76,10 @@ collections {
    EXPLORE_ICON("explore/icon/hidden", "explore_hidden.svg")
    EXPLORE_ICON("explore/icon/visible", "explore_visible.svg")
    group { name: "explore/drop_indicator";
+#ifndef EXPLORE_CUSTOM
+      alias: "explore/selection_outline";
+      alias: "explore/selection_marquee";
+#endif
       parts {
          part { name: "top"; type: RECT; mouse_events: 0;
             description { state: "default" 0.0; color: EXPLORE_ACCENT;
@@ -93,10 +103,41 @@ collections {
          }
       }
    }
+   group { name: "explore/transfers";
+      parts {
+         part { name: "surface"; type: RECT; mouse_events: 0;
+            description { state: "default" 0.0; color: EXPLORE_BODY; }
+         }
+         part { name: "header"; type: RECT; mouse_events: 0; scale: 1;
+            description { state: "default" 0.0; color: EXPLORE_PANEL; offset_scale: 1;
+               rel2 { relative: 1 0; offset: -1 46; }
+            }
+         }
+         part { name: "accent"; type: RECT; mouse_events: 0; scale: 1;
+            description { state: "default" 0.0; color: EXPLORE_ACCENT; offset_scale: 1;
+               rel1 { to: "header"; relative: 0 1; offset: 0 -2; }
+               rel2.to: "header";
+            }
+         }
+         part { name: "heading"; type: TEXT; mouse_events: 0; scale: 1;
+            description { state: "default" 0.0; color: EXPLORE_INK; offset_scale: 1;
+               rel.to: "header"; rel1.offset: 18 0;
+               text { text: "Transfers"; font: "Sans:style=Bold"; size: 15; align: 0 0.5; }
+            }
+         }
+         part { name: "explore.transfers"; type: SWALLOW; scale: 1;
+            description { state: "default" 0.0; offset_scale: 1;
+               rel1 { to_y: "header"; relative: 0 1; offset: 16 12; }
+               rel2.offset: -17 -13;
+            }
+         }
+      }
+   }
    group { name: "explore/window";
       data {
          item: "body" EXPLORE_STR(EXPLORE_BODY);
          item: "panel" EXPLORE_STR(EXPLORE_PANEL);
+         item: "icon_gutter" EXPLORE_STR(EXPLORE_ICON_GUTTER);
          item: "raised" EXPLORE_STR(EXPLORE_RAISED);
          item: "selected" EXPLORE_STR(EXPLORE_SELECTED);
          item: "accent" EXPLORE_STR(EXPLORE_ACCENT);

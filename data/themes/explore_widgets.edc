@@ -1,4 +1,5 @@
 group { name: "elm/button/base/default"; min: 28 28;
+   data.item: "focus_highlight" "on";
    parts {
       part { name: "face"; type: IMAGE; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; image.normal: "explore_button.svg";

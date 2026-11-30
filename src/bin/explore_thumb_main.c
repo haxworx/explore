@@ -20,10 +20,14 @@ typedef struct
 static void
 explore_thumb_finished(void *data, Ethumb *thumb EINA_UNUSED, Eina_Bool success)
 {
-   Explore_Thumb_Output *output = data;
+   Explore_Thumb_Output *output;
    struct stat info;
-   char *directory = strdup(output->target);
-   char *expected = NULL;
+   char *directory;
+   char *expected;
+
+   output = data;
+   directory = strdup(output->target);
+   expected = NULL;
 
    if (directory && success && !stat(output->source, &info))
      {
@@ -49,13 +53,18 @@ explore_thumb_stop(void *data EINA_UNUSED, int type EINA_UNUSED, void *event EIN
 int
 main(int argc, char **argv)
 {
-   Explore_Thumb_Output output = { .result = EXIT_FAILURE };
+   Explore_Thumb_Output output;
    struct stat info;
-   Ethumb *thumb = NULL;
-   Ecore_Event_Handler *stop = NULL;
-   char *directory = NULL, *expected = NULL;
+   Ethumb *thumb;
+   Ecore_Event_Handler *stop;
+   char *directory, *expected;
    int fd;
 
+   output = (Explore_Thumb_Output){ .result = EXIT_FAILURE };
+   thumb = NULL;
+   stop = NULL;
+   directory = NULL;
+   expected = NULL;
    if (argc != 3 || argv[1][0] != '/' || argv[2][0] != '/')
      {
         fprintf(stderr, "Usage: express_thumb ABSOLUTE_SOURCE ABSOLUTE_CACHE_FILE\n");

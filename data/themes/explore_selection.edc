@@ -14,6 +14,33 @@
       action: STATE_SET "default" 0.0; target: "surface"; \
    }
 
+#ifdef EXPLORE_CUSTOM
+group { name: "explore/selection_outline";
+   parts {
+      part { name: "border"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0;
+            image.normal: "explore_button_focus.svg";
+            image.border: 18 18 18 18; image.border_scale: 1; image.border_scale_by: 0.5;
+         }
+      }
+   }
+}
+
+group { name: "explore/selection_marquee";
+   parts {
+      part { name: "stripes"; type: IMAGE; mouse_events: 0;
+         description { state: "default" 0.0;
+            image.normal: "explore_selection_pattern.svg";
+            fill { size { relative: 0 0; offset: 32 32; } }
+         }
+      }
+      part { name: "outline"; type: GROUP; mouse_events: 0;
+         source: "explore/selection_outline";
+         description { state: "default" 0.0; }
+      }
+   }
+}
+
 group { name: "elm/genlist/item/explore/default";
    alias: "elm/genlist/item_odd/explore/default";
    alias: "elm/genlist/item_compress/explore/default";
@@ -55,38 +82,44 @@ group { name: "elm/genlist/item/explore/default";
    programs { EXPLORE_ROW_SIGNALS }
 }
 
+#endif
+
 group { name: "elm/gengrid/item/explore/default";
    data.item: "texts" "elm.text";
    data.item: "contents" "elm.swallow.icon";
+   styles {
+      style { name: "explore_icon_filename";
+         base: "font=Sans font_size=10 align=center color=#fff wrap=mixed ellipsis=1.0";
+      }
+   }
    parts {
-      part { name: "surface"; type: RECT;
-         description { state: "default" 0.0; color: EXPLORE_PANEL; }
-         description { state: "alternate" 0.0; color: EXPLORE_PANEL; }
+      part { name: "surface"; type: RECT; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_PANEL;
+            rel1.offset: EXPLORE_ICON_GUTTER EXPLORE_ICON_GUTTER;
+            rel2.offset: (-EXPLORE_ICON_GUTTER - 1) (-EXPLORE_ICON_GUTTER - 1);
+         }
+         description { state: "alternate" 0.0; inherit: "default" 0.0; }
       }
       part { name: "selection"; type: RECT; mouse_events: 0; scale: 1;
-         description { state: "default" 0.0; offset_scale: 1; color: 0 0 0 0;
-            rel1.offset: 3 3; rel2.offset: -4 -4;
-         }
+         description { state: "default" 0.0; color: 0 0 0 0; rel.to: "surface"; }
          description { state: "selected" 0.0; inherit: "default" 0.0; color: EXPLORE_SELECTED; }
       }
-      part { name: "indicator"; type: IMAGE; mouse_events: 0; scale: 1;
-         description { state: "default" 0.0; rel.to: "selection"; color: 255 255 255 0;
-            image.normal: "explore_button_focus.svg";
-            image.border: 18 18 18 18; image.border_scale: 1; image.border_scale_by: 0.5;
-         }
-         description { state: "selected" 0.0; inherit: "default" 0.0; color: 255 255 255 255; }
+      part { name: "indicator"; type: GROUP; mouse_events: 0;
+         source: "explore/selection_outline";
+         description { state: "default" 0.0; rel.to: "selection"; visible: 0; }
+         description { state: "selected" 0.0; inherit: "default" 0.0; visible: 1; }
       }
-      part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1;
+      part { name: "elm.text"; type: TEXTBLOCK; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
-            rel1 { relative: 0 1; offset: 12 -26; }
-            rel2.offset: -13 -6;
-            text { font: "Sans"; size: 10; align: 0.5 0.5; ellipsis: 1; }
+            rel1 { relative: 0 1; offset: 12 -40; }
+            rel2.offset: -13 -8;
+            text { style: "explore_icon_filename"; align: 0.5 0; }
          }
       }
       part { name: "elm.swallow.icon"; type: SWALLOW; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1;
-            rel1.offset: 9 9;
-            rel2 { relative: 1 0; to_y: "elm.text"; offset: -10 -3; }
+            rel1.offset: 10 10;
+            rel2 { relative: 1 0; to_y: "elm.text"; offset: -11 -3; }
          }
       }
    }

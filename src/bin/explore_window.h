@@ -4,6 +4,7 @@
 #include <Elementary.h>
 
 #include "explore_directory.h"
+#include "explore_trash.h"
 #include "explore_job.h"
 #include "explore_previews.h"
 #include "explore_settings.h"
@@ -22,12 +23,27 @@ typedef struct
 {
    Explore_Window *window;
    Evas_Object *box, *path_entry, *items;
-   char *path, *drag_uri, *selected_path;
+   char *path, *drag_uri;
+   Eina_Hash *restore_selection;
    Elm_Object_Item *drag_item;
-   int drag_x, drag_y, drag_anchor_x, drag_anchor_y;
-   Eina_Bool drag_directory, restoring_selection, selection_found;
+   Eina_Bool toggle_click, toggle_selected, selection_pending;
+   Evas_Object *selection_outline;
+   Eina_List *selection_before;
+   Ecore_Timer *selection_scroll_timer;
+   Eina_Position2D selection_pointer, selection_scroll_origin;
+   Eina_Rect selection_cells;
+   unsigned int selection_item_count;
+   int drag_x, drag_y, drag_anchor_x, drag_anchor_y, icon_gutter;
+   Eina_Bool drag_directory, restoring_selection, items_grid;
    Eina_List *files, *history, *history_current, *history_target;
    Ecore_Idler *populate;
+   Ecore_Timer *restore_scroll;
+   char *restore_anchor_path, *restore_neighbor_path;
+   Elm_Object_Item *restore_anchor, *restore_neighbor;
+   int restore_anchor_offset;
+   Eina_Bool restore_anchor_shown;
+   int restore_scroll_x, restore_scroll_y, restore_scroll_content_height;
+   double restore_scroll_deadline;
    const Eina_List *next_file;
    unsigned int count, visible;
    Explore_Job *load;
@@ -37,22 +53,39 @@ typedef struct
 
 struct Explore_Window
 {
+   Explore_Window *service, *status_window, *close_target, *clipboard_source;
+   Eina_List *windows;
+   const char *bin_dir;
    Evas_Object *win, *layout, *toolbar, *browser, *workspace, *status;
    Evas_Object *places, *drop_marker, *drop_target;
    Evas_Object *back, *forward, *up, *home, *split, *context, *controls;
-   Evas_Object *view_menu, *theme_menu, *size_menu, *hidden_button, *refresh;
+   Evas_Object *view_menu, *theme_menu, *size_menu, *hidden_button, *refresh, *new_window;
    Eina_List *details;
    Explore_Job *favorite_job, *settings_job, *transfer_job, *delete_job;
-   Evas_Object *delete_dialog;
+   Evas_Object *delete_dialog, *name_dialog;
+   Explore_Job *name_job;
+   Evas_Object *transfers_button, *transfers_win, *transfers_layout, *transfers_rows;
+   Evas_Object *transfers_progress, *transfers_filename, *transfers_metrics;
+   Evas_Object *transfer_dialog, *transfer_close_dialog;
+   Ecore_Timer *transfer_timer;
+   double transfer_show_at;
+   Eina_List *transfer_queue, *transfer_history;
+   struct Explore_Transfer *transfer_active, *transfer_pending;
+   unsigned int property_mutations;
+   Eina_Bool exit_after_transfers;
    struct stat context_info;
    char *clipboard_uri, *native_drag_uri;
-   Evas_Object *drag_visual;
+   Evas_Object *drag_visual, *drag_scroll_target;
+   Ecore_Timer *drag_scroll_timer;
+   Ecore_Event_Handler *drag_keyboard_handler;
+   Eina_Position2D drag_scroll_position;
    Explore_Pane *drag_source;
    unsigned int *drag_pixels;
    int drag_width, drag_height;
-   unsigned int clipboard_generation, transfer_generation, drag_seat;
-   Eina_Bool clipboard_cut, dragging;
+   unsigned int clipboard_generation, drag_seat;
+   Eina_Bool clipboard_cut, dragging, drag_escape_grabbed;
    Ecore_Job *theme_job;
+   Ecore_Event_Handler *theme_config_handler;
    const char *pending_theme;
    Eina_Bool settings_dirty;
    char *context_path;
@@ -62,13 +95,19 @@ struct Explore_Window
    Elm_Gengrid_Item_Class *grid_class;
    Explore_View view;
    char *theme;
+   Elm_Theme *widget_theme;
    Explore_Settings settings;
    Explore_Previews *previews;
    Eina_Bool development;
 };
 
+Explore_Window *explore_service_window(Explore_Window *window);
+const Eina_List *explore_application_windows(const Explore_Window *window);
+Eina_List **explore_application_favorites(Explore_Window *window);
+void explore_windows_refresh_favorites(Explore_Window *window);
+Eina_Bool explore_application_dragging(const Explore_Window *window);
 Evas_Object *explore_icon_add(Explore_Window *window, Evas_Object *parent,
-                             const char *name);
+                              const char *name);
 Evas_Object *explore_context_at(Explore_Window *window, Evas_Object *anchor, const char *path);
 void explore_preferences_changed(Explore_Window *window);
 void explore_status_set(Explore_Window *window, const char *message);
@@ -78,6 +117,10 @@ void explore_item_classes_init(Explore_Window *window);
 void explore_pane_init(Explore_Window *window, Explore_Pane *pane);
 void explore_pane_status(Explore_Pane *pane);
 void explore_pane_refresh(Explore_Pane *pane);
+void explore_pane_select_all(Explore_Pane *pane);
+void explore_windows_refresh_parent(Explore_Window *window, const char *path);
+void explore_trash_refresh(Explore_Window *window);
+void explore_pane_name_dialog(Explore_Pane *pane, const char *path, const struct stat *info);
 void explore_pane_render(Explore_Pane *pane);
 void explore_pane_go(Explore_Pane *pane, const char *path);
 void explore_pane_clear(Explore_Pane *pane);

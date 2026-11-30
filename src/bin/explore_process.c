@@ -3,16 +3,21 @@
 Ecore_Exe *
 explore_process_run(const char *const *arguments, Ecore_Exe_Flags flags)
 {
-   Eina_Strbuf *command = eina_strbuf_new();
-   Ecore_Exe *process = NULL;
+   Eina_Strbuf *command;
+   Ecore_Exe *process;
    Eina_Bool ok;
+
+   command = eina_strbuf_new();
+   process = NULL;
 
    if (!command) return NULL;
    ok = eina_strbuf_append(command, "exec");
    for (; ok && *arguments; arguments++)
      {
+        const char *p;
+
         ok = eina_strbuf_append(command, " '");
-        for (const char *p = *arguments; ok && *p; p++)
+        for (p = *arguments; ok && *p; p++)
           ok = *p == '\'' ? eina_strbuf_append(command, "'\\''") :
                            eina_strbuf_append_char(command, *p);
         if (ok) ok = eina_strbuf_append_char(command, '\'');

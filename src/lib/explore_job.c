@@ -26,7 +26,9 @@ explore_job_free(Explore_Job *job)
 static void
 explore_job_work(void *data, Ecore_Thread *thread)
 {
-   Explore_Job *job = data;
+   Explore_Job *job;
+
+   job = data;
 
    job->work(job->data, thread);
 }
@@ -34,7 +36,9 @@ explore_job_work(void *data, Ecore_Thread *thread)
 static void
 explore_job_done(void *data, Ecore_Thread *thread)
 {
-   Explore_Job *job = data;
+   Explore_Job *job;
+
+   job = data;
 
    if (job->starting) return;
    explore_jobs = eina_inlist_remove(explore_jobs, EINA_INLIST_GET(job));
@@ -55,7 +59,9 @@ explore_job_cancelled(void *data, Ecore_Thread *thread EINA_UNUSED)
 void
 explore_job_cancel(Explore_Job **slot)
 {
-   Explore_Job *job = *slot;
+   Explore_Job *job;
+
+   job = *slot;
 
    if (!job) return;
    *slot = NULL;
@@ -102,8 +108,11 @@ explore_jobs_drain(void)
 {
    while (explore_jobs)
      {
-        Explore_Job *job = EINA_INLIST_CONTAINER_GET(explore_jobs, Explore_Job);
-        Ecore_Thread *thread = job->thread;
+        Explore_Job *job;
+        Ecore_Thread *thread;
+
+        job = EINA_INLIST_CONTAINER_GET(explore_jobs, Explore_Job);
+        thread = job->thread;
 
         if (job->slot)
           {

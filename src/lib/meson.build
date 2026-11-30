@@ -6,6 +6,7 @@ explore_model = static_library('explore_model',
   'explore_file_ops.c',
   'explore_thumbnail.c',
   'explore_transfer.c',
+  'explore_trash.c',
   dependencies: [elementary, eio, efreet],
 )
 explore_model_dep = declare_dependency(

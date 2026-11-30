@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include "explore_file_ops.h"
+#include "explore_trash.h"
 #include "explore_thumbnail.h"
 #include "explore_transfer.h"
 
@@ -15,7 +16,9 @@
 Explore_File_Operation *
 explore_file_operation_new(const char *path)
 {
-   Explore_File_Operation *op = calloc(1, sizeof(*op));
+   Explore_File_Operation *op;
+
+   op = calloc(1, sizeof(*op));
 
    if (!op) return NULL;
    op->path = strdup(path);
@@ -30,8 +33,11 @@ explore_file_operation_new(const char *path)
 void
 explore_file_operation_free(void *data)
 {
-   Explore_File_Operation *op = data;
+   Explore_File_Operation *op;
 
+   op = data;
+
+   if (op->mutation_counter) (*op->mutation_counter)--;
    free(op->path);
    free(op->name);
    free(op->destination);
@@ -46,7 +52,9 @@ explore_file_operation_free(void *data)
 static int
 explore_file_rename(Explore_File_Operation *op)
 {
-   const char *slash = strrchr(op->path, '/');
+   const char *slash;
+
+   slash = strrchr(op->path, '/');
 
    if (!slash || !op->name || !*op->name || strchr(op->name, '/') ||
        !strcmp(op->name, ".") || !strcmp(op->name, ".."))
@@ -81,7 +89,9 @@ explore_file_inspect(Explore_File_Operation *op)
      op->group = strdup(gr->gr_name);
    if (S_ISLNK(op->info.st_mode))
      {
-        ssize_t length = readlink(op->path, buffer, sizeof(buffer) - 1);
+        ssize_t length;
+
+        length = readlink(op->path, buffer, sizeof(buffer) - 1);
 
         if (length >= 0 && (size_t)length < sizeof(buffer) - 1)
           op->link = strndup(buffer, length);
@@ -100,7 +110,9 @@ explore_file_permissions(Explore_File_Operation *op)
 #ifdef __linux__
    struct stat current;
    char descriptor[64];
-   int fd, error = 0;
+   int fd, error;
+
+   error = 0;
 
    fd = open(op->path, O_PATH | O_NOFOLLOW | O_CLOEXEC);
    if (fd < 0) return errno;
@@ -126,12 +138,15 @@ explore_file_permissions(Explore_File_Operation *op)
 void
 explore_file_operation_run(void *data, Ecore_Thread *thread)
 {
-   Explore_File_Operation *op = data;
+   Explore_File_Operation *op;
    struct stat current;
+
+   op = data;
 
    if (op->action == EXPLORE_FILE_INSPECT_TARGET)
      {
-        if (stat(op->path, &op->info)) op->error = errno;
+        op->destination = realpath(op->path, NULL);
+        if (!op->destination || stat(op->destination, &op->info)) op->error = errno;
         return;
      }
 
@@ -141,12 +156,23 @@ explore_file_operation_run(void *data, Ecore_Thread *thread)
         return;
      }
 
+   if (op->action == EXPLORE_FILE_MKDIR)
+     {
+        op->error = mkdir(op->path, 0777) ? errno : 0;
+        return;
+     }
    if (lstat(op->path, &current))
      op->error = errno;
    else if (current.st_dev != op->info.st_dev || current.st_ino != op->info.st_ino)
      op->error = ESTALE;
    else if (op->action == EXPLORE_FILE_DELETE)
      op->error = ecore_thread_check(thread) ? ECANCELED : explore_remove_tree(op->path);
+   else if (op->action == EXPLORE_FILE_TRASH)
+     op->error = explore_trash_put(op->path);
+   else if (op->action == EXPLORE_FILE_RESTORE)
+     op->error = explore_trash_restore_to_origin(op->path, &op->destination);
+   else if (op->action == EXPLORE_FILE_TRASH_DELETE)
+     op->error = explore_trash_remove(op->path);
    else if (op->action == EXPLORE_FILE_RENAME)
      op->error = explore_file_rename(op);
    else

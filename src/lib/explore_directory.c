@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 #include "explore_directory.h"
 #include "explore_thumbnail.h"
+#include "explore_trash.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -14,8 +15,11 @@
 static int
 explore_file_compare(const void *left, const void *right)
 {
-   const Explore_File *a = left, *b = right;
+   const Explore_File *a, *b;
    int order;
+
+   a = left;
+   b = right;
 
    if (a->directory != b->directory) return a->directory ? -1 : 1;
    order = strcasecmp(a->name, b->name);
@@ -28,6 +32,7 @@ explore_file_free(Explore_File *file)
    free(file->name);
    free(file->path);
    free(file->thumbnail);
+   free(file->trash_origin);
    free(file);
 }
 
@@ -41,15 +46,25 @@ explore_directory_free(Eina_List *files)
 }
 
 static Eina_Bool
-explore_directory_read(Explore_Directory *result, Ecore_Thread *thread)
+explore_directory_read(Explore_Directory *result, const char *path, const char *trash_root,
+                       Ecore_Thread *thread)
 {
-   const char *path = result->path, *cache = result->cache;
-   DIR *directory = opendir(path);
-   Eina_List *items = NULL;
+   const char *cache;
+   DIR *directory;
+   Eina_List *items;
    struct dirent *entry;
    int error;
 
-   if (!directory) return EINA_FALSE;
+   cache = result->cache;
+   directory = opendir(path);
+   items = result->files;
+   result->files = NULL;
+
+   if (!directory)
+     {
+        result->files = items;
+        return EINA_FALSE;
+     }
    for (;;)
      {
         Explore_File *file;
@@ -71,7 +86,15 @@ explore_directory_read(Explore_Directory *result, Ecore_Thread *thread)
              error = ENOMEM;
              break;
           }
-        file->name = strdup(entry->d_name);
+        if (trash_root)
+          {
+             const char *basename;
+
+             file->trash_origin = explore_trash_original_path(trash_root, entry->d_name);
+             basename = file->trash_origin ? strrchr(file->trash_origin, '/') : NULL;
+             if (basename && basename[1]) file->name = strdup(basename + 1);
+          }
+        if (!file->name) file->name = strdup(entry->d_name);
         if (!file->name || asprintf(&file->path, "%s%s%s", path,
                                     !strcmp(path, "/") ? "" : "/", entry->d_name) < 0)
           {
@@ -103,7 +126,7 @@ explore_directory_read(Explore_Directory *result, Ecore_Thread *thread)
              break;
           }
         result->count++;
-        if (file->name[0] != '.') result->visible++;
+        if (file->name[0] != '.' || !strcmp(result->path, EXPLORE_TRASH_PATH)) result->visible++;
      }
 
    closedir(directory);
@@ -113,14 +136,16 @@ explore_directory_read(Explore_Directory *result, Ecore_Thread *thread)
         errno = error;
         return EINA_FALSE;
      }
-   result->files = eina_list_sort(items, 0, explore_file_compare);
+   result->files = items;
    return EINA_TRUE;
 }
 
 Explore_Directory *
 explore_directory_new(const char *path, const char *cache, Eina_Bool refresh)
 {
-   Explore_Directory *directory = calloc(1, sizeof(*directory));
+   Explore_Directory *directory;
+
+   directory = calloc(1, sizeof(*directory));
 
    if (!directory) return NULL;
    directory->requested = strdup(path);
@@ -137,18 +162,47 @@ explore_directory_new(const char *path, const char *cache, Eina_Bool refresh)
 void
 explore_directory_load(void *data, Ecore_Thread *thread)
 {
-   Explore_Directory *directory = data;
+   Explore_Directory *directory;
+   Eina_List *roots;
+   char *root, *files;
 
-   directory->path = realpath(directory->requested, NULL);
-   if (!directory->path ||
-       !explore_directory_read(directory, thread))
-     directory->error = errno;
+   directory = data;
+
+   if (!strcmp(directory->requested, EXPLORE_TRASH_PATH))
+     {
+        directory->path = strdup(EXPLORE_TRASH_PATH);
+        if (!directory->path)
+          {
+             directory->error = ENOMEM;
+             return;
+          }
+        roots = explore_trash_roots();
+        EINA_LIST_FREE(roots, root)
+          {
+             if (!directory->error && asprintf(&files, "%s/files", root) >= 0)
+               {
+                  if (!explore_directory_read(directory, files, root, thread) && errno != ENOENT)
+                    directory->error = errno;
+                  free(files);
+               }
+             free(root);
+          }
+     }
+   else
+     {
+        directory->path = realpath(directory->requested, NULL);
+        if (!directory->path || !explore_directory_read(directory, directory->path, NULL, thread))
+          directory->error = errno;
+     }
+   directory->files = eina_list_sort(directory->files, 0, explore_file_compare);
 }
 
 void
 explore_directory_destroy(void *data)
 {
-   Explore_Directory *directory = data;
+   Explore_Directory *directory;
+
+   directory = data;
 
    explore_directory_free(directory->files);
    free(directory->cache);

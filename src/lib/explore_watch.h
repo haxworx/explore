@@ -9,6 +9,7 @@ typedef void (*Explore_Watch_Cb)(void *data);
 
 Explore_Watch *explore_watch_add(const char *path, Explore_Watch_Cb changed,
                                  void *data);
+Eina_Bool explore_watch_active(const Explore_Watch *watch);
 void explore_watch_free(Explore_Watch *watch);
 
 #endif

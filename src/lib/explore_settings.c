@@ -14,8 +14,10 @@ static const char *explore_size_keys[] = { "split_icons", "list_icons", "grid_ic
 static int
 explore_settings_read(Eet_File *file, const char *key, int fallback)
 {
-   int size, *value = eet_read(file, key, &size);
-   int result = value && size == sizeof(*value) ? *value : fallback;
+   int size, *value, result;
+
+   value = eet_read(file, key, &size);
+   result = value && size == sizeof(*value) ? *value : fallback;
 
    free(value);
    return result;
@@ -24,9 +26,12 @@ explore_settings_read(Eet_File *file, const char *key, int fallback)
 void
 explore_settings_load(Explore_Settings *settings)
 {
-   const char *home = efreet_config_home_get();
+   const char *home;
    Eet_File *file;
-   int count;
+   unsigned int i;
+   int count, favorite_index;
+
+   home = efreet_config_home_get();
 
    *settings = (Explore_Settings){ .width = 1050, .height = 650, .icon_size = { 1, 1, 1 },
                                   .places_percent = 23 };
@@ -42,9 +47,11 @@ explore_settings_load(Explore_Settings *settings)
    if (settings->view < 0 || settings->view > 2) settings->view = 0;
    if (settings->width < 640 || settings->width > 16384) settings->width = 1050;
    if (settings->height < 360 || settings->height > 16384) settings->height = 650;
-   for (unsigned int i = 0; i < EINA_C_ARRAY_LENGTH(explore_size_keys); i++)
+   for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_size_keys); i++)
      {
-        int size = explore_settings_read(file, explore_size_keys[i], 1);
+        int size;
+
+        size = explore_settings_read(file, explore_size_keys[i], 1);
 
         if (size >= 0 && size < EXPLORE_ICON_SIZE_COUNT) settings->icon_size[i] = size;
      }
@@ -52,18 +59,31 @@ explore_settings_load(Explore_Settings *settings)
    if (settings->places_percent <= 0 || settings->places_percent >= 100)
      settings->places_percent = 23;
    count = explore_settings_read(file, "favorite_count", 0);
-   for (int i = 0; i < MIN(count, EXPLORE_FAVORITE_LIMIT); i++)
+   for (favorite_index = 0; favorite_index < MIN(count, EXPLORE_FAVORITE_LIMIT); favorite_index++)
      {
         char key[32];
         int size;
-        char *path;
+        char *path, *canonical;
+        Eina_List *node;
+        const char *existing;
 
-        snprintf(key, sizeof(key), "favorite_%d", i);
+        snprintf(key, sizeof(key), "favorite_%d", favorite_index);
         path = eet_read(file, key, &size);
         if (path && size > 1 && path[0] == '/' && memchr(path, '\0', size) == path + size - 1)
           {
-             settings->favorites = eina_list_append(settings->favorites, path);
-             if (eina_list_last_data_get(settings->favorites) == path) continue;
+             canonical = realpath(path, NULL);
+             if (canonical)
+               {
+                  free(path);
+                  path = canonical;
+               }
+             EINA_LIST_FOREACH(settings->favorites, node, existing)
+               if (!strcmp(existing, path)) break;
+             if (!node)
+               {
+                  settings->favorites = eina_list_append(settings->favorites, path);
+                  if (eina_list_last_data_get(settings->favorites) == path) continue;
+               }
           }
         free(path);
      }
@@ -84,9 +104,12 @@ explore_settings_save_at(const Explore_Settings *settings, const char *home)
    const char *dir, *path;
    char *temporary;
    Eet_File *file;
-   int fd, hidden = settings->hidden;
-   int count = eina_list_count(settings->favorites);
-   Eina_Bool ok = EINA_FALSE;
+   int fd, hidden, count;
+   Eina_Bool ok;
+
+   hidden = settings->hidden;
+   count = eina_list_count(settings->favorites);
+   ok = EINA_FALSE;
 
    if (!home) return EINA_FALSE;
    dir = eina_slstr_printf("%s/explore", home);
@@ -100,6 +123,10 @@ explore_settings_save_at(const Explore_Settings *settings, const char *home)
         file = eet_open(temporary, EET_FILE_MODE_WRITE);
         if (file)
           {
+             const Eina_List *node;
+             const char *favorite;
+             unsigned int i, index;
+
              ok = eet_write(file, "theme", &settings->theme, sizeof(int), 0) &&
                   eet_write(file, "view", &settings->view, sizeof(int), 0) &&
                   eet_write(file, "width", &settings->width, sizeof(int), 0) &&
@@ -107,11 +134,10 @@ explore_settings_save_at(const Explore_Settings *settings, const char *home)
                   eet_write(file, "hidden", &hidden, sizeof(int), 0) &&
                   eet_write(file, "places_percent", &settings->places_percent, sizeof(int), 0) &&
                   eet_write(file, "favorite_count", &count, sizeof(int), 0);
-             for (unsigned int i = 0; ok && i < EINA_C_ARRAY_LENGTH(explore_size_keys); i++)
+             for (i = 0; ok && i < EINA_C_ARRAY_LENGTH(explore_size_keys); i++)
                ok = eet_write(file, explore_size_keys[i], &settings->icon_size[i], sizeof(int), 0);
-             const Eina_List *node;
-             const char *favorite;
-             unsigned int index = 0;
+
+             index = 0;
 
              EINA_LIST_FOREACH(settings->favorites, node, favorite)
                {
@@ -130,7 +156,6 @@ explore_settings_save_at(const Explore_Settings *settings, const char *home)
    return ok;
 }
 
-
 Eina_Bool
 explore_settings_save(const Explore_Settings *settings)
 {
@@ -140,7 +165,9 @@ explore_settings_save(const Explore_Settings *settings)
 void
 explore_settings_write_free(void *data)
 {
-   Explore_Settings_Write *write = data;
+   Explore_Settings_Write *write;
+
+   write = data;
 
    explore_settings_clear(&write->settings);
    free(write->home);
@@ -150,11 +177,12 @@ explore_settings_write_free(void *data)
 Explore_Settings_Write *
 explore_settings_write_new(const Explore_Settings *settings)
 {
-   const char *home = efreet_config_home_get();
+   const char *home;
    Explore_Settings_Write *write;
    Eina_List *node;
    const char *favorite;
 
+   home = efreet_config_home_get();
    if (!home) return NULL;
    write = calloc(1, sizeof(*write));
    if (!write) return NULL;
@@ -165,7 +193,9 @@ explore_settings_write_new(const Explore_Settings *settings)
      {
         EINA_LIST_FOREACH(settings->favorites, node, favorite)
           {
-             char *copy = strdup(favorite);
+             char *copy;
+
+             copy = strdup(favorite);
 
              if (!copy) break;
              write->settings.favorites = eina_list_append(write->settings.favorites, copy);
@@ -182,7 +212,9 @@ explore_settings_write_new(const Explore_Settings *settings)
 void
 explore_settings_write_run(void *data, Ecore_Thread *thread)
 {
-   Explore_Settings_Write *write = data;
+   Explore_Settings_Write *write;
+
+   write = data;
 
    if (!ecore_thread_check(thread))
      write->saved = explore_settings_save_at(&write->settings, write->home);

@@ -46,7 +46,9 @@ explore_preview_free(Explore_Preview *preview)
 static Eina_Bool
 explore_previews_timeout(void *data)
 {
-   Explore_Previews *previews = data;
+   Explore_Previews *previews;
+
+   previews = data;
 
    previews->timeout = NULL;
    ecore_exe_terminate(previews->process);
@@ -58,7 +60,9 @@ explore_previews_advance(Explore_Previews *previews)
 {
    while (!previews->process && previews->pending)
      {
-        Explore_Preview *preview = eina_list_data_get(previews->pending);
+        Explore_Preview *preview;
+
+        preview = eina_list_data_get(previews->pending);
         const char *args[] = { previews->helper, preview->source, preview->target, NULL };
 
         previews->pending = eina_list_remove_list(previews->pending, previews->pending);
@@ -79,9 +83,12 @@ explore_previews_advance(Explore_Previews *previews)
 static Eina_Bool
 explore_previews_exited(void *data, int type EINA_UNUSED, void *event)
 {
-   Explore_Previews *previews = data;
-   Ecore_Exe_Event_Del *result = event;
+   Explore_Previews *previews;
+   Ecore_Exe_Event_Del *result;
    Eina_Bool ready;
+
+   previews = data;
+   result = event;
 
    if (!previews->process || result->exe != previews->process) return ECORE_CALLBACK_PASS_ON;
    if (previews->timeout)
@@ -103,8 +110,10 @@ explore_previews_exited(void *data, int type EINA_UNUSED, void *event)
 Explore_Previews *
 explore_previews_new(const char *bin_dir, Explore_Previews_Cb changed, void *data)
 {
-   const char *cache = efreet_cache_home_get();
+   const char *cache;
    Explore_Previews *previews;
+
+   cache = efreet_cache_home_get();
 
    if (!cache) return NULL;
    previews = calloc(1, sizeof(*previews));

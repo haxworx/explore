@@ -7,7 +7,7 @@
 typedef struct
 {
    char *name;
-   char *path, *thumbnail;
+   char *path, *thumbnail, *trash_origin;
    Eina_Bool thumbnail_ready;
    Eina_Bool directory;
    struct stat info, entry_info;

@@ -10,6 +10,10 @@ typedef enum
    EXPLORE_FILE_INSPECT_TARGET,
    EXPLORE_FILE_RENAME,
    EXPLORE_FILE_DELETE,
+   EXPLORE_FILE_TRASH,
+   EXPLORE_FILE_RESTORE,
+   EXPLORE_FILE_TRASH_DELETE,
+   EXPLORE_FILE_MKDIR,
    EXPLORE_FILE_PERMISSIONS
 } Explore_File_Action;
 
@@ -22,6 +26,7 @@ typedef struct
    struct stat info;
    mode_t mode;
    int error;
+   unsigned int *mutation_counter;
 } Explore_File_Operation;
 
 Explore_File_Operation *explore_file_operation_new(const char *path);
