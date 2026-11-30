@@ -58,7 +58,7 @@ struct Explore_Window
    Eina_List *windows;
    const char *bin_dir;
    Evas_Object *win, *layout, *toolbar, *browser, *workspace, *status;
-   Evas_Object *toolbar_separator, *transfers_spacer;
+   Evas_Object *toolbar_separators[3], *toolbar_spacer;
    Eina_Bool path_in_toolbar;
    Evas_Object *places, *drop_marker, *drop_target;
    Evas_Object *back, *forward, *up, *home, *split, *context, *controls;

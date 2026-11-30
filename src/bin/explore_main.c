@@ -305,6 +305,41 @@ explore_toolbar_click(void *data EINA_UNUSED, Evas_Object *button, void *event E
    explore_toolbar_motion(button, "explore,icon,click");
 }
 
+static Evas_Object *
+explore_toolbar_separator_add(Evas_Object *toolbar)
+{
+   Evas_Object *slot = elm_box_add(toolbar);
+   Evas_Object *line = evas_object_rectangle_add(evas_object_evas_get(slot));
+
+   evas_object_size_hint_min_set(line, ELM_SCALE_SIZE(1), ELM_SCALE_SIZE(16));
+   evas_object_size_hint_max_set(line, ELM_SCALE_SIZE(1), ELM_SCALE_SIZE(16));
+   evas_object_size_hint_min_set(slot, ELM_SCALE_SIZE(9), ELM_SCALE_SIZE(16));
+   evas_object_pass_events_set(line, EINA_TRUE);
+   evas_object_data_set(slot, "explore.separator.line", line);
+   elm_box_pack_end(slot, line);
+   elm_box_pack_end(toolbar, slot);
+   evas_object_show(line);
+   evas_object_show(slot);
+   return slot;
+}
+
+static void
+explore_toolbar_separators_theme(Explore_Window *window)
+{
+   const char *edge = elm_layout_data_get(window->layout, "menu_edge");
+   int r = 128, g = 128, b = 128, a = 255;
+   unsigned int i;
+
+   if (edge) sscanf(edge, "%d %d %d %d", &r, &g, &b, &a);
+   for (i = 0; i < EINA_C_ARRAY_LENGTH(window->toolbar_separators); i++)
+     {
+        Evas_Object *line = evas_object_data_get(window->toolbar_separators[i],
+                                                 "explore.separator.line");
+
+        evas_object_color_set(line, r * a / 255, g * a / 255, b * a / 255, a);
+     }
+}
+
 static void
 explore_toolbar_icon(Explore_Window *window, Evas_Object *button,
                      const char *icon, const char *hint)
@@ -312,8 +347,7 @@ explore_toolbar_icon(Explore_Window *window, Evas_Object *button,
    int size;
    Eina_Bool efm = elm_layout_data_get(window->layout, "efm_toolbar") != NULL;
 
-   size = efm ? ELM_SCALE_SIZE(28) : window->widget_theme ?
-          ELM_SCALE_SIZE(elm_layout_data_get(window->layout, "retro_artwork") ? 23 : 24) : 0;
+   size = efm || window->widget_theme ? ELM_SCALE_SIZE(28) : 0;
    elm_object_style_set(button, efm ? "explore/efm" : size ? "explore/toolbar" : "default");
    elm_object_content_set(button, explore_icon_add(window, button, icon));
    if (!evas_object_data_get(button, "explore.icon_motion"))
@@ -354,14 +388,14 @@ explore_toolbar_location(Explore_Window *window)
    Eina_Bool show = window->view != EXPLORE_SPLIT &&
                     window->widget_theme != NULL;
 
-   evas_object_size_hint_weight_set(window->transfers_spacer, show ? 0 : EVAS_HINT_EXPAND, 0);
-   evas_object_size_hint_align_set(window->transfers_spacer, EVAS_HINT_FILL, 0.5);
+   evas_object_size_hint_weight_set(window->toolbar_spacer, show ? 0 : EVAS_HINT_EXPAND, 0);
+   evas_object_size_hint_align_set(window->toolbar_spacer, EVAS_HINT_FILL, 0.5);
 
    if (show == window->path_in_toolbar) return;
    if (show)
      {
         elm_box_unpack(pane->box, pane->path_entry);
-        elm_box_pack_before(window->toolbar, pane->path_entry, window->toolbar_separator);
+        elm_box_pack_before(window->toolbar, pane->path_entry, window->toolbar_separators[0]);
      }
    else
      {
@@ -570,8 +604,7 @@ explore_theme_content(Explore_Window *window)
    elm_box_padding_set(window->toolbar,
                        window->widget_theme || elm_layout_data_get(window->layout, "efm_toolbar")
                        ? 0 : ELM_SCALE_SIZE(4), 0);
-   evas_object_size_hint_min_set(window->toolbar_separator,
-                                 window->widget_theme ? 0 : ELM_SCALE_SIZE(3), 0);
+   explore_toolbar_separators_theme(window);
    explore_toolbar_icon(window, window->back, "back", _("Back"));
    explore_toolbar_icon(window, window->forward, "forward", _("Forward"));
    explore_toolbar_icon(window, window->up, "up", _("Parent folder"));
@@ -767,7 +800,6 @@ static void
 explore_window_build(Explore_Window *window, const char *path)
 {
    Elm_Object_Item *views[3];
-   Evas_Object *gap;
    const char *home;
    unsigned int i;
 
@@ -785,27 +817,26 @@ explore_window_build(Explore_Window *window, const char *path)
    if (window->service)
      window->new_window = explore_button_add(window->toolbar, NULL, explore_new_window, window);
 
-   gap = evas_object_rectangle_add(evas_object_evas_get(window->toolbar));
-   evas_object_color_set(gap, 0, 0, 0, 0);
-   elm_box_pack_end(window->toolbar, gap);
-   window->toolbar_separator = gap;
+   window->toolbar_separators[0] = explore_toolbar_separator_add(window->toolbar);
    window->view_menu = explore_menu_add(window, explore_view_select);
    views[0] = elm_hoversel_item_add(window->view_menu, _("Split"), NULL, ELM_ICON_NONE, NULL, (void *)EXPLORE_SPLIT);
    views[1] = elm_hoversel_item_add(window->view_menu, _("List"), NULL, ELM_ICON_NONE, NULL, (void *)EXPLORE_LIST);
    views[2] = elm_hoversel_item_add(window->view_menu, _("Icons"), NULL, ELM_ICON_NONE, NULL, (void *)EXPLORE_ICONS);
-   window->theme_button = explore_button_add(window->toolbar, NULL, explore_theme_chooser_open, window);
    window->size_menu = explore_menu_add(window, explore_size_select);
    for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_size_labels); i++)
      elm_hoversel_item_add(window->size_menu, _(explore_size_labels[i]), NULL, ELM_ICON_NONE,
                            NULL, (void *)(uintptr_t)i);
    window->hidden_button = explore_button_add(window->toolbar, NULL, explore_hidden_toggle, window);
+   window->toolbar_spacer = evas_object_rectangle_add(evas_object_evas_get(window->toolbar));
+   evas_object_color_set(window->toolbar_spacer, 0, 0, 0, 0);
+   evas_object_pass_events_set(window->toolbar_spacer, EINA_TRUE);
+   elm_box_pack_end(window->toolbar, window->toolbar_spacer);
+   evas_object_show(window->toolbar_spacer);
+   window->toolbar_separators[1] = explore_toolbar_separator_add(window->toolbar);
    window->search_button = explore_button_add(window->toolbar, NULL, explore_search, window);
-   window->transfers_spacer = evas_object_rectangle_add(evas_object_evas_get(window->toolbar));
-   evas_object_color_set(window->transfers_spacer, 0, 0, 0, 0);
-   evas_object_pass_events_set(window->transfers_spacer, EINA_TRUE);
-   elm_box_pack_end(window->toolbar, window->transfers_spacer);
-   evas_object_show(window->transfers_spacer);
    window->transfers_button = explore_button_add(window->toolbar, NULL, explore_transfers_show, window);
+   window->toolbar_separators[2] = explore_toolbar_separator_add(window->toolbar);
+   window->theme_button = explore_button_add(window->toolbar, NULL, explore_theme_chooser_open, window);
    window->about_button = explore_button_add(window->toolbar, NULL, explore_about_show, window);
 
    window->browser = elm_panes_add(window->layout);

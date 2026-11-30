@@ -590,14 +590,14 @@ collections {
          part { name: "explore.toolbar"; type: SWALLOW; scale: 1;
             description { state: "default" 0.0; offset_scale: 1;
 #ifdef EXPLORE_RETRO
-               rel1 { to: "bar"; offset: 6 1; }
-               rel2 { to: "bar"; offset: -7 -2; }
+               rel1 { to: "bar"; offset: 6 2; }
+               rel2 { to: "bar"; offset: -7 -3; }
 #elif defined(EXPLORE_EFM_TOOLBAR)
                rel1 { to: "bar"; offset: 4 4; }
                rel2 { to: "bar"; offset: -5 -5; }
 #else
-               rel1 { to: "bar"; offset: 3 1; }
-               rel2 { to: "bar"; offset: -4 -5; }
+               rel1 { to: "bar"; offset: 3 2; }
+               rel2 { to: "bar"; offset: -4 -3; }
 #endif
             }
          }
