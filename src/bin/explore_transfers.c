@@ -555,7 +555,6 @@ explore_transfers_toolbar_update(Explore_Window *window)
    if (!window->transfers_button) return;
    if (pending) snprintf(label, sizeof(label), "Transfers (%u)", pending);
    else snprintf(label, sizeof(label), "Transfers");
-   elm_object_tooltip_text_set(window->transfers_button, label);
    elm_object_access_info_set(window->transfers_button, label);
 }
 

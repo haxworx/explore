@@ -170,7 +170,6 @@ explore_chrome_sync(void *data, Evas_Object *window, void *event EINA_UNUSED)
              explore_chrome_control_icon(button, file, maximized ? "explore/icon/restore" :
                                                                     "explore/icon/maximize",
                                          elm_layout_data_get(layout, "retro_artwork") != NULL);
-             elm_object_tooltip_text_set(button, maximized ? "Restore" : "Maximize");
           }
      }
    if (surface)
@@ -208,9 +207,6 @@ explore_chrome_add(Evas_Object *window, Evas_Object *layout)
         button = elm_button_add(controls);
         size = ELM_SCALE_SIZE(30);
 
-        elm_object_tooltip_text_set(button, labels[i]);
-        elm_object_tooltip_window_mode_set(button, EINA_FALSE);
-        elm_object_tooltip_orient_set(button, ELM_TOOLTIP_ORIENT_BOTTOM_LEFT);
         elm_object_style_set(button, "explore/window");
         elm_access_info_set(button, ELM_ACCESS_INFO, labels[i]);
         evas_object_size_hint_min_set(button, size, size);

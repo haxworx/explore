@@ -97,8 +97,7 @@ explore_place_add(Explore_Window *window, Elm_Genlist_Item_Class *style,
         explore_place_free(place, NULL);
         return NULL;
      }
-   if (path) elm_object_item_tooltip_text_set(item, path);
-   else elm_genlist_item_select_mode_set(item, ELM_OBJECT_SELECT_MODE_DISPLAY_ONLY);
+   if (!path) elm_genlist_item_select_mode_set(item, ELM_OBJECT_SELECT_MODE_DISPLAY_ONLY);
    return item;
 }
 

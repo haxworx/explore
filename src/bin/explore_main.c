@@ -321,7 +321,6 @@ explore_toolbar_icon(Explore_Window *window, Evas_Object *button,
    efl_gfx_hint_size_min_set(button, EINA_SIZE2D(size, size));
    evas_object_size_hint_max_set(button, size ? size : -1, size ? size : -1);
    evas_object_size_hint_align_set(button, 0.5, 0.5);
-   elm_object_tooltip_text_set(button, hint);
    elm_object_access_info_set(button, hint);
 }
 

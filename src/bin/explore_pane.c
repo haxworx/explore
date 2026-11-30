@@ -500,14 +500,6 @@ explore_pane_populate(void *data)
         else
           item = elm_genlist_item_append(pane->items, window->list_class, file, NULL,
                                          ELM_GENLIST_ITEM_NONE, explore_pane_selected, pane);
-        if (item && (grid || file->trash_origin))
-          {
-             char *name;
-
-             name = elm_entry_utf8_to_markup(file->trash_origin ? file->trash_origin : file->name);
-             if (name) elm_object_item_tooltip_text_set(item, name);
-             free(name);
-          }
         if (item && pane->restore_anchor_path && !strcmp(file->path, pane->restore_anchor_path))
           pane->restore_anchor = item;
         if (item && pane->restore_neighbor_path && !strcmp(file->path, pane->restore_neighbor_path))
