@@ -4,11 +4,12 @@
 #include <string.h>
 #include <unistd.h>
 #include <errno.h>
+#include <locale.h>
 #include <poll.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 
-#include "explore_config.h"
+#include "explore_i18n.h"
 #include "explore_chrome.h"
 #include "explore_window.h"
 #include "explore_properties.h"
@@ -78,12 +79,13 @@ explore_icon_add(Explore_Window *window, Evas_Object *parent, const char *name)
       { "palette", "preferences-desktop-theme", "preferences-system" },
       { "split", "view-split-left-right", "view-list-details" },
       { "list", "view-list-details", "list" },
-      { "grid", "view-grid", "view-app-grid" },
+      { "grid", "view-grid", "view-list-icons" },
       { "size", "zoom-in", "zoom" },
-      { "hidden", "view-hidden", "object-hidden" },
-      { "visible", "view-visible", "object-visible" },
+      { "hidden", "view-hidden-files", "user-invisible" },
+      { "visible", "view-visible", "user-available" },
       { "trash", "user-trash", "delete" },
       { "transfers", "folder-download", "go-down" },
+      { "about", "help-about", "info" },
       { "open", "document-open", "folder" },
       { "cut", "edit-cut", "cut" },
       { "copy", "edit-copy", "copy" },
@@ -95,23 +97,22 @@ explore_icon_add(Explore_Window *window, Evas_Object *parent, const char *name)
       { "properties", "document-properties", "info" },
       { "new_folder", "folder-new", "folder" },
       { "untrash", "edit-undo", "go-previous" },
-      { "photo", "image-x-generic", "image" },
+      { "photo", "image-x-generic", "preferences-desktop-wallpaper" },
       { "file", "text-x-generic", "file" },
+      { "folder", "folder", "folder" },
    };
    Evas_Object *icon;
    char group[64];
    unsigned int i;
 
    icon = elm_icon_add(parent);
-   if (window->theme)
+   if (window->widget_theme && window->theme)
      {
         snprintf(group, sizeof(group), "explore/action/%s", name);
         if (edje_file_group_exists(window->theme, group) &&
             elm_image_file_set(icon, window->theme, group))
           goto sized;
-     }
-   if (window->theme)
-     {
+
         snprintf(group, sizeof(group), "explore/icon/%s", name);
         if (elm_image_file_set(icon, window->theme, group))
           goto sized;
@@ -166,7 +167,7 @@ explore_preferences_written(void *owner, void *data)
    window = owner;
    write = data;
 
-   if (!write->saved) fprintf(stderr, "Explore: could not save settings\n");
+   if (!write->saved) fprintf(stderr, _("Explore: could not save settings\n"));
    if (window->settings_dirty) explore_preferences_changed(window);
 }
 
@@ -275,7 +276,7 @@ explore_up_go(void *data, Evas_Object *obj EINA_UNUSED, void *event_info EINA_UN
      }
 }
 
-static const char *explore_size_labels[] = { "Small", "Medium", "Large" };
+static const char *explore_size_labels[] = { N_("Small"), N_("Medium"), N_("Large") };
 
 static void
 explore_toolbar_motion(Evas_Object *button, const char *signal)
@@ -307,10 +308,11 @@ explore_toolbar_icon(Explore_Window *window, Evas_Object *button,
                      const char *icon, const char *hint)
 {
    int size;
+   Eina_Bool efm = elm_layout_data_get(window->layout, "efm_toolbar") != NULL;
 
-   size = window->widget_theme ?
+   size = efm ? ELM_SCALE_SIZE(28) : window->widget_theme ?
           ELM_SCALE_SIZE(elm_layout_data_get(window->layout, "retro_artwork") ? 23 : 24) : 0;
-   elm_object_style_set(button, size ? "explore/toolbar" : "default");
+   elm_object_style_set(button, efm ? "explore/efm" : size ? "explore/toolbar" : "default");
    elm_object_content_set(button, explore_icon_add(window, button, icon));
    if (!evas_object_data_get(button, "explore.icon_motion"))
      {
@@ -328,18 +330,18 @@ static void
 explore_toolbar_state(Explore_Window *window)
 {
    static const char *views[] = { "split", "list", "grid" };
-   static const char *labels[] = { "Split", "List", "Icons" };
+   static const char *labels[] = { N_("Split"), N_("List"), N_("Icons") };
    char hint[80];
 
-   snprintf(hint, sizeof(hint), "View: %s", labels[window->view]);
+   snprintf(hint, sizeof(hint), _("View: %s"), _(labels[window->view]));
    explore_toolbar_icon(window, window->view_menu, views[window->view], hint);
-   snprintf(hint, sizeof(hint), "Icon size: %s",
-            explore_size_labels[window->settings.icon_size[window->view]]);
+   snprintf(hint, sizeof(hint), _("Icon size: %s"),
+            _(explore_size_labels[window->settings.icon_size[window->view]]));
    explore_toolbar_icon(window, window->size_menu, "size", hint);
-   snprintf(hint, sizeof(hint), "Theme: %s", explore_themes[window->settings.theme].label);
+   snprintf(hint, sizeof(hint), _("Theme: %s"), _(explore_themes[window->settings.theme].label));
    explore_toolbar_icon(window, window->theme_button, "palette", hint);
    explore_toolbar_icon(window, window->hidden_button, window->settings.hidden ? "visible" : "hidden",
-                        window->settings.hidden ? "Hide hidden files" : "Show hidden files");
+                        window->settings.hidden ? _("Hide hidden files") : _("Show hidden files"));
 }
 
 static void
@@ -422,22 +424,20 @@ explore_theme_set(Explore_Window *window, const char *name)
    Eina_Bool stock = !strcmp(name, explore_themes[0].name);
 
    if (!path) return EINA_FALSE;
-   if (!stock)
+   theme = elm_theme_new();
+   if (theme)
      {
-        theme = elm_theme_new();
-        if (theme)
-          {
-             elm_theme_ref_set(theme, elm_theme_default_get());
-             elm_theme_overlay_add(theme, path);
-          }
+        elm_theme_ref_set(theme, elm_theme_default_get());
+        elm_theme_overlay_add(theme, path);
      }
-   if ((stock || theme) && elm_layout_file_set(window->layout, path, "explore/window"))
+   if (theme && elm_layout_file_set(window->layout, path, "explore/window"))
      {
         elm_object_theme_set(window->win, theme);
         explore_chrome_palette_set(window->layout, stock);
         if (window->widget_theme) elm_theme_free(window->widget_theme);
         free(window->theme);
-        window->widget_theme = theme;
+        window->widget_theme = stock ? NULL : theme;
+        if (stock) elm_theme_free(theme);
         window->theme = path;
         return EINA_TRUE;
      }
@@ -481,6 +481,76 @@ explore_theme_labels_update(Explore_Window *window)
 }
 
 static void
+explore_about_deleted(void *data, Evas *canvas EINA_UNUSED, Evas_Object *obj EINA_UNUSED,
+                      void *event EINA_UNUSED)
+{
+   Explore_Window *owner = data;
+
+   owner->about_window = NULL;
+}
+
+static void
+explore_about_close(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA_UNUSED)
+{
+   evas_object_del(data);
+}
+
+static void
+explore_about_show(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA_UNUSED)
+{
+   Explore_Window *owner = data;
+   Evas_Object *window, *body, *logo, *label;
+
+   if (owner->about_window)
+     {
+        elm_win_raise(owner->about_window);
+        elm_win_activate(owner->about_window);
+        return;
+     }
+
+   window = elm_win_add(owner->win, "explore-about", ELM_WIN_DIALOG_BASIC);
+   if (!window) return;
+   owner->about_window = window;
+   evas_object_event_callback_add(window, EVAS_CALLBACK_DEL, explore_about_deleted, owner);
+   elm_win_title_set(window, _("About Explore"));
+   elm_win_autodel_set(window, EINA_TRUE);
+   elm_win_focus_highlight_enabled_set(window, EINA_TRUE);
+
+   body = elm_box_add(window);
+   elm_box_padding_set(body, 0, ELM_SCALE_SIZE(10));
+   evas_object_size_hint_weight_set(body, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
+   evas_object_size_hint_align_set(body, EVAS_HINT_FILL, EVAS_HINT_FILL);
+   explore_chrome_dialog_theme(window, owner->widget_theme, owner->theme,
+                               "explore/about", body);
+   evas_object_show(body);
+
+   logo = elm_image_add(body);
+   elm_image_file_set(logo, owner->theme, "explore/icon/application");
+   evas_object_size_hint_min_set(logo, ELM_SCALE_SIZE(80), ELM_SCALE_SIZE(80));
+   evas_object_size_hint_max_set(logo, ELM_SCALE_SIZE(80), ELM_SCALE_SIZE(80));
+   elm_box_pack_end(body, logo);
+   evas_object_show(logo);
+
+   label = elm_label_add(body);
+   elm_object_text_set(label, eina_slstr_printf("<align=center><b>Explore</b><br/>%s<br/>%s</align>",
+                       _("A Simple File Manager"),
+                       eina_slstr_printf(_("Version %s"), EXPLORE_VERSION)));
+   elm_box_pack_end(body, label);
+   evas_object_show(label);
+
+   label = elm_label_add(body);
+   elm_object_text_set(label, eina_slstr_printf("<align=center>%s<br/>netstar@netstar.im<br/>%s</align>",
+                       eina_slstr_printf(_("Copyright © %s"), "2026 Alastair Poole"), _("ISC License")));
+   elm_box_pack_end(body, label);
+   evas_object_show(label);
+
+   explore_button_add(body, _("Close"), explore_about_close, window);
+   evas_object_size_hint_min_set(window, ELM_SCALE_SIZE(340), ELM_SCALE_SIZE(300));
+   evas_object_resize(window, ELM_SCALE_SIZE(340), ELM_SCALE_SIZE(300));
+   evas_object_show(window);
+}
+
+static void
 explore_theme_content(Explore_Window *window)
 {
    explore_chrome_theme(window->win, window->layout, window->controls, window->theme);
@@ -489,20 +559,26 @@ explore_theme_content(Explore_Window *window)
    elm_object_part_content_set(window->layout, "explore.toolbar", window->toolbar);
    elm_object_part_content_set(window->layout, "explore.workspace", window->browser);
    /* Hoversels can load the toolkit theme before they join the window's widget tree. */
-   if (window->widget_theme) elm_theme_flush(window->widget_theme);
+   elm_theme_flush(elm_object_theme_get(window->win));
    explore_theme_labels_update(window);
-   elm_box_padding_set(window->toolbar, window->widget_theme ? 0 : ELM_SCALE_SIZE(4), 0);
+   elm_box_padding_set(window->toolbar,
+                       window->widget_theme || elm_layout_data_get(window->layout, "efm_toolbar")
+                       ? 0 : ELM_SCALE_SIZE(4), 0);
    evas_object_size_hint_min_set(window->toolbar_separator,
                                  window->widget_theme ? 0 : ELM_SCALE_SIZE(3), 0);
-   explore_toolbar_icon(window, window->back, "back", "Back");
-   explore_toolbar_icon(window, window->forward, "forward", "Forward");
-   explore_toolbar_icon(window, window->up, "up", "Parent folder");
-   explore_toolbar_icon(window, window->home, "home", "Home folder");
-   explore_toolbar_icon(window, window->refresh, "refresh", "Refresh folders");
-   if (window->new_window) explore_toolbar_icon(window, window->new_window, "plus", "New Window");
+   explore_toolbar_icon(window, window->back, "back", _("Back"));
+   explore_toolbar_icon(window, window->forward, "forward", _("Forward"));
+   explore_toolbar_icon(window, window->up, "up", _("Parent folder"));
+   explore_toolbar_icon(window, window->home, "home", _("Home folder"));
+   explore_toolbar_icon(window, window->refresh, "refresh", _("Refresh folders"));
+   if (window->new_window) explore_toolbar_icon(window, window->new_window, "plus", _("New Window"));
    explore_toolbar_state(window);
    explore_places_theme(window);
-   explore_toolbar_icon(window, window->transfers_button, "transfers", "Transfers");
+   explore_toolbar_icon(window, window->transfers_button, "transfers", _("Transfers"));
+   explore_toolbar_icon(window, window->about_button, "about", _("About Explore"));
+   if (window->about_window)
+     explore_chrome_dialog_theme(window->about_window, window->widget_theme, window->theme,
+                                 "explore/about", NULL);
    explore_transfers_toolbar_update(window);
    explore_transfers_retheme(window);
    elm_layout_part_cursor_set(window->browser, "bar", "sb_h_double_arrow");
@@ -526,7 +602,7 @@ explore_theme_apply_browser(Explore_Window *window, const char *name, int theme)
    else
      {
         elm_layout_file_set(window->layout, window->theme, "explore/window");
-        explore_status_set(window, "Could not load theme");
+        explore_status_set(window, _("Could not load theme"));
      }
    explore_theme_content(window);
    explore_pane_render(&window->panes[0]);
@@ -554,7 +630,7 @@ explore_theme_apply(void *data)
      {
         if (!explore_theme_set(service, name))
           {
-             explore_status_set(window, "Could not load theme");
+             explore_status_set(window, _("Could not load theme"));
              return;
           }
         service->settings.theme = theme;
@@ -656,7 +732,7 @@ explore_new_window(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA_UN
    path = window->active ? window->active->path : NULL;
    if (!path) path = eina_environment_home_get();
    if (window->service && !explore_window_open(window->service, path ? path : "/"))
-     explore_status_set(window, "Could not open a new window");
+     explore_status_set(window, _("Could not open a new window"));
 }
 
 static void
@@ -686,13 +762,13 @@ explore_window_build(Explore_Window *window, const char *path)
    elm_box_pack_end(window->toolbar, gap);
    window->toolbar_separator = gap;
    window->view_menu = explore_menu_add(window, explore_view_select);
-   views[0] = elm_hoversel_item_add(window->view_menu, "Split", NULL, ELM_ICON_NONE, NULL, (void *)EXPLORE_SPLIT);
-   views[1] = elm_hoversel_item_add(window->view_menu, "List", NULL, ELM_ICON_NONE, NULL, (void *)EXPLORE_LIST);
-   views[2] = elm_hoversel_item_add(window->view_menu, "Icons", NULL, ELM_ICON_NONE, NULL, (void *)EXPLORE_ICONS);
+   views[0] = elm_hoversel_item_add(window->view_menu, _("Split"), NULL, ELM_ICON_NONE, NULL, (void *)EXPLORE_SPLIT);
+   views[1] = elm_hoversel_item_add(window->view_menu, _("List"), NULL, ELM_ICON_NONE, NULL, (void *)EXPLORE_LIST);
+   views[2] = elm_hoversel_item_add(window->view_menu, _("Icons"), NULL, ELM_ICON_NONE, NULL, (void *)EXPLORE_ICONS);
    window->theme_button = explore_button_add(window->toolbar, NULL, explore_theme_chooser_open, window);
    window->size_menu = explore_menu_add(window, explore_size_select);
    for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_size_labels); i++)
-     elm_hoversel_item_add(window->size_menu, explore_size_labels[i], NULL, ELM_ICON_NONE,
+     elm_hoversel_item_add(window->size_menu, _(explore_size_labels[i]), NULL, ELM_ICON_NONE,
                            NULL, (void *)(uintptr_t)i);
    window->hidden_button = explore_button_add(window->toolbar, NULL, explore_hidden_toggle, window);
    window->transfers_spacer = evas_object_rectangle_add(evas_object_evas_get(window->toolbar));
@@ -701,6 +777,7 @@ explore_window_build(Explore_Window *window, const char *path)
    elm_box_pack_end(window->toolbar, window->transfers_spacer);
    evas_object_show(window->transfers_spacer);
    window->transfers_button = explore_button_add(window->toolbar, NULL, explore_transfers_show, window);
+   window->about_button = explore_button_add(window->toolbar, NULL, explore_about_show, window);
 
    window->browser = elm_panes_add(window->layout);
    evas_object_smart_callback_add(window->browser, "unpress", explore_places_resized, window);
@@ -783,6 +860,7 @@ explore_window_deleted(void *data, Evas *evas EINA_UNUSED,
    explore_job_cancel(&window->favorite_job);
    explore_job_cancel(&window->settings_job);
    if (window->theme_chooser) evas_object_del(window->theme_chooser);
+   if (window->about_window) evas_object_del(window->about_window);
    if (window->theme_job) ecore_job_del(window->theme_job);
    if (window->theme_config_handler) ecore_event_handler_del(window->theme_config_handler);
    while (window->details)
@@ -819,7 +897,7 @@ explore_window_close_request(void *data, Evas_Object *obj, void *event)
    if (eina_list_count(window->service->windows) == 1)
      explore_transfers_request_close(data, obj, event);
    else if (window->name_job || window->delete_job || window->property_mutations)
-     explore_status_set(window, "Wait for the current file operation to finish before closing.");
+     explore_status_set(window, _("Wait for the current file operation to finish before closing."));
    else evas_object_del(obj);
 }
 
@@ -949,6 +1027,27 @@ elm_main(int argc, char **argv)
         path = absolute;
      }
 
+   executable = realpath("/proc/self/exe", NULL);
+   service.bin_dir = EXPLORE_BIN_DIR;
+   if (executable)
+     {
+        separator = strrchr(executable, '/');
+        if (separator)
+          {
+             *separator = '\0';
+             service.bin_dir = executable;
+             service.development = !strcmp(executable, EXPLORE_BUILD_BIN_DIR);
+          }
+     }
+
+   setlocale(LC_ALL, "");
+#if EXPLORE_HAVE_GETTEXT
+   bindtextdomain(EXPLORE_GETTEXT_DOMAIN,
+                  EXPLORE_BUILD_CATALOGS && service.development ?
+                  EXPLORE_BUILD_LOCALE_DIR : EXPLORE_LOCALE_DIR);
+   bind_textdomain_codeset(EXPLORE_GETTEXT_DOMAIN, "UTF-8");
+#endif
+
    address = (struct sockaddr_un){ .sun_family = AF_UNIX };
    runtime = getenv("XDG_RUNTIME_DIR");
    runtime_hash = 2166136261u;
@@ -969,18 +1068,6 @@ elm_main(int argc, char **argv)
         goto close_socket;
      }
 
-   executable = realpath("/proc/self/exe", NULL);
-   service.bin_dir = EXPLORE_BIN_DIR;
-   if (executable)
-     {
-        separator = strrchr(executable, '/');
-        if (separator)
-          {
-             *separator = '\0';
-             service.bin_dir = executable;
-             service.development = !strcmp(executable, EXPLORE_BUILD_BIN_DIR);
-          }
-     }
    explore_settings_load(&service.settings);
    elm_config_focus_autoscroll_mode_set(ELM_FOCUS_AUTOSCROLL_MODE_NONE);
    elm_policy_set(ELM_POLICY_QUIT, ELM_POLICY_QUIT_NONE);
@@ -1022,7 +1109,7 @@ elm_main(int argc, char **argv)
              free(window);
           }
         if (!explore_settings_save(&service.settings))
-          fprintf(stderr, "Explore: could not save settings\n");
+          fprintf(stderr, _("Explore: could not save settings\n"));
         result = EXIT_SUCCESS;
      }
    if (receiver) ecore_main_fd_handler_del(receiver);
@@ -1030,11 +1117,11 @@ elm_main(int argc, char **argv)
    if (service.widget_theme) elm_theme_free(service.widget_theme);
    free(service.theme);
    explore_settings_clear(&service.settings);
-   free(executable);
 close_socket:
    close(socket_fd);
 done:
-   if (result != EXIT_SUCCESS) fprintf(stderr, "Explore: could not open a window\n");
+   free(executable);
+   if (result != EXIT_SUCCESS) fprintf(stderr, _("Explore: could not open a window\n"));
    free(absolute);
    free(cwd);
    return result;

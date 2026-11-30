@@ -8,6 +8,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
+#include "explore_i18n.h"
 
 static void explore_transfer_done(void *owner, void *data);
 
@@ -44,19 +45,21 @@ explore_transfer_show_report(Explore_Window *window, const Explore_Transfer *tra
    if (!popup) return;
    window->transfer_dialog = popup;
    evas_object_event_callback_add(popup, EVAS_CALLBACK_DEL, explore_transfer_dialog_closed, window);
-   elm_win_title_set(popup, transfer ? "File Transfer Details" : "Interrupted File Moves");
+   elm_win_title_set(popup, transfer ? _("File Transfer Details") : _("Interrupted File Moves"));
    elm_win_autodel_set(popup, EINA_TRUE);
    body = elm_box_add(popup);
    elm_box_padding_set(body, ELM_SCALE_SIZE(10), ELM_SCALE_SIZE(10));
    evas_object_size_hint_weight_set(body, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
-   explore_chrome_dialog_theme(popup, window->widget_theme, window->theme, body);
+   explore_chrome_dialog_theme(popup, window->widget_theme, window->theme,
+                               "explore/details", body);
    evas_object_show(body);
    markup = elm_entry_utf8_to_markup(message);
    details = !transfer || transfer->total ? eina_strbuf_new() : NULL;
    if (details && markup)
      {
         eina_strbuf_append(details, markup);
-        if (transfer && transfer->completed) eina_strbuf_append(details, "<br/><br/>Completed items");
+        if (transfer && transfer->completed)
+          eina_strbuf_append_printf(details, "<br/><br/>%s", _("Completed items"));
         EINA_LIST_FOREACH(transfer ? transfer->sources : NULL, node, source)
           {
              char *path;
@@ -70,7 +73,7 @@ explore_transfer_show_report(Explore_Window *window, const Explore_Transfer *tra
           }
         if (transfer && transfer->completed < transfer->total)
           {
-             eina_strbuf_append(details, "<br/><br/>Unfinished items");
+             eina_strbuf_append_printf(details, "<br/><br/>%s", _("Unfinished items"));
              EINA_LIST_FOREACH(transfer->sources, node, source)
                {
                   char *path;
@@ -113,7 +116,7 @@ explore_transfer_show_report(Explore_Window *window, const Explore_Transfer *tra
    if (details) eina_strbuf_free(details);
    free(markup);
    button = elm_button_add(body);
-   elm_object_text_set(button, "Close");
+   elm_object_text_set(button, _("Close"));
    evas_object_smart_callback_add(button, "clicked", explore_transfer_message_close, popup);
    evas_object_size_hint_align_set(button, 1, 0.5);
    elm_box_pack_end(body, button);
@@ -154,9 +157,12 @@ explore_file_mutations_busy(const Explore_Window *window)
 }
 
 static const char *
-explore_transfer_verb(const Explore_Transfer *transfer)
+explore_transfer_title(const Explore_Transfer *transfer)
 {
-   return transfer->move ? "Move" : "Copy";
+   unsigned int count = transfer->total;
+
+   return eina_slstr_printf(transfer->move ? P_("Move %u item", "Move %u items", count) :
+                                            P_("Copy %u item", "Copy %u items", count), count);
 }
 
 static char *
@@ -166,27 +172,30 @@ explore_transfer_summary(const Explore_Transfer *transfer)
    char *message;
    int result;
 
-   verb = transfer->move ? "Moved" : "Copied";
+   verb = transfer->move ? _("Moved") : _("Copied");
    failed = transfer->failed ? strrchr(transfer->failed, '/') : NULL;
    if (transfer->partial_destination)
-     result = asprintf(&message, "%s %u of %u. A copy exists at %s. %s%s",
+     result = asprintf(&message, _("%s %u of %u. A copy exists at %s. %s"),
                        verb, transfer->completed, transfer->total, transfer->partial_destination,
-                       transfer->recovery ? "Original data retained at " : "The source could not be removed: ",
-                       transfer->recovery ? transfer->recovery : strerror(transfer->error));
+                       transfer->recovery ?
+                       eina_slstr_printf(_("Original data retained at %s"), transfer->recovery) :
+                       eina_slstr_printf(_("The source could not be removed: %s"), strerror(transfer->error)));
    else if (transfer->recovery)
-     result = asprintf(&message, "%s %u of %u. Original data retained at %s",
+     result = asprintf(&message, _("%s %u of %u. Original data retained at %s"),
                        verb, transfer->completed, transfer->total, transfer->recovery);
    else if (transfer->stopped || transfer->error == ECANCELED)
-     result = asprintf(&message, "Cancelled · %s %u of %u", verb, transfer->completed, transfer->total);
+     result = asprintf(&message, _("Cancelled · %s %u of %u"), verb, transfer->completed, transfer->total);
    else if (transfer->error)
-     result = asprintf(&message, "%s %u of %u. %s: %s", verb, transfer->completed, transfer->total,
-                       failed ? failed + 1 : "Transfer failed", strerror(transfer->error));
+     result = asprintf(&message, _("%s %u of %u. %s: %s"), verb, transfer->completed, transfer->total,
+                       failed ? failed + 1 : _("Transfer failed"), strerror(transfer->error));
    else if (transfer->skipped)
-     result = asprintf(&message, "%s %u of %u · %u skipped", verb, transfer->completed,
+     result = asprintf(&message, _("%s %u of %u · %u skipped"), verb, transfer->completed,
                        transfer->total, transfer->skipped);
    else
-     result = asprintf(&message, "%s %u %s", verb, transfer->completed,
-                       transfer->completed == 1 ? "item" : "items");
+     result = asprintf(&message, transfer->move ?
+                       P_("Moved %u item", "Moved %u items", transfer->completed) :
+                       P_("Copied %u item", "Copied %u items", transfer->completed),
+                       transfer->completed);
    return result < 0 ? NULL : message;
 }
 
@@ -339,7 +348,7 @@ explore_transfer_done(void *owner, void *data)
        !transfer->recovery && !transfer->partial_destination && transfer->error == EEXIST && transfer->failed)
      {
         window->transfer_pending = transfer;
-        explore_status_set(window, "Transfer needs a decision");
+        explore_status_set(window, _("Transfer needs a decision"));
         explore_transfers_show(window, NULL, NULL);
         return;
      }
@@ -520,15 +529,15 @@ explore_transfers_progress_update(Explore_Window *window)
      }
    if (!pulsing) elm_progressbar_value_set(window->transfers_progress, value);
    explore_transfers_text(window->transfers_filename, atomic_load(&transfer->cancel) ?
-                          "Cancelling and cleaning up…" : basename ? basename + 1 : "Preparing files…");
+                          _("Cancelling and cleaning up…") : basename ? basename + 1 : _("Preparing files…"));
    percentage[0] = '\0';
    if (!pulsing) snprintf(percentage, sizeof(percentage), "%.0f%% · ", value * 100);
    if (transfer->byte_total && bytes <= transfer->byte_total)
-     snprintf(metrics, sizeof(metrics), "%s%u of %u items processed · %.1f / %.1f MiB copied",
+     snprintf(metrics, sizeof(metrics), _("%s%u of %u items processed · %.1f / %.1f MiB copied"),
               percentage, items, transfer->total, (double)bytes / (1024 * 1024),
               (double)transfer->byte_total / (1024 * 1024));
    else
-     snprintf(metrics, sizeof(metrics), "%s%u of %u items processed · %.1f MiB copied",
+     snprintf(metrics, sizeof(metrics), _("%s%u of %u items processed · %.1f MiB copied"),
               percentage, items, transfer->total, (double)bytes / (1024 * 1024));
    explore_transfers_text(window->transfers_metrics, metrics);
 }
@@ -553,8 +562,8 @@ explore_transfers_toolbar_update(Explore_Window *window)
    char label[64];
 
    if (!window->transfers_button) return;
-   if (pending) snprintf(label, sizeof(label), "Transfers (%u)", pending);
-   else snprintf(label, sizeof(label), "Transfers");
+   if (pending) snprintf(label, sizeof(label), _("Transfers (%u)"), pending);
+   else snprintf(label, sizeof(label), _("Transfers"));
    elm_object_access_info_set(window->transfers_button, label);
 }
 
@@ -586,11 +595,9 @@ explore_transfers_render(Explore_Window *window)
    if (transfer)
      {
         group = explore_transfers_group(window->transfers_rows,
-                                       window->transfer_pending ? "Needs a decision" :
-                                       atomic_load(&transfer->cancel) ? "Cancelling" : "In progress");
-        snprintf(title, sizeof(title), "%s %u %s", explore_transfer_verb(transfer),
-                 transfer->total, transfer->total == 1 ? "item" : "items");
-        explore_transfers_label(group, title);
+                                       window->transfer_pending ? _("Needs a decision") :
+                                       atomic_load(&transfer->cancel) ? _("Cancelling") : _("In progress"));
+        explore_transfers_label(group, explore_transfer_title(transfer));
         explore_transfers_label(group, transfer->directory);
         buttons = elm_box_add(group);
         elm_box_horizontal_set(buttons, EINA_TRUE);
@@ -600,7 +607,7 @@ explore_transfers_render(Explore_Window *window)
           {
              failed = strrchr(transfer->failed, '/');
              summary = NULL;
-             if (asprintf(&summary, "%u of %u finished. An item named %s already exists.",
+             if (asprintf(&summary, _("%u of %u finished. An item named %s already exists."),
                           transfer->completed, transfer->total, failed ? failed + 1 : transfer->failed) >= 0)
                {
                   button = explore_transfers_label(group, summary);
@@ -608,11 +615,11 @@ explore_transfers_render(Explore_Window *window)
                   elm_label_line_wrap_set(button, ELM_WRAP_MIXED);
                   free(summary);
                }
-             button = explore_transfers_button(buttons, "Stop", explore_transfer_conflict_clicked, window, transfer);
+             button = explore_transfers_button(buttons, _("Stop"), explore_transfer_conflict_clicked, window, transfer);
              evas_object_data_set(button, "explore.conflict", (void *)(intptr_t)EXPLORE_CONFLICT_STOP);
-             button = explore_transfers_button(buttons, "Skip", explore_transfer_conflict_clicked, window, transfer);
+             button = explore_transfers_button(buttons, _("Skip"), explore_transfer_conflict_clicked, window, transfer);
              evas_object_data_set(button, "explore.conflict", (void *)(intptr_t)EXPLORE_CONFLICT_SKIP);
-             button = explore_transfers_button(buttons, "Keep Both", explore_transfer_conflict_clicked, window, transfer);
+             button = explore_transfers_button(buttons, _("Keep Both"), explore_transfer_conflict_clicked, window, transfer);
              evas_object_data_set(button, "explore.conflict", (void *)(intptr_t)EXPLORE_CONFLICT_KEEP);
           }
         else
@@ -623,7 +630,7 @@ explore_transfers_render(Explore_Window *window)
              elm_progressbar_span_size_set(window->transfers_progress, 0);
              explore_transfers_pack(group, window->transfers_progress);
              window->transfers_metrics = explore_transfers_label(group, "");
-             button = explore_transfers_button(buttons, "Cancel", explore_transfer_cancel_clicked, window, transfer);
+             button = explore_transfers_button(buttons, _("Cancel"), explore_transfer_cancel_clicked, window, transfer);
              elm_object_disabled_set(button, atomic_load(&transfer->cancel));
              explore_transfers_progress_update(window);
           }
@@ -631,12 +638,10 @@ explore_transfers_render(Explore_Window *window)
      }
    if (waiting)
      {
-        snprintf(title, sizeof(title), "Waiting · %u", waiting);
+        snprintf(title, sizeof(title), _("Waiting · %u"), waiting);
         group = explore_transfers_group(window->transfers_rows, title);
         EINA_LIST_FOREACH(window->transfer_queue, node, transfer)
           {
-             snprintf(title, sizeof(title), "%s %u %s", explore_transfer_verb(transfer),
-                      transfer->total, transfer->total == 1 ? "item" : "items");
              if (eina_list_prev(node))
                {
                   separator = elm_separator_add(group);
@@ -648,17 +653,17 @@ explore_transfers_render(Explore_Window *window)
              elm_box_padding_set(row, ELM_SCALE_SIZE(10), 0);
              labels = elm_box_add(row);
              elm_box_padding_set(labels, 0, ELM_SCALE_SIZE(2));
-             explore_transfers_label(labels, title);
+             explore_transfers_label(labels, explore_transfer_title(transfer));
              explore_transfers_label(labels, transfer->directory);
              explore_transfers_pack(row, labels);
-             explore_transfers_button(row, "Remove from queue", explore_transfer_cancel_clicked, window, transfer);
+             explore_transfers_button(row, _("Remove from queue"), explore_transfer_cancel_clicked, window, transfer);
              explore_transfers_pack(group, row);
           }
      }
    if (window->transfer_history)
      {
-        group = explore_transfers_group(window->transfers_rows, "Recent");
-        button = explore_transfers_button(group, "Clear History", explore_transfers_clear_history,
+        group = explore_transfers_group(window->transfers_rows, _("Recent"));
+        button = explore_transfers_button(group, _("Clear History"), explore_transfers_clear_history,
                                            window, NULL);
         evas_object_size_hint_align_set(button, 1, 0.5);
         EINA_LIST_FOREACH(window->transfer_history, node, transfer)
@@ -669,13 +674,13 @@ explore_transfers_render(Explore_Window *window)
              elm_box_horizontal_set(row, EINA_TRUE);
              elm_box_padding_set(row, ELM_SCALE_SIZE(10), 0);
              explore_transfers_label(row, summary);
-             explore_transfers_button(row, "Details", explore_transfer_history_clicked, window, transfer);
+             explore_transfers_button(row, _("Details"), explore_transfer_history_clicked, window, transfer);
              explore_transfers_pack(group, row);
              free(summary);
           }
      }
    if (!waiting && !window->transfer_active && !window->transfer_history)
-     explore_transfers_label(window->transfers_rows, "No transfers");
+     explore_transfers_label(window->transfers_rows, _("No transfers"));
 }
 
 void
@@ -704,10 +709,12 @@ explore_transfers_retheme(Explore_Window *window)
    window = explore_service_window(window);
 
    if (window->transfer_dialog)
-     explore_chrome_dialog_theme(window->transfer_dialog, window->widget_theme, window->theme, NULL);
+     explore_chrome_dialog_theme(window->transfer_dialog, window->widget_theme, window->theme,
+                                 "explore/details", NULL);
    if (window->transfers_win)
      {
-        explore_chrome_dialog_theme(window->transfers_win, window->widget_theme, window->theme, NULL);
+        explore_chrome_dialog_theme(window->transfers_win, window->widget_theme, window->theme,
+                                    "explore/details", NULL);
         if (window->transfers_rows)
           elm_object_style_set(elm_object_parent_widget_get(window->transfers_rows),
                                elm_layout_data_get(window->layout, "retro_artwork") ?
@@ -732,12 +739,13 @@ explore_transfers_show(void *data, Evas_Object *obj EINA_UNUSED, void *event EIN
      {
         window->transfers_win = elm_win_add(window->win, "explore-transfers", ELM_WIN_BASIC);
         if (!window->transfers_win) return;
-        elm_win_title_set(window->transfers_win, "Transfers");
+        elm_win_title_set(window->transfers_win, _("Transfers"));
         elm_win_autodel_set(window->transfers_win, EINA_TRUE);
         evas_object_event_callback_add(window->transfers_win, EVAS_CALLBACK_DEL,
                                        explore_transfers_deleted, window);
         scroller = elm_scroller_add(window->transfers_win);
-        explore_chrome_dialog_theme(window->transfers_win, window->widget_theme, window->theme, scroller);
+        explore_chrome_dialog_theme(window->transfers_win, window->widget_theme, window->theme,
+                                    "explore/details", scroller);
         elm_object_style_set(scroller, elm_layout_data_get(window->layout, "retro_artwork") ?
                                         "explore/rails" : "default");
         elm_scroller_policy_set(scroller, ELM_SCROLLER_POLICY_OFF, ELM_SCROLLER_POLICY_AUTO);
@@ -885,19 +893,19 @@ explore_transfers_enqueue(Explore_Window *window, const char *uri, size_t length
    if (window->exit_after_transfers) return EINA_FALSE;
    if (length > 1024 * 1024)
      {
-        explore_status_set(window, "Too many file paths for one transfer");
+        explore_status_set(window, _("Too many file paths for one transfer"));
         return EINA_FALSE;
      }
    transfer = explore_transfer_request(uri, length, directory, move);
    if (!transfer)
      {
-        explore_status_set(window, "No local files or destination unavailable");
+        explore_status_set(window, _("No local files or destination unavailable"));
         return EINA_FALSE;
      }
    if (explore_transfer_queue_conflicts(window, transfer))
      {
         explore_transfer_free(transfer);
-        explore_status_set(window, "A pending move uses one of these files or folders");
+        explore_status_set(window, _("A pending move uses one of these files or folders"));
         return EINA_FALSE;
      }
    transfer->clipboard_generation = own ? window->clipboard_generation : 0;
@@ -915,7 +923,7 @@ explore_transfers_enqueue(Explore_Window *window, const char *uri, size_t length
      {
         window->transfer_queue = eina_list_remove(window->transfer_queue, transfer);
         explore_transfer_free(transfer);
-        explore_status_set(window, "Could not queue file transfer");
+        explore_status_set(window, _("Could not queue file transfer"));
         return EINA_FALSE;
      }
    transfer->references++;
@@ -924,7 +932,7 @@ explore_transfers_enqueue(Explore_Window *window, const char *uri, size_t length
      {
         window->transfer_queue = eina_list_remove(window->transfer_queue, transfer);
         explore_transfer_free(transfer);
-        explore_status_set(window, "Could not prepare file transfer");
+        explore_status_set(window, _("Could not prepare file transfer"));
         return EINA_FALSE;
      }
    explore_transfers_render(window);
@@ -973,7 +981,7 @@ explore_transfers_request_close(void *data, Evas_Object *obj EINA_UNUSED, void *
    if (!explore_transfers_busy(window))
      {
         if (explore_file_mutations_busy(window))
-          explore_status_set(window, "Wait for the current file operation to finish before closing.");
+          explore_status_set(window, _("Wait for the current file operation to finish before closing."));
         else evas_object_del(browser->win);
         return;
      }
@@ -982,15 +990,15 @@ explore_transfers_request_close(void *data, Evas_Object *obj EINA_UNUSED, void *
    if (!popup) return;
    window->transfer_close_dialog = popup;
    window->close_target = browser;
-   elm_object_part_text_set(popup, "title,text", "Transfers Are Still Pending");
-   elm_object_text_set(popup, "Keep Explore open, or cancel remaining transfers and close after cleanup.");
+   elm_object_part_text_set(popup, "title,text", _("Transfers Are Still Pending"));
+   elm_object_text_set(popup, _("Keep Explore open, or cancel remaining transfers and close after cleanup."));
    elm_popup_content_text_wrap_type_set(popup, ELM_WRAP_MIXED);
    button = elm_button_add(popup);
-   elm_object_text_set(button, "Keep Open");
+   elm_object_text_set(button, _("Keep Open"));
    evas_object_smart_callback_add(button, "clicked", explore_transfers_close_answer, window);
    elm_object_part_content_set(popup, "button1", button);
    button = elm_button_add(popup);
-   elm_object_text_set(button, "Cancel Transfers and Close");
+   elm_object_text_set(button, _("Cancel Transfers and Close"));
    evas_object_data_set(button, "explore.cancel", window);
    evas_object_smart_callback_add(button, "clicked", explore_transfers_close_answer, window);
    elm_object_part_content_set(popup, "button2", button);

@@ -6,6 +6,7 @@
 #include <Efreet.h>
 #include <stdlib.h>
 #include <string.h>
+#include "explore_i18n.h"
 
 typedef struct
 {
@@ -145,7 +146,7 @@ explore_favorite_menu(void *data, Evas_Object *obj, void *event)
    if (!place || !place->favorite) return;
    menu = explore_context_at(window, obj, place->path);
    if (!menu) return;
-   explore_context_item(window, menu, "unfavorite", "Remove from Favorites",
+   explore_context_item(window, menu, "unfavorite", _("Remove from Favorites"),
                         explore_favorite_remove, window, EINA_TRUE);
    evas_object_show(menu);
 }
@@ -161,12 +162,12 @@ explore_favorite_checked(void *owner, void *data)
 
    if (op->error || !S_ISDIR(op->info.st_mode))
      {
-        explore_status_set(window, "The folder is no longer available");
+        explore_status_set(window, _("The folder is no longer available"));
         return;
      }
    if (explore_favorite_contains(window, op->destination))
      {
-        explore_status_set(window, "Folder is already in Favorites");
+        explore_status_set(window, _("Folder is already in Favorites"));
         return;
      }
    (*explore_application_favorites(window)) = eina_list_append((*explore_application_favorites(window)), op->destination);
@@ -202,13 +203,13 @@ explore_favorite_select(void *data, Evas_Object *obj EINA_UNUSED, void *event EI
    window = data;
    if (explore_favorite_contains(window, window->context_path))
      {
-        explore_status_set(window, "Folder is already in Favorites");
+        explore_status_set(window, _("Folder is already in Favorites"));
         return;
      }
    if (!window->context_directory) return;
    if (eina_list_count((*explore_application_favorites(window))) >= EXPLORE_FAVORITE_LIMIT)
      {
-        explore_status_set(window, "Favorites is full");
+        explore_status_set(window, _("Favorites is full"));
         return;
      }
 
@@ -219,7 +220,7 @@ explore_favorite_select(void *data, Evas_Object *obj EINA_UNUSED, void *event EI
    op->action = EXPLORE_FILE_INSPECT_TARGET;
    if (!explore_job_start(&window->favorite_job, explore_file_operation_run,
                           explore_favorite_checked, explore_file_operation_free, window, op))
-     explore_status_set(window, "Could not check folder");
+     explore_status_set(window, _("Could not check folder"));
 }
 
 void
@@ -230,12 +231,12 @@ explore_places_theme(Explore_Window *window)
 
    home = eina_environment_home_get();
    const struct { const char *name, *path, *icon; } places[] = {
-      { "Home", home ? home : "/", "home" },
-      { "Desktop", efreet_desktop_dir_get(), "desktop" },
-      { "Documents", efreet_documents_dir_get(), "documents" },
-      { "Downloads", efreet_download_dir_get(), "downloads" },
-      { "Pictures", efreet_pictures_dir_get(), "pictures" },
-      { "File System", "/", "filesystem" },
+      { _("Home"), home ? home : "/", "home" },
+      { _("Desktop"), efreet_desktop_dir_get(), "desktop" },
+      { _("Documents"), efreet_documents_dir_get(), "documents" },
+      { _("Downloads"), efreet_download_dir_get(), "downloads" },
+      { _("Pictures"), efreet_pictures_dir_get(), "pictures" },
+      { _("File System"), "/", "filesystem" },
    };
    Elm_Genlist_Item_Class *heading;
    Elm_Genlist_Item_Class *row;
@@ -273,7 +274,7 @@ explore_places_theme(Explore_Window *window)
    else
      edje_object_color_class_del(edje, "/bg/normal/scroller/base");
    elm_genlist_clear(window->places);
-   group = explore_place_add(window, heading, NULL, "Places", NULL, NULL, EINA_FALSE);
+   group = explore_place_add(window, heading, NULL, _("Places"), NULL, NULL, EINA_FALSE);
    for (i = 0; i < EINA_C_ARRAY_LENGTH(places); i++)
      {
         if (!places[i].path || (i > 0 && i < EINA_C_ARRAY_LENGTH(places) - 1 &&
@@ -281,10 +282,10 @@ explore_places_theme(Explore_Window *window)
         explore_place_add(window, row, group, places[i].name, places[i].path,
                           custom || i == 0 ? places[i].icon : "folder", EINA_FALSE);
      }
-   explore_place_add(window, row, group, "Trash", EXPLORE_TRASH_PATH, "trash", EINA_FALSE);
+   explore_place_add(window, row, group, _("Trash"), EXPLORE_TRASH_PATH, "trash", EINA_FALSE);
    if ((*explore_application_favorites(window)))
      {
-        group = explore_place_add(window, heading, NULL, "Favorites", NULL, NULL, EINA_FALSE);
+        group = explore_place_add(window, heading, NULL, _("Favorites"), NULL, NULL, EINA_FALSE);
         EINA_LIST_FOREACH((*explore_application_favorites(window)), node, favorite)
           {
              const char *name;

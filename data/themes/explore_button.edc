@@ -57,7 +57,7 @@ group { name: "explore/button/base"; min: 24 24;
          description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
             rel1.offset: 8 4;
             rel2.offset: -9 -5;
-            text { font: "Sans"; size: 10; min: 1 1; }
+            text { font: EXPLORE_UI_FONT; size: 10; min: 1 1; }
          }
          description { state: "with_icon" 0.0; inherit: "default" 0.0;
             rel1.offset: 28 4;

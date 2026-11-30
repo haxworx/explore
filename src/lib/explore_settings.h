@@ -3,7 +3,7 @@
 
 #include <Ecore.h>
 
-#define EXPLORE_THEME_COUNT 5
+#define EXPLORE_THEME_COUNT 6
 #define EXPLORE_ICON_SIZE_COUNT 3
 #define EXPLORE_FAVORITE_LIMIT 512
 

@@ -1,6 +1,7 @@
 executable('explore',
   'explore_main.c',
   'explore_pane.c',
+  'explore_open_with.c',
   'explore_places.c',
   'explore_clipboard.c',
   'explore_transfers.c',
@@ -12,7 +13,8 @@ executable('explore',
   'explore_chrome.c',
   'explore_themes.c',
   include_directories: explore_inc,
-  dependencies: [elementary, explore_model_dep, ecore_x],
+  dependencies: [elementary, explore_model_dep, ecore_x,
+                 dependency('efreet-mime'), dependency('ecore-file')] + intl_deps,
   install: true,
 )
 

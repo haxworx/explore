@@ -1,3 +1,12 @@
+#define EXPLORE_MENU_ROW_HEIGHT 29
+#define EXPLORE_MENU_LABEL_PAD 13
+#define EXPLORE_MENU_ROW_INSET 4
+#define EXPLORE_MENU_MARK 1
+#define EXPLORE_MENU_REVEAL 0
+#define EXPLORE_MENU_OPEN 0.13
+#define EXPLORE_MENU_HOVER 0.09
+#define EXPLORE_MENU_SEPARATOR_HEIGHT 7
+#define EXPLORE_MENU_FONT "Monospace"
 #define EXPLORE_CUSTOM 1
 #define EXPLORE_RETRO 1
 #define EXPLORE_DETAIL_TEXT "font=Sans font_size=10 align=left wrap=mixed color=#ffffff"

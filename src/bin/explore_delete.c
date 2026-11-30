@@ -7,6 +7,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include "explore_i18n.h"
 
 typedef struct
 {
@@ -73,8 +74,8 @@ explore_delete_done(void *owner, void *data)
    window = owner;
    dialog = data;
    op = dialog->failed;
-   verb = dialog->action == EXPLORE_FILE_TRASH ? "Moved to Trash" :
-          dialog->action == EXPLORE_FILE_RESTORE ? "Restored" : "Deleted";
+   verb = dialog->action == EXPLORE_FILE_TRASH ? _("Moved to Trash") :
+          dialog->action == EXPLORE_FILE_RESTORE ? _("Restored") : _("Deleted");
    explore_trash_refresh(window);
    EINA_LIST_FOREACH(dialog->operations, node, entry)
      {
@@ -83,12 +84,21 @@ explore_delete_done(void *owner, void *data)
      }
    if (op)
      {
-        if (asprintf(&message, "%s %u of %u. %s: %s",
+        if (asprintf(&message, _("%s %u of %u. %s: %s"),
                      verb, dialog->completed, eina_list_count(dialog->operations), strrchr(op->path, '/') + 1,
                      strerror(op->error)) < 0) return;
      }
-   else if (asprintf(&message, "%s %u %s", verb, dialog->completed,
-                     dialog->completed == 1 ? "item" : "items") < 0) return;
+   else
+     {
+        unsigned int count = dialog->completed;
+        const char *format = dialog->action == EXPLORE_FILE_TRASH ?
+                             P_("Moved %u item to Trash", "Moved %u items to Trash", count) :
+                             dialog->action == EXPLORE_FILE_RESTORE ?
+                             P_("Restored %u item", "Restored %u items", count) :
+                             P_("Deleted %u item", "Deleted %u items", count);
+
+        if (asprintf(&message, format, count) < 0) return;
+     }
    explore_status_set(window, message);
    if (op) explore_delete_report_error(window, message);
    free(message);
@@ -108,13 +118,13 @@ explore_delete_start(Explore_Delete_Dialog *dialog)
    const char *message;
 
    window = dialog->window;
-   message = dialog->action == EXPLORE_FILE_TRASH ? "Moving to Trash…" :
-             dialog->action == EXPLORE_FILE_RESTORE ? "Restoring…" : "Deleting…";
+   message = dialog->action == EXPLORE_FILE_TRASH ? _("Moving to Trash…") :
+             dialog->action == EXPLORE_FILE_RESTORE ? _("Restoring…") : _("Deleting…");
    if (explore_job_start(&window->delete_job, explore_delete_run, explore_delete_done,
                          explore_delete_free, window, dialog))
      explore_status_set(window, message);
    else
-     explore_status_set(window, "Could not start file operation");
+     explore_status_set(window, _("Could not start file operation"));
 }
 
 static void
@@ -127,7 +137,7 @@ explore_delete_accept(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA
    window = dialog->window;
    if (explore_transfers_busy(window) || explore_file_mutations_busy(window))
      {
-        elm_object_part_text_set(window->delete_dialog, "title,text", "Wait for pending file operations");
+        elm_object_part_text_set(window->delete_dialog, "title,text", _("Wait for pending file operations"));
         return;
      }
    evas_object_event_callback_del_full(window->delete_dialog, EVAS_CALLBACK_DEL,
@@ -166,7 +176,7 @@ explore_delete_report_error(Explore_Window *window, const char *message)
    if (!popup) return;
    window->delete_dialog = popup;
    evas_object_event_callback_add(popup, EVAS_CALLBACK_DEL, explore_delete_dialog_free, window);
-   elm_object_part_text_set(popup, "title,text", "File Operation");
+   elm_object_part_text_set(popup, "title,text", _("File Operation"));
    markup = elm_entry_utf8_to_markup(message);
    elm_object_text_set(popup, markup);
    free(markup);
@@ -208,7 +218,7 @@ explore_delete_confirm(Explore_Pane *pane, const char *path, const struct stat *
    window = pane->window;
    if (explore_transfers_busy(window) || explore_file_mutations_busy(window))
      {
-        explore_status_set(window, "Wait for pending file operations.");
+        explore_status_set(window, _("Wait for pending file operations."));
         return;
      }
    if (window->delete_dialog) return;
@@ -243,14 +253,13 @@ explore_delete_confirm(Explore_Pane *pane, const char *path, const struct stat *
         op = eina_list_data_get(dialog->operations);
         escaped = elm_entry_utf8_to_markup(strrchr(op->path, '/') + 1);
         result = asprintf(&message, S_ISDIR(op->info.st_mode) ?
-                          "Delete <b>%s</b> and all its contents? This cannot be undone." :
-                          "Delete <b>%s</b>? This cannot be undone.", escaped ? escaped : "");
+                          _("Delete <b>%s</b> and all its contents? This cannot be undone.") :
+                          _("Delete <b>%s</b>? This cannot be undone."), escaped ? escaped : "");
 
         free(escaped);
         if (result < 0) goto fail;
      }
-   else if (asprintf(&message, "Delete <b>%u items</b> and any folder contents? "
-                               "This cannot be undone.", count) < 0) goto fail;
+   else if (asprintf(&message, _("Delete <b>%u items</b> and any folder contents? This cannot be undone."), count) < 0) goto fail;
 
    popup = explore_chrome_popup_add(window->win, window->layout);
    if (!popup)
@@ -261,12 +270,12 @@ explore_delete_confirm(Explore_Pane *pane, const char *path, const struct stat *
    window->delete_dialog = popup;
    evas_object_event_callback_add(popup, EVAS_CALLBACK_DEL, explore_delete_dialog_free, window);
    evas_object_event_callback_add(popup, EVAS_CALLBACK_DEL, explore_delete_popup_free, dialog);
-   elm_object_part_text_set(popup, "title,text", "Delete Permanently?");
+   elm_object_part_text_set(popup, "title,text", _("Delete Permanently?"));
    elm_object_text_set(popup, message);
    free(message);
    elm_popup_content_text_wrap_type_set(popup, ELM_WRAP_MIXED);
-   cancel = explore_delete_button(popup, "button1", "Cancel", explore_delete_cancel, popup);
-   explore_delete_button(popup, "button2", "Delete", explore_delete_accept, dialog);
+   cancel = explore_delete_button(popup, "button1", _("Cancel"), explore_delete_cancel, popup);
+   explore_delete_button(popup, "button2", _("Delete"), explore_delete_accept, dialog);
    evas_object_show(popup);
    elm_object_focus_set(cancel, EINA_TRUE);
    return;

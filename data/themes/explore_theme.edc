@@ -1,6 +1,80 @@
+#ifdef EXPLORE_HEADER_GLINT
+#define EXPLORE_GLINT_PARTS(NAME, ANCHOR, CLIP_START, CLIP_END) \
+   part { name: NAME".clip"; type: RECT; mouse_events: 0; \
+      description { state: "default" 0.0; rel.to: ANCHOR; \
+         rel1.offset: CLIP_START; rel2.offset: CLIP_END; \
+      } \
+   } \
+   part { name: NAME; type: VECTOR; mouse_events: 0; scale: 1; \
+      clip_to: NAME".clip"; \
+      description { state: "default" 0.0; offset_scale: 1; \
+         image.normal: "explore_glint.svg"; color: 255 255 255 0; \
+         rel1 { to: ANCHOR; relative: 0 .5; offset: -92 -13; } \
+         rel2 { to: ANCHOR; relative: 0 .5; offset: -13 12; } \
+      } \
+      description { state: "end" 0.0; inherit: "default" 0.0; \
+         rel1.relative: 1 .5; rel1.offset: 12 -13; \
+         rel2.relative: 1 .5; rel2.offset: 91 12; \
+         color: 255 255 255 255; \
+      } \
+      description { state: "start" 0.0; inherit: "default" 0.0; \
+         color: 255 255 255 255; \
+      } \
+   }
+#define EXPLORE_GLINT_PROGRAMS(NAME) \
+   program { name: "glint.start"; \
+      action: STATE_SET "start" 0.0; target: NAME; after: "glint.sweep"; } \
+   program { name: "glint.sweep"; \
+      action: STATE_SET "end" 0.0; transition: SINUSOIDAL .85; target: NAME; }
+#endif
+
+#ifdef EXPLORE_FLAT_GENLIST
+#define EXPLORE_GENLIST_SURFACE \
+   part { name: "surface"; type: RECT; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; \
+         rel1.offset: 3 1; rel2.offset: -4 -2; \
+         color: 247 249 252 255; \
+      } \
+      description { state: "alternate" 0.0; inherit: "default" 0.0; color: 239 243 248 255; } \
+   }
+#define EXPLORE_GENLIST_STATES \
+   part { name: "row.highlight"; type: RECT; mouse_events: 0; \
+      description { state: "default" 0.0; rel.to: "surface"; color: 220 232 245 0; } \
+      description { state: "hover" 0.0; inherit: "default" 0.0; color: 220 232 245 170; } \
+   } \
+   part { name: "selection"; type: RECT; mouse_events: 0; \
+      description { state: "default" 0.0; rel.to: "surface"; color: 210 226 243 0; } \
+      description { state: "selected" 0.0; inherit: "default" 0.0; color: 210 226 243 255; } \
+   }
+#define EXPLORE_GENLIST_HOVER(HIT) \
+   program { signal: "mouse,in"; source: HIT; \
+      action: STATE_SET "hover" 0.0; transition: SINUSOIDAL .10; target: "row.highlight"; } \
+   program { signal: "mouse,out"; source: HIT; \
+      action: STATE_SET "default" 0.0; transition: SINUSOIDAL .12; target: "row.highlight"; }
+#endif
+
+#ifndef EXPLORE_UI_FONT
+#define EXPLORE_UI_FONT "Sans"
+#define EXPLORE_UI_BOLD_FONT "Sans:style=Bold"
+#define EXPLORE_UI_BOLD_TAG "+ font=Sans:style=Bold"
+#endif
+
+#ifndef EXPLORE_MENU_FONT
+#define EXPLORE_MENU_FONT EXPLORE_UI_FONT
+#endif
+#ifdef EXPLORE_EDGE
+#define EXPLORE_MENU_EDGE EXPLORE_EDGE
+#else
+#define EXPLORE_MENU_EDGE EXPLORE_RAISED
+#endif
+
 #define EXPLORE_STR_(value) #value
 #define EXPLORE_STR(value) EXPLORE_STR_(value)
 #define EXPLORE_ICON_GUTTER 8
+#ifndef EXPLORE_FILENAME_STYLE
+#define EXPLORE_FILENAME_STYLE "font=Sans font_size=10 align=center color=#fff wrap=mixed ellipsis=1.0"
+#endif
+
 #ifndef EXPLORE_TITLE_FONT
 #define EXPLORE_TITLE_FONT "Sans:style=Bold"
 #endif
@@ -18,7 +92,9 @@
 #else
 #define EXPLORE_TRACE_Y 1
 #endif
+#ifndef EXPLORE_FRAME_SLICES
 #define EXPLORE_FRAME_SLICES image.border: 72 72 72 72; image.border_scale: 1; image.border_scale_by: .217;
+#endif
 #endif
 
 #define EXPLORE_HIT(NAME, R1, DX1, DY1, R2, DX2, DY2) \
@@ -78,7 +154,7 @@
 #define EXPLORE_TOOL_ICON(NAME, FILE) EXPLORE_MOTION_ICON(NAME, FILE, EXPLORE_TOOL_PAINT, 0, -1, 0, 1.08)
 
 #define EXPLORE_ACTIONS(M) \
-   M("transfers") M("open") M("cut") M("copy") M("paste") M("rename") \
+   M("transfers") M("about") M("open") M("cut") M("copy") M("paste") M("rename") \
    M("favorite") M("unfavorite") M("delete") M("properties") M("new_folder") M("untrash")
 
 #define EXPLORE_ACTION_VECTOR(NAME) vector: "explore_action_"NAME".svg";
@@ -90,10 +166,25 @@
 #define EXPLORE_PLACE_GROUP(NAME) EXPLORE_ICON("explore/icon/"NAME, "explore_place_"NAME".svg")
 #endif
 
+
+#ifdef EXPLORE_EFM_TOOLBAR
+color_classes {
+   color_class { name: "explore.dropdown.background"; color: 64 64 64 255; }
+   color_class { name: "explore.dropdown.selection"; color: 32 32 32 255; }
+}
+#endif
+
 images {
+#ifdef EXPLORE_CUSTOM
+   image: "explore_menu.svg" COMP;
+#endif
+   vector: "explore.svg";
    EXPLORE_ACTIONS(EXPLORE_ACTION_VECTOR)
 #ifdef EXPLORE_RETRO
    EXPLORE_PLACES(EXPLORE_PLACE_VECTOR)
+#ifdef EXPLORE_HEADER_GLINT
+   vector: "explore_glint.svg";
+#endif
    image: "explore_wallpaper.svg" COMP;
 #ifdef EXPLORE_LIST_WALLPAPER
    image: "explore_list_wallpaper.svg" COMP;
@@ -102,7 +193,9 @@ images {
    image: "explore_scroll_vertical.svg" COMP;
    image: "explore_scroll_horizontal.svg" COMP;
    image: "explore_list_row.svg" COMP;
+#ifndef EXPLORE_FLAT_GENLIST
    image: "explore_list_row_active.svg" COMP;
+#endif
    image: "explore_toolbar.svg" COMP;
    image: "explore_banner.svg" COMP;
    image: "explore_sidebar_heading.svg" COMP;
@@ -152,7 +245,22 @@ efl_version: 1 29;
 #endif
 
 collections {
+#if defined(EXPLORE_CUSTOM) || defined(EXPLORE_EFM_TOOLBAR)
+   #include "explore_menus.edc"
+#endif
+#ifdef EXPLORE_EFM_TOOLBAR
+   #include "default/explore_efm_toolbar.edc"
+#endif
    EXPLORE_ACTIONS(EXPLORE_ACTION_GROUP)
+   group { name: "explore/icon/application";
+      parts {
+         part { name: "logo"; type: VECTOR; mouse_events: 0;
+            description { state: "default" 0.0; image.normal: "explore.svg";
+               aspect: 1 1; aspect_preference: BOTH;
+            }
+         }
+      }
+   }
    #include "explore_theme_preview.edc"
 #ifdef EXPLORE_RETRO
    EXPLORE_PLACES(EXPLORE_PLACE_GROUP)
@@ -256,7 +364,7 @@ collections {
          part { name: "heading"; type: TEXT; mouse_events: 0; scale: 1;
             description { state: "default" 0.0; color: EXPLORE_INK; offset_scale: 1;
                rel.to: "header"; rel1.offset: 18 0;
-               text { text: "Transfers"; font: "Sans:style=Bold"; size: 15; align: 0 0.5; }
+               text { text: "Transfers"; font: EXPLORE_UI_BOLD_FONT; size: 15; align: 0 0.5; }
             }
          }
 #endif
@@ -274,6 +382,9 @@ collections {
    }
    group { name: "explore/window";
       data {
+#ifdef EXPLORE_WIDGET_FONT
+         item: "widget_font" EXPLORE_WIDGET_FONT;
+#endif
 #ifdef EXPLORE_RETRO
          item: "retro_artwork" "1";
 #ifdef EXPLORE_PLACES_BODY
@@ -282,6 +393,9 @@ collections {
          item: "entry" EXPLORE_STR(EXPLORE_PANEL);
 #else
          item: "entry" EXPLORE_STR(EXPLORE_BODY);
+#endif
+#ifdef EXPLORE_EFM_TOOLBAR
+         item: "efm_toolbar" "1";
 #endif
          item: "body" EXPLORE_STR(EXPLORE_BODY);
          item: "panel" EXPLORE_STR(EXPLORE_PANEL);
@@ -294,6 +408,11 @@ collections {
          item: "selected" EXPLORE_STR(EXPLORE_SELECTED);
          item: "accent" EXPLORE_STR(EXPLORE_ACCENT);
          item: "ink" EXPLORE_STR(EXPLORE_INK);
+#ifdef EXPLORE_EDGE
+         item: "menu_edge" EXPLORE_STR(EXPLORE_EDGE);
+#else
+         item: "menu_edge" EXPLORE_STR(EXPLORE_RAISED);
+#endif
          item: "muted" EXPLORE_STR(EXPLORE_MUTED);
       }
       parts {
@@ -354,6 +473,9 @@ collections {
             }
          }
 #endif
+#ifdef EXPLORE_HEADER_GLINT
+         EXPLORE_GLINT_PARTS("header.glint", "header", 5 2, -6 -3)
+#endif
          part { name: "title"; type: TEXT; mouse_events: 0; scale: 1;
             description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
 #ifdef EXPLORE_RETRO
@@ -410,13 +532,19 @@ collections {
 #else
          part { name: "bar"; type: RECT; mouse_events: 0; scale: 1;
             description { state: "default" 0.0; offset_scale: 1;
-#ifdef EXPLORE_CUSTOM
+#if defined(EXPLORE_EFM_TOOLBAR)
+               color: EXPLORE_BAR;
+#elif defined(EXPLORE_CUSTOM)
                color: EXPLORE_CHROME;
 #else
                visible: 0;
 #endif
                rel1 { to: "inner"; offset: 0 EXPLORE_HEADER_HEIGHT; }
+#ifdef EXPLORE_EFM_TOOLBAR
+               rel2 { to: "inner"; relative: 1.0 0.0; offset: -1 35; }
+#else
                rel2 { to: "inner"; relative: 1.0 0.0; offset: -1 (EXPLORE_HEADER_HEIGHT + 32); }
+#endif
             }
          }
 #endif
@@ -441,6 +569,9 @@ collections {
 #ifdef EXPLORE_RETRO
                rel1 { to: "bar"; offset: 6 1; }
                rel2 { to: "bar"; offset: -7 -2; }
+#elif defined(EXPLORE_EFM_TOOLBAR)
+               rel1 { to: "bar"; offset: 4 4; }
+               rel2 { to: "bar"; offset: -5 -5; }
 #else
                rel1 { to: "bar"; offset: 3 1; }
                rel2 { to: "bar"; offset: -4 -5; }
@@ -486,7 +617,7 @@ collections {
 #ifdef EXPLORE_CUSTOM
          part { name: "explore.status.label"; type: TEXT; mouse_events: 0; scale: 1;
             description { state: "default" 0.0; rel.to: "explore.status"; color: EXPLORE_INK;
-               text { font: "Sans"; size: 10; align: .5 .5; ellipsis: 1; }
+               text { font: EXPLORE_UI_FONT; size: 10; align: .5 .5; ellipsis: 1; }
             }
          }
 #endif
@@ -497,7 +628,7 @@ collections {
             }
          }
 #ifdef EXPLORE_CUSTOM
-#ifdef EXPLORE_RETRO
+#if defined(EXPLORE_RETRO) && !defined(EXPLORE_HEADER_GLINT)
          part { name: "frame.trace"; type: RECT; mouse_events: 0; scale: 1;
             description { state: "default" 0.0; offset_scale: 1; color: 0 0 0 0;
 #if EXPLORE_TRACE_TOP
@@ -550,10 +681,16 @@ collections {
          program { signal: "explore,view,icons"; source: "explore";
             action: STATE_SET "default" 0.0; transition: SINUSOIDAL .18; target: "list.wallpaper"; }
 #endif
+#ifdef EXPLORE_HEADER_GLINT
+         program { signal: "explore,enter"; source: "explore"; after: "glint.start"; }
+         program { signal: "mouse,in"; source: "drag"; after: "glint.start"; }
+         EXPLORE_GLINT_PROGRAMS("header.glint")
+#else
          program { signal: "explore,enter"; source: "explore";
             action: STATE_SET "start" 0.0; target: "frame.trace"; after: "trace"; }
          program { name: "trace";
             action: STATE_SET "end" 0.0; transition: DECELERATE EXPLORE_TRACE_DURATION; target: "frame.trace"; }
+#endif
          program { signal: "mouse,in"; source: "drag";
             action: STATE_SET "lit" 0.0; transition: DECELERATE .35; target: "banner"; }
          program { signal: "mouse,out"; source: "drag";
@@ -620,5 +757,23 @@ collections {
             }
          }
       }
+   }
+   group { name: "explore/about"; inherit: "explore/details";
+#ifdef EXPLORE_CUSTOM
+      parts {
+#ifdef EXPLORE_RETRO
+         part { name: "dialog.panel"; scale: 1;
+#else
+         part { name: "dialog.panel"; type: RECT; mouse_events: 0; scale: 1;
+            insert_before: "explore.workspace";
+#endif
+            description { state: "default" 0.0; offset_scale: 1; rel.to: "inner";
+               color: EXPLORE_PANEL;
+               rel1.offset: 3 EXPLORE_HEADER_HEIGHT;
+               rel2.offset: -4 -4;
+            }
+         }
+      }
+#endif
    }
 }

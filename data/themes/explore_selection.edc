@@ -1,10 +1,10 @@
-#define EXPLORE_ROW_SIGNALS \
+#define EXPLORE_ROW_SIGNALS(SELECT_TIME, DESELECT_TIME) \
    program { signal: "elm,state,selected"; source: "elm"; \
-      action: STATE_SET "selected" 0.0; transition: DECELERATE 0.15; \
+      action: STATE_SET "selected" 0.0; transition: DECELERATE SELECT_TIME; \
       target: "selection"; target: "indicator"; \
    } \
    program { signal: "elm,state,unselected"; source: "elm"; \
-      action: STATE_SET "default" 0.0; transition: DECELERATE 0.10; \
+      action: STATE_SET "default" 0.0; transition: DECELERATE DESELECT_TIME; \
       target: "selection"; target: "indicator"; \
    } \
    program { signal: "elm,state,odd"; source: "elm"; \
@@ -54,8 +54,13 @@ group { name: "elm/genlist/item/explore/default";
    data.item: "texts" "elm.text";
    data.item: "contents" "elm.swallow.icon";
    data.item: "treesize" "0";
+#ifdef EXPLORE_FLAT_GENLIST
+   min: 0 28;
+#endif
    parts {
-#ifdef EXPLORE_RETRO
+#ifdef EXPLORE_FLAT_GENLIST
+      EXPLORE_GENLIST_SURFACE
+#elif defined(EXPLORE_RETRO)
       part { name: "surface"; type: IMAGE; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1;
             rel1.offset: 3 2; rel2.offset: -4 -3;
@@ -77,7 +82,9 @@ group { name: "elm/genlist/item/explore/default";
          description { state: "alternate" 0.0; color: EXPLORE_RAISED; }
       }
 #endif
-#ifdef EXPLORE_RETRO
+#ifdef EXPLORE_FLAT_GENLIST
+      EXPLORE_GENLIST_STATES
+#elif defined(EXPLORE_RETRO)
       part { name: "selection"; type: IMAGE; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; color: 255 255 255 0;
             rel1.offset: 2 1; rel2.offset: -3 -2;
@@ -94,8 +101,13 @@ group { name: "elm/genlist/item/explore/default";
 #endif
       part { name: "indicator"; type: RECT; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; color: 0 0 0 0;
+#ifdef EXPLORE_FLAT_GENLIST
+            rel1 { to: "surface"; offset: 0 0; }
+            rel2 { to: "surface"; relative: 0 1; offset: 1 -1; }
+#else
             rel1.offset: 0 3;
             rel2 { relative: 0 1; offset: 2 -4; }
+#endif
          }
          description { state: "selected" 0.0; inherit: "default" 0.0; color: EXPLORE_ACCENT; }
       }
@@ -115,7 +127,7 @@ group { name: "elm/genlist/item/explore/default";
          description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
             rel1 { relative: 1 0; to_x: "elm.swallow.icon"; offset: 7 3; }
             rel2.offset: -9 -4;
-            text { font: "Sans"; size: 10; min: 0 1; align: 0 0.5; ellipsis: 1; }
+            text { font: EXPLORE_UI_FONT; size: 10; min: 0 1; align: 0 0.5; ellipsis: 1; }
          }
       }
 #ifdef EXPLORE_RETRO
@@ -125,8 +137,13 @@ group { name: "elm/genlist/item/explore/default";
 #endif
    }
    programs {
-      EXPLORE_ROW_SIGNALS
-#ifdef EXPLORE_RETRO
+#ifdef EXPLORE_FLAT_GENLIST
+      EXPLORE_ROW_SIGNALS(.10, .10)
+      EXPLORE_GENLIST_HOVER("row.hit")
+#else
+      EXPLORE_ROW_SIGNALS(.15, .10)
+#endif
+#if defined(EXPLORE_RETRO) && !defined(EXPLORE_FLAT_GENLIST)
       program { signal: "mouse,in"; source: "row.hit";
          action: STATE_SET "hover" 0.0; transition: DECELERATE .18; target: "row.highlight"; }
       program { signal: "mouse,out"; source: "row.hit";
@@ -142,7 +159,7 @@ group { name: "elm/gengrid/item/explore/default";
    data.item: "contents" "elm.swallow.icon";
    styles {
       style { name: "explore_icon_filename";
-         base: "font=Sans font_size=10 align=center color=#fff wrap=mixed ellipsis=1.0";
+         base: EXPLORE_FILENAME_STYLE;
       }
    }
    parts {
@@ -162,7 +179,11 @@ group { name: "elm/gengrid/item/explore/default";
       part { name: "selection"; type: IMAGE; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; color: 255 255 255 0;
             rel1.to: "surface";
+#ifdef EXPLORE_PLAIN_FILENAMES
+            rel2 { to: "surface"; offset: -1 1; }
+#else
             rel2 { to_x: "surface"; to_y: "caption"; relative: 1.0 0.0; offset: -1 -4; }
+#endif
             image.normal: "explore_selection_tile.svg";
             image.border: 24 24 24 24; image.border_scale: 1; image.border_scale_by: 0.55;
          }
@@ -183,7 +204,7 @@ group { name: "elm/gengrid/item/explore/default";
 #endif
          }
       }
-#ifdef EXPLORE_RETRO
+#if defined(EXPLORE_RETRO) && !defined(EXPLORE_PLAIN_FILENAMES)
       part { name: "caption"; type: IMAGE; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; rel.to: "elm.text";
             rel1.offset: -2 -1; rel2.offset: 1 0;
@@ -222,7 +243,7 @@ group { name: "elm/gengrid/item/explore/default";
 #endif
    }
    programs {
-      EXPLORE_ROW_SIGNALS
+      EXPLORE_ROW_SIGNALS(.15, .10)
 #ifdef EXPLORE_RETRO
       program { signal: "mouse,in"; source: "tile.hit";
          action: STATE_SET "lifted" 0.0; transition: DECELERATE .16; target: "elm.swallow.icon"; }

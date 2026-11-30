@@ -2,11 +2,19 @@ group { name: "elm/genlist/item/explore_place/default";
    alias: "elm/genlist/item_odd/explore_place/default";
    alias: "elm/genlist/item_compress/explore_place/default";
    alias: "elm/genlist/item_compress_odd/explore_place/default";
+#ifdef EXPLORE_FLAT_GENLIST
+   min: 0 28;
+#else
    min: 0 27;
+#endif
    data.item: "texts" "elm.text";
    data.item: "contents" "elm.swallow.icon";
    data.item: "treesize" "0";
    parts {
+#ifdef EXPLORE_FLAT_GENLIST
+      EXPLORE_GENLIST_SURFACE
+      EXPLORE_GENLIST_STATES
+#else
       part { name: "plate"; type: IMAGE; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1;
             rel1.offset: 3 2; rel2.offset: -4 -3;
@@ -28,6 +36,7 @@ group { name: "elm/genlist/item/explore_place/default";
          }
          description { state: "selected" 0.0; inherit: "default" 0.0; color: 255 255 255 255; }
       }
+#endif
       part { name: "elm.swallow.icon"; type: SWALLOW; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1;
             rel1 { relative: 0 .5; offset: 12 -9; }
@@ -38,7 +47,7 @@ group { name: "elm/genlist/item/explore_place/default";
          description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
             min: 0 18;
             rel1.offset: 35 4; rel2.offset: -15 -5;
-            text { font: "Sans"; size: 10; min: 0 1; align: 0 .5; ellipsis: 1; }
+            text { font: EXPLORE_UI_FONT; size: 10; min: 0 1; align: 0 .5; ellipsis: 1; }
          }
       }
       part { name: "hit"; type: RECT;
@@ -46,6 +55,17 @@ group { name: "elm/genlist/item/explore_place/default";
       }
    }
    programs {
+#ifdef EXPLORE_FLAT_GENLIST
+      EXPLORE_GENLIST_HOVER("hit")
+      program { signal: "elm,state,odd"; source: "elm";
+         action: STATE_SET "alternate" 0.0; target: "surface"; }
+      program { signal: "elm,state,even"; source: "elm";
+         action: STATE_SET "default" 0.0; target: "surface"; }
+      program { signal: "elm,state,selected"; source: "elm";
+         action: STATE_SET "selected" 0.0; transition: SINUSOIDAL .10; target: "selection"; }
+      program { signal: "elm,state,unselected"; source: "elm";
+         action: STATE_SET "default" 0.0; transition: SINUSOIDAL .10; target: "selection"; }
+#else
       program { signal: "mouse,in"; source: "hit";
          action: STATE_SET "hover" 0.0; transition: DECELERATE .18; target: "glow"; }
       program { signal: "mouse,out"; source: "hit";
@@ -54,6 +74,7 @@ group { name: "elm/genlist/item/explore_place/default";
          action: STATE_SET "selected" 0.0; transition: DECELERATE .16; target: "selection"; }
       program { signal: "elm,state,unselected"; source: "elm";
          action: STATE_SET "default" 0.0; transition: DECELERATE .16; target: "selection"; }
+#endif
    }
 }
 
@@ -65,6 +86,14 @@ group { name: "elm/genlist/item/explore_place_heading/default";
    data.item: "texts" "elm.text";
    data.item: "treesize" "0";
    parts {
+#ifdef EXPLORE_FLAT_GENLIST
+      part { name: "rule"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: 215 224 234 255;
+            rel1 { relative: 0 1; offset: 12 -4; }
+            rel2.offset: -13 -4;
+         }
+      }
+#else
       part { name: "label"; type: IMAGE; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1;
             rel1.offset: 3 3; rel2.offset: -4 -3;
@@ -72,10 +101,15 @@ group { name: "elm/genlist/item/explore_place_heading/default";
             image.border: 28 33 15 15; image.border_scale: 1; image.border_scale_by: .5;
          }
       }
+#endif
       part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
             min: 0 19;
+#ifdef EXPLORE_FLAT_GENLIST
+            rel1.offset: 12 6; rel2.offset: -15 -7;
+#else
             rel1.offset: 24 6; rel2.offset: -15 -7;
+#endif
             text { font: EXPLORE_TITLE_FONT; size: 11; min: 0 1; align: 0 .5; ellipsis: 1; }
          }
       }

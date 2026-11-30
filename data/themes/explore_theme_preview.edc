@@ -7,7 +7,22 @@
       } \
    }
 
+#ifdef EXPLORE_PREVIEW_NAV_FACES
+#define SAMPLE_NAV_FACE(NAME, LEFT, RIGHT) \
+   part { name: NAME".face"; type: IMAGE; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; \
+         rel1 { to: "toolbar"; relative: 0 .5; offset: LEFT -11; } \
+         rel2 { to: "toolbar"; relative: 0 .5; offset: RIGHT 10; } \
+         image.normal: "explore_button.svg"; image.border: 18 18 18 18; \
+         image.border_scale: 1; image.border_scale_by: .5; \
+      } \
+   }
+#else
+#define SAMPLE_NAV_FACE(NAME, LEFT, RIGHT)
+#endif
+
 #define SAMPLE_NAV(NAME, SOURCE, LEFT, RIGHT) \
+   SAMPLE_NAV_FACE(NAME, LEFT, RIGHT) \
    part { name: NAME; type: GROUP; source: SOURCE; mouse_events: 0; scale: 1; \
       description { state: "default" 0.0; offset_scale: 1; \
          rel1 { to: "toolbar"; relative: 0 0.5; offset: LEFT -10; } \
@@ -15,7 +30,10 @@
       } \
    }
 
-#ifdef EXPLORE_CUSTOM
+#ifdef EXPLORE_PLAIN_FILENAMES
+#define SAMPLE_CAPTION_TYPE RECT
+#define SAMPLE_CAPTION_STYLE color: 0 0 0 0;
+#elif defined(EXPLORE_CUSTOM)
 #define SAMPLE_CAPTION_TYPE IMAGE
 #define SAMPLE_CAPTION_STYLE image.normal: "explore_button.svg"; image.border: 10 10 10 10;
 #else
@@ -38,7 +56,7 @@
    } \
    part { name: NAME".text"; type: TEXT; mouse_events: 0; scale: 1; \
       description { state: "default" 0.0; rel.to: NAME".caption"; color: EXPLORE_INK; \
-         text { text: LABEL; font: "Sans"; size: 10; ellipsis: 1; } \
+         text { text: LABEL; font: EXPLORE_UI_FONT; size: 10; ellipsis: 1; } \
       } \
    }
 
@@ -56,7 +74,7 @@
       description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK; \
          rel1 { to: NAME".plate"; offset: 12 0; } \
          rel2 { to: NAME".plate"; offset: -9 -1; } \
-         text { text: LABEL; font: "Sans"; size: 9; align: 0 .5; ellipsis: 1; } \
+         text { text: LABEL; font: EXPLORE_UI_FONT; size: 9; align: 0 .5; ellipsis: 1; } \
       } \
    }
 #endif
@@ -145,7 +163,7 @@ group { name: "explore/theme_preview"; min: 292 168;
       part { name: "path"; type: TEXT; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; rel.to: "toolbar"; color: EXPLORE_INK;
             rel1.offset: 80 0; rel2.offset: -42 -1;
-            text { text: "Home / Projects"; font: "Sans"; size: 11; align: 0 .5; ellipsis: 1; }
+            text { text: "Home / Projects"; font: EXPLORE_UI_FONT; size: 11; align: 0 .5; ellipsis: 1; }
          }
       }
       part { name: "transfers"; type: GROUP; source: "explore/action/transfers"; mouse_events: 0; scale: 1;
@@ -194,7 +212,11 @@ group { name: "explore/theme_preview"; min: 292 168;
          mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1;
             rel1 { to: "files"; relative: .5 .43; offset: -41 -40; }
+#ifdef EXPLORE_PLAIN_FILENAMES
+            rel2 { to: "files"; relative: .5 .43; offset: 41 54; }
+#else
             rel2 { to: "files"; relative: .5 .43; offset: 40 31; }
+#endif
 #ifdef EXPLORE_CUSTOM
 #ifdef EXPLORE_RETRO
             image.normal: "explore_selection_tile.svg";
@@ -219,7 +241,7 @@ group { name: "explore/theme_preview"; min: 292 168;
          description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
             rel1 { relative: 0 1; offset: 9 -23; }
             rel2.offset: -10 -3;
-            text { text: "3 items"; font: "Sans"; size: 10; align: .5 .5; }
+            text { text: "3 items"; font: EXPLORE_UI_FONT; size: 10; align: .5 .5; }
          }
       }
 #ifdef EXPLORE_RETRO
@@ -242,6 +264,7 @@ group { name: "explore/theme_preview"; min: 292 168;
 #undef SAMPLE_PLACE
 #undef SAMPLE_CONTROL
 #undef SAMPLE_NAV
+#undef SAMPLE_NAV_FACE
 #undef SAMPLE_FILE
 #undef SAMPLE_CAPTION_TYPE
 #undef SAMPLE_CAPTION_STYLE

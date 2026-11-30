@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include "explore_i18n.h"
 
 typedef struct
 {
@@ -15,36 +16,51 @@ static const Explore_Palette explore_palette[] = {
    { "body", { "/bg/normal/list", "/bg/normal/scroller/base",
                "/bg/disabled/button", "/bg/normal/progress/base" } },
    { "entry", { "/bg/normal/entry" } },
-   { "panel", { "/bg/normal/list/item",
-                "/bg/normal/menu/base", "/bg/normal/popup/base",
-                "/bg/normal/hoversel/menu", "/bg/normal/hover/base", "/bg/normal/frame",
-                "/bg/normal/hoversel/item" } },
+   { "panel", { "/bg/normal/list/item", "/bg/normal/popup/base",
+                "/bg/normal/hover/base", "/bg/normal/frame" } },
    { "raised", { "/bg-alt/normal/list/item",
-                 "/bg/normal/button", "/bg/normal/hoversel",
+                 "/bg/normal/button",
                  "/bg/normal/check/base", "/bg/normal/list/group",
                  "/bg/normal/grid/item/thumb", "/bg-alt/normal/list",
                  "/bg/normal/frame/title" } },
    { "selected", { "/bg/selected/grid/item", "/bg/selected/list/item",
-                   "/bg/selected/menu/item/base", "/bg/pressed/button", "/bg/selected/hoversel/item",
+                   "/bg/pressed/button",
                    "/bg/normal/entry/selection" } },
    { "accent", { "/fg/selected/check/check", "/fg/normal/scroller/bar/horizontal",
                  "/fg/normal/scroller/bar/vertical", "/bg/selected/entry/focus",
-                 "/bg/selected/hoversel/menu/bar", "/fg/normal/progress/bar", "/fg/normal/progress/pulse",
+                 "/fg/normal/progress/bar", "/fg/normal/progress/pulse",
                  "/fg/normal/entry/cursor",
                  "/fg/normal/entry/anchor", "/fg/pressed/panes/handle" } },
    { "ink", { "/fg/normal/button", "/fg/pressed/button", "/fg/normal/check/text",
               "/fg/normal/list/item", "/fg/selected/list/item", "/fg/normal/grid/item",
-              "/fg/selected/grid/item", "/fg/normal/menu/item/text",
-              "/fg/selected/menu/item/text", "/fg/normal/list/group",
+              "/fg/selected/grid/item", "/fg/normal/list/group",
               "/fg/normal/text", "/fg/normal/frame/title", "/fg/normal/popup/text/title",
-              "/fg/normal/entry/text", "/fg/normal/hoversel/item", "/fg/normal/popup/text" } },
+              "/fg/normal/entry/text", "/fg/normal/popup/text" } },
    { "scrollbar_pressed", { "/fg/pressed/scroller/bar/vertical",
                              "/fg/pressed/scroller/bar/horizontal" } },
    { "muted", { "/fg/disabled/button", "/fg/disabled/grid/item",
                 "/fg/disabled/list/item", "/fg/normal/panes/handle",
-                "/fg/normal/separator/menu", "/fg/normal/menu/item/arrow",
                 "/fg/normal/frame/separator", "/fg/normal/entry/text/guide",
                 "/fg/disabled/scroller/bar/vertical", "/fg/disabled/scroller/bar/horizontal" } }
+};
+
+static const Explore_Palette explore_menu_palette[] = {
+   { "panel", { "/bg/normal/menu/base", "/bg/normal/menu/bar",
+                "/bg/normal/hoversel/menu", "/bg/normal/hoversel/item" } },
+   { "raised", { "/bg/normal/hoversel" } },
+   { "selected", { "/bg/selected/menu/item/base", "/bg/selected/hoversel/item" } },
+   { "accent", { "/bg/selected/hoversel/menu/bar" } },
+   { "menu_edge", { "/fg/normal/separator/menu" } },
+   { "ink", { "/fg/normal/menu/item/text", "/fg/selected/menu/item/text",
+              "/fg/normal/menu/item/arrow", "/fg/selected/menu/item/arrow",
+              "/fg/normal/hoversel/item", "/fg/selected/hoversel/item",
+              "/fg/normal/hoversel/button", "/fg/pressed/hoversel/button",
+              "/fg/normal/hoversel/selector", "/fg/pressed/hoversel/selector" } }
+};
+
+static const Explore_Palette explore_disabled_menu_palette[] = {
+   { "ink", { "/fg/disabled/menu/item/text", "/fg/disabled/hoversel/item",
+                "/fg/disabled/hoversel/button", "/fg/disabled/hoversel/selector" } }
 };
 
 static void
@@ -186,7 +202,7 @@ explore_chrome_sync(void *data, Evas_Object *window, void *event EINA_UNUSED)
 Evas_Object *
 explore_chrome_add(Evas_Object *window, Evas_Object *layout)
 {
-   static const char *labels[] = { "Minimize", "Maximize or restore", "Close" };
+   static const char *labels[] = { N_("Minimize"), N_("Maximize or restore"), N_("Close") };
    static const Evas_Smart_Cb callbacks[] = {
       explore_chrome_minimize, explore_chrome_maximize, explore_chrome_close
    };
@@ -208,7 +224,7 @@ explore_chrome_add(Evas_Object *window, Evas_Object *layout)
         size = ELM_SCALE_SIZE(30);
 
         elm_object_style_set(button, "explore/window");
-        elm_access_info_set(button, ELM_ACCESS_INFO, labels[i]);
+        elm_access_info_set(button, ELM_ACCESS_INFO, _(labels[i]));
         evas_object_size_hint_min_set(button, size, size);
         evas_object_size_hint_max_set(button, size, size);
         evas_object_size_hint_align_set(button, 0.5, 0.5);
@@ -222,42 +238,98 @@ explore_chrome_add(Evas_Object *window, Evas_Object *layout)
    return controls;
 }
 
-void
-explore_chrome_palette_set(Evas_Object *layout, Eina_Bool stock)
+static void
+explore_chrome_widget_font_set(Evas_Object *layout)
 {
-   static const char *const grid_classes[] = {
-      "/bg/normal/grid/item", "/bg-alt/normal/grid/item"
+   static const char *const classes[] = {
+      "entry", "entry_text", "entry_text_disabled", "entry_guide_text",
+      "label", "label_light", "bubble", "butt", "check_button",
+      "check_on_text", "check_off_text", "list_item", "list_item_selected",
+      "list_item_sub", "list_group_item", "menu_item"
    };
+   static Eina_Bool overridden;
+   const char *font = elm_layout_data_get(layout, "widget_font");
+   unsigned int i;
+
+   if (!font && !overridden) return;
+   for (i = 0; i < EINA_C_ARRAY_LENGTH(classes); i++)
+     {
+        if (font) edje_text_class_set(classes[i], font, 0);
+        else edje_text_class_del(classes[i]);
+     }
+   overridden = !!font;
+}
+
+static void
+explore_palette_apply(Evas_Object *layout, const Explore_Palette *palette,
+                      unsigned int count, Eina_Bool enabled, int alpha)
+{
    unsigned int i, j;
    int r, g, b;
    const char *value, *name;
-   Eina_Bool custom;
+   Eina_Bool available;
 
-   for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_palette); i++)
+   for (i = 0; i < count; i++)
      {
-        value = elm_layout_data_get(layout, explore_palette[i].key);
-        custom = !stock && value && sscanf(value, "%d %d %d", &r, &g, &b) == 3;
-        for (j = 0; j < EINA_C_ARRAY_LENGTH(explore_palette[i].classes); j++)
+        value = elm_layout_data_get(layout, palette[i].key);
+        available = enabled && value && sscanf(value, "%d %d %d", &r, &g, &b) == 3;
+        for (j = 0; j < EINA_C_ARRAY_LENGTH(palette[i].classes); j++)
           {
-             name = explore_palette[i].classes[j];
+             name = palette[i].classes[j];
              if (!name) break;
-             if (custom)
-               edje_color_class_set(name, r, g, b, 255, 255, 255, 255, 255, 255, 255, 255, 255);
+             if (available)
+               edje_color_class_set(name, r, g, b, alpha, 255, 255, 255, 255, 255, 255, 255, 255);
              else
                edje_color_class_del(name);
           }
      }
+}
 
-   value = elm_layout_data_get(layout, "panel");
-   custom = !stock && value && sscanf(value, "%d %d %d", &r, &g, &b) == 3;
-   for (i = 0; i < EINA_C_ARRAY_LENGTH(grid_classes); i++)
+static void
+explore_chrome_default_dropdown_colors(Evas_Object *layout)
+{
+   static const struct
+   {
+      const char *group, *native_class, *dropdown_class;
+   } colors[] = {
+      { "elm/hover/base/menu/default", "/bg/normal/menu/base", "explore.dropdown.background" },
+      { "elm/menu/item/default", "/bg/selected/menu/item/base", "explore.dropdown.selection" }
+   };
+   Elm_Theme *theme = elm_theme_default_get();
+   Evas_Object *sample = edje_object_add(evas_object_evas_get(layout));
+   unsigned int i;
+
+   if (!sample) return;
+   for (i = 0; i < EINA_C_ARRAY_LENGTH(colors); i++)
      {
-        if (custom)
-          edje_color_class_set(grid_classes[i], r, g, b, 255,
-                                255, 255, 255, 255, 255, 255, 255, 255);
+        const char *file = elm_theme_group_path_find(theme, colors[i].group);
+        int r, g, b;
+
+        if (file && edje_object_file_set(sample, file, colors[i].group) &&
+            edje_object_color_class_get(sample, colors[i].native_class, &r, &g, &b, NULL,
+                                        NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL))
+          edje_color_class_set(colors[i].dropdown_class, r, g, b, 255,
+                               255, 255, 255, 255, 255, 255, 255, 255);
         else
-          edje_color_class_del(grid_classes[i]);
+          edje_color_class_del(colors[i].dropdown_class);
      }
+   evas_object_del(sample);
+}
+
+void
+explore_chrome_palette_set(Evas_Object *layout, Eina_Bool stock)
+{
+   static const Explore_Palette grid_palette[] = {
+      { "panel", { "/bg/normal/grid/item", "/bg-alt/normal/grid/item" } }
+   };
+
+   explore_chrome_widget_font_set(layout);
+   if (stock) explore_chrome_default_dropdown_colors(layout);
+   explore_palette_apply(layout, explore_palette, EINA_C_ARRAY_LENGTH(explore_palette), !stock, 255);
+   explore_palette_apply(layout, grid_palette, EINA_C_ARRAY_LENGTH(grid_palette), !stock, 255);
+   explore_palette_apply(layout, explore_menu_palette, EINA_C_ARRAY_LENGTH(explore_menu_palette), !stock, 255);
+   explore_palette_apply(layout, explore_disabled_menu_palette,
+                         EINA_C_ARRAY_LENGTH(explore_disabled_menu_palette), !stock, 160);
 }
 
 void
@@ -337,7 +409,7 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
 
 void
 explore_chrome_dialog_theme(Evas_Object *window, Elm_Theme *theme, const char *file,
-                            Evas_Object *content)
+                            const char *group, Evas_Object *content)
 {
    Evas_Object *layout = evas_object_data_get(window, "explore.dialog.layout");
    Evas_Object *controls;
@@ -354,6 +426,7 @@ explore_chrome_dialog_theme(Evas_Object *window, Elm_Theme *theme, const char *f
         evas_object_data_set(window, "explore.dialog.layout", layout);
         evas_object_data_set(layout, "explore.dialog.controls", explore_chrome_add(window, layout));
         evas_object_size_hint_weight_set(layout, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
+        evas_object_size_hint_align_set(layout, EVAS_HINT_FILL, EVAS_HINT_FILL);
         elm_win_resize_object_add(window, layout);
         evas_object_show(layout);
      }
@@ -366,7 +439,7 @@ explore_chrome_dialog_theme(Evas_Object *window, Elm_Theme *theme, const char *f
    else
      content = evas_object_data_get(layout, "explore.dialog.content");
    elm_object_part_content_unset(layout, "explore.workspace");
-   if (elm_layout_file_set(layout, file, "explore/details"))
+   if (elm_layout_file_set(layout, file, group))
      {
         explore_chrome_theme(window, layout, controls, file);
         elm_object_part_text_set(layout, "title", elm_win_title_get(window));

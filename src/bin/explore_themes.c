@@ -7,13 +7,15 @@
 
 #include "explore_config.h"
 #include "explore_chrome.h"
+#include "explore_i18n.h"
 
 const Explore_Theme explore_themes[EXPLORE_THEME_COUNT] = {
-   { "default", "Default" },
+   { "default", N_("Default") },
    { "midnight", "Midnight" },
    { "atelier", "Atelier" },
    { "metallo", "Metallo" },
    { "rephormed", "Rephormed" },
+   { "silver-surfer", "Silver Surfer" },
 };
 
 typedef struct
@@ -72,7 +74,21 @@ explore_theme_preview(Explore_Theme_Chooser *chooser, const Explore_Theme *theme
    elm_object_disabled_set(chooser->apply,
                            !available || theme == &explore_themes[chooser->owner->settings.theme]);
 
-   if (available) elm_layout_signal_emit(chooser->preview, "explore,preview", "explore");
+   if (available)
+     {
+        elm_layout_text_set(chooser->preview, "path", _("Home / Projects"));
+        elm_layout_text_set(chooser->preview, "folder.text", _("Documents"));
+        if (edje_object_part_exists(elm_layout_edje_get(chooser->preview), "places.label"))
+          {
+             elm_layout_text_set(chooser->preview, "places.label", _("Places"));
+             elm_layout_text_set(chooser->preview, "home.label", _("Home"));
+             elm_layout_text_set(chooser->preview, "favorites.label", _("Favorites"));
+             elm_layout_text_set(chooser->preview, "project.label", _("Projects"));
+          }
+        elm_layout_text_set(chooser->preview, "status",
+                            eina_slstr_printf(P_("%u item", "%u items", 3), 3u));
+        elm_layout_signal_emit(chooser->preview, "explore,preview", "explore");
+     }
    if (display == chooser->display) return;
    if (chooser->display)
      {
@@ -96,7 +112,7 @@ explore_theme_item_text(void *data, Evas_Object *list EINA_UNUSED, const char *p
 {
    const Explore_Theme *theme = data;
 
-   return !strcmp(part, "elm.text") ? strdup(theme->label) : NULL;
+   return !strcmp(part, "elm.text") ? strdup(_(theme->label)) : NULL;
 }
 
 static void
@@ -185,7 +201,8 @@ explore_theme_chooser_retheme(Explore_Window *owner)
 
    if (!owner->theme_chooser) return;
    chooser = evas_object_data_get(owner->theme_chooser, "explore.theme_chooser");
-   explore_chrome_dialog_theme(owner->theme_chooser, owner->widget_theme, owner->theme, NULL);
+   explore_chrome_dialog_theme(owner->theme_chooser, owner->widget_theme, owner->theme,
+                               "explore/details", NULL);
    if (chooser)
      {
         explore_theme_chooser_footer(chooser);
@@ -219,14 +236,15 @@ explore_theme_chooser_open(void *data, Evas_Object *obj EINA_UNUSED, void *event
    owner->theme_chooser = window;
    evas_object_data_set(window, "explore.theme_chooser", chooser);
    evas_object_event_callback_add(window, EVAS_CALLBACK_DEL, explore_theme_chooser_deleted, chooser);
-   elm_win_title_set(window, "Explore Themes");
+   elm_win_title_set(window, _("Explore Themes"));
    elm_win_autodel_set(window, EINA_TRUE);
    elm_win_focus_highlight_enabled_set(window, EINA_TRUE);
 
    box = elm_box_add(window);
    elm_box_padding_set(box, 0, ELM_SCALE_SIZE(8));
    evas_object_size_hint_weight_set(box, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
-   explore_chrome_dialog_theme(window, owner->widget_theme, owner->theme, box);
+   explore_chrome_dialog_theme(window, owner->widget_theme, owner->theme,
+                               "explore/details", box);
    evas_object_show(box);
 
    body = elm_box_add(box);
@@ -251,7 +269,7 @@ explore_theme_chooser_open(void *data, Evas_Object *obj EINA_UNUSED, void *event
    explore_theme_pack(body, chooser->panel, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
    chooser->preview = elm_layout_add(chooser->panel);
    chooser->message = elm_label_add(chooser->panel);
-   elm_object_text_set(chooser->message, "Preview unavailable");
+   elm_object_text_set(chooser->message, _("Preview unavailable"));
 
    chooser->footer = elm_layout_add(box);
    explore_theme_pack(box, chooser->footer, EVAS_HINT_EXPAND, 0);
@@ -262,8 +280,8 @@ explore_theme_chooser_open(void *data, Evas_Object *obj EINA_UNUSED, void *event
    elm_box_padding_set(buttons, ELM_SCALE_SIZE(5), 0);
    evas_object_show(buttons);
    explore_theme_chooser_footer(chooser);
-   explore_theme_chooser_button(buttons, NULL, "Close", explore_theme_chooser_close, window);
-   explore_theme_chooser_button(buttons, &chooser->apply, "Apply Theme", explore_theme_chooser_apply, chooser);
+   explore_theme_chooser_button(buttons, NULL, _("Close"), explore_theme_chooser_close, window);
+   explore_theme_chooser_button(buttons, &chooser->apply, _("Apply Theme"), explore_theme_chooser_apply, chooser);
 
    explore_theme_chooser_items(chooser);
    evas_object_size_hint_min_set(window, ELM_SCALE_SIZE(440), ELM_SCALE_SIZE(235));

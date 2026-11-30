@@ -11,6 +11,7 @@
 #include "explore_clipboard.h"
 #include "explore_transfers.h"
 #include "explore_delete.h"
+#include "explore_i18n.h"
 
 static char *
 explore_item_text(void *data, Evas_Object *obj, const char *part)
@@ -54,7 +55,8 @@ explore_item_icon(void *data, Evas_Object *obj, const char *part)
      {
         const char *icon = file->directory ? "folder" : "file";
 
-        if (file->thumbnail && elm_layout_data_get(pane->window->layout, "retro_artwork"))
+        if (file->thumbnail && (!pane->window->widget_theme ||
+                                elm_layout_data_get(pane->window->layout, "retro_artwork")))
           icon = "photo";
         image = explore_icon_add(pane->window, obj, icon);
      }
@@ -79,7 +81,7 @@ explore_pane_status(Explore_Pane *pane)
 
    count = pane->window->settings.hidden ? pane->count : pane->visible;
 
-   snprintf(message, sizeof(message), "%u %s", count, count == 1 ? "item" : "items");
+   snprintf(message, sizeof(message), P_("%u item", "%u items", count), count);
    explore_status_set(pane->window, message);
 }
 
@@ -112,7 +114,7 @@ explore_open_path(Explore_Pane *pane, const char *path, Eina_Bool directory)
      }
 
    if (!explore_process_run(args, 0))
-     explore_status_set(pane->window, "Could not start xdg-open");
+     explore_status_set(pane->window, _("Could not start xdg-open"));
 }
 
 static void
@@ -161,6 +163,8 @@ explore_context_at(Explore_Window *window, Evas_Object *anchor, const char *path
    window->context_path = copy;
    window->context_directory = EINA_FALSE;
    window->context = elm_menu_add(window->win);
+   if (!window->context) return NULL;
+   if (window->widget_theme) elm_object_style_set(window->context, "explore/context");
    elm_menu_parent_set(window->context, window->layout);
    evas_pointer_canvas_xy_get(evas_object_evas_get(anchor), &x, &y);
    elm_menu_move(window->context, x, y);
@@ -319,37 +323,39 @@ explore_context_show(void *data, Evas_Object *obj, void *event_info)
    can_remove = writable && !window->delete_dialog;
    if (!strcmp(pane->path, EXPLORE_TRASH_PATH))
      {
-        explore_context_item(window, menu, "untrash", "Restore", explore_context_trash, pane,
+        explore_context_item(window, menu, "untrash", _("Restore"), explore_context_trash, pane,
                              can_remove && explore_context_has_restore_source(selected, file));
         elm_menu_item_separator_add(menu, NULL);
-        explore_context_item(window, menu, "delete", "Delete Permanently…", explore_context_delete, pane, can_remove);
+        explore_context_item(window, menu, "delete", _("Delete Permanently…"), explore_context_delete, pane, can_remove);
         evas_object_show(menu);
         return;
      }
 
-   explore_context_item(window, menu, "open", "Open", explore_context_open, pane, single);
+   explore_context_item(window, menu, "open", _("Open"), explore_context_open, pane, single);
+   if (single && S_ISREG(file->info.st_mode))
+     explore_open_with_menu_add(window, menu, file);
    elm_menu_item_separator_add(menu, NULL);
-   explore_context_item(window, menu, "cut", "Cut", explore_context_cut, pane,
+   explore_context_item(window, menu, "cut", _("Cut"), explore_context_cut, pane,
                         explore_context_selection_writable(selected, file));
-   explore_context_item(window, menu, "copy", "Copy", explore_context_copy, pane, EINA_TRUE);
-   explore_context_item(window, menu, "paste", file->directory && single ? "Paste Into Folder" : "Paste",
+   explore_context_item(window, menu, "copy", _("Copy"), explore_context_copy, pane, EINA_TRUE);
+   explore_context_item(window, menu, "paste", file->directory && single ? _("Paste Into Folder") : _("Paste"),
                         explore_context_paste, pane,
                         single && explore_context_can_paste(window, file->directory ? file->path : pane->path));
-   explore_context_item(window, menu, "rename", "Rename…", explore_context_rename, pane,
+   explore_context_item(window, menu, "rename", _("Rename…"), explore_context_rename, pane,
                         single && writable && !window->name_dialog && !window->name_job);
 
    elm_menu_item_separator_add(menu, NULL);
    favorite = single && file->directory && explore_favorite_contains(window, file->path);
-   explore_context_item(window, menu, favorite ? "unfavorite" : "favorite", favorite ? "Remove from Favorites" : "Add to Favorites",
+   explore_context_item(window, menu, favorite ? "unfavorite" : "favorite", favorite ? _("Remove from Favorites") : _("Add to Favorites"),
                         favorite ? explore_favorite_remove : explore_favorite_select, window,
                         favorite || (single && file->directory && !window->favorite_job &&
                                      eina_list_count(*explore_application_favorites(window)) < EXPLORE_FAVORITE_LIMIT));
 
    elm_menu_item_separator_add(menu, NULL);
-   explore_context_item(window, menu, "trash", "Move to Trash", explore_context_trash, pane, can_remove);
-   explore_context_item(window, menu, "delete", "Delete Permanently…", explore_context_delete, pane, can_remove);
+   explore_context_item(window, menu, "trash", _("Move to Trash"), explore_context_trash, pane, can_remove);
+   explore_context_item(window, menu, "delete", _("Delete Permanently…"), explore_context_delete, pane, can_remove);
    elm_menu_item_separator_add(menu, NULL);
-   explore_context_item(window, menu, "properties", "Properties", explore_context_properties, window, single);
+   explore_context_item(window, menu, "properties", _("Properties"), explore_context_properties, window, single);
    evas_object_show(menu);
 }
 
@@ -371,11 +377,11 @@ explore_context_empty(void *data, Evas *canvas EINA_UNUSED, Evas_Object *obj, vo
    if (!menu) return;
    window->active = pane;
    explore_navigation_update(window);
-   explore_context_item(window, menu, "new_folder", "New Folder…", explore_context_new_folder, pane,
+   explore_context_item(window, menu, "new_folder", _("New Folder…"), explore_context_new_folder, pane,
                         !window->name_dialog && !explore_transfers_busy(window) &&
                         !explore_file_mutations_busy(window) && !access(pane->path, W_OK | X_OK));
    elm_menu_item_separator_add(menu, NULL);
-   explore_context_item(window, menu, "paste", "Paste", explore_context_paste, pane,
+   explore_context_item(window, menu, "paste", _("Paste"), explore_context_paste, pane,
                         explore_context_can_paste(window, pane->path));
    evas_object_show(menu);
 }
@@ -912,10 +918,10 @@ explore_pane_load(Explore_Pane *pane, const char *path, Eina_Bool refresh)
      {
         if (!refresh) pane->history_target = NULL;
         if (pane == pane->window->active)
-          explore_status_set(pane->window, "Could not start directory load");
+          explore_status_set(pane->window, _("Could not start directory load"));
      }
    else if (!refresh && pane == pane->window->active)
-     explore_status_set(pane->window, "Loading…");
+     explore_status_set(pane->window, _("Loading…"));
 }
 
 void
@@ -975,7 +981,7 @@ explore_pane_init(Explore_Window *window, Explore_Pane *pane)
    elm_entry_single_line_set(pane->path_entry, EINA_TRUE);
    elm_entry_scrollable_set(pane->path_entry, EINA_TRUE);
    elm_entry_input_panel_layout_set(pane->path_entry, ELM_INPUT_PANEL_LAYOUT_URL);
-   elm_object_part_text_set(pane->path_entry, "guide", "Location");
+   elm_object_part_text_set(pane->path_entry, "guide", _("Location"));
    evas_object_size_hint_weight_set(pane->path_entry, EVAS_HINT_EXPAND, 0);
    evas_object_size_hint_align_set(pane->path_entry, EVAS_HINT_FILL, 0.5);
    evas_object_smart_callback_add(pane->path_entry, "activated", explore_path_activate, pane);

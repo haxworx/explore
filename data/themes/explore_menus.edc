@@ -1,0 +1,302 @@
+#ifdef EXPLORE_CUSTOM
+#define EXPLORE_MENU_HOVER_PAINT color: EXPLORE_SELECTED;
+#define EXPLORE_MENU_PRESS_PAINT color: EXPLORE_RAISED;
+#define EXPLORE_MENU_SURFACE_TYPE IMAGE
+#define EXPLORE_MENU_SURFACE_PAINT \
+   image.normal: "explore_menu.svg"; \
+   image.border: 24 24 18 18; image.border_scale: 1; image.border_scale_by: .6;
+#else
+#define EXPLORE_MENU_SURFACE_TYPE RECT
+#define EXPLORE_MENU_SURFACE_PAINT color_class: "explore.dropdown.background";
+#define EXPLORE_MENU_HOVER_PAINT color: 255 255 255 255; color_class: "explore.dropdown.selection";
+#define EXPLORE_MENU_PRESS_PAINT EXPLORE_MENU_HOVER_PAINT
+#define EXPLORE_MENU_ROW_HEIGHT 32
+#define EXPLORE_MENU_ROW_INSET 0
+#define EXPLORE_MENU_LABEL_PAD 11
+#define EXPLORE_MENU_HOVER .09
+#define EXPLORE_MENU_REVEAL 0
+#define EXPLORE_MENU_OPEN .10
+#endif
+
+#define EXPLORE_MENU_SURFACE(NAME, SLOT) \
+   part { name: NAME; type: EXPLORE_MENU_SURFACE_TYPE; mouse_events: 0; scale: 1; clip_to: NAME".reveal"; \
+      description { state: "default" 0.0; offset_scale: 1; rel.to: SLOT; \
+         rel1.offset: -4 -4; rel2.offset: 3 3; \
+         EXPLORE_MENU_SURFACE_PAINT \
+      } \
+   } \
+   part { name: NAME".reveal"; type: RECT; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; rel.to: NAME; color: 255 255 255 0; \
+         rel1.relative: 0 EXPLORE_MENU_REVEAL; rel2.relative: 1 EXPLORE_MENU_REVEAL; \
+      } \
+      description { state: "open" 0.0; rel.to: NAME; color: 255 255 255 255; } \
+   }
+
+#define EXPLORE_MENU_ANCHORS \
+   part { name: "elm.swallow.offset"; type: SWALLOW; \
+      description { state: "default" 0.0; fixed: 1 1; align: 0 0; rel2.relative: 0 0; } \
+   } \
+   part { name: "elm.swallow.size"; type: SWALLOW; \
+      description { state: "default" 0.0; fixed: 1 1; align: 0 0; \
+         rel.to: "elm.swallow.offset"; rel1.relative: 1 1; \
+      } \
+   }
+
+#ifdef EXPLORE_CUSTOM
+group { name: "elm/hover/base/menu/explore/context";
+   alias: "elm/hover/base/menu/default";
+   parts {
+      EXPLORE_MENU_ANCHORS
+      part { name: "dismiss"; type: RECT; repeat_events: 1;
+         description { state: "default" 0.0; color: 0 0 0 0; }
+      }
+      part { name: "elm.swallow.slot.middle"; type: SWALLOW; mouse_events: 0;
+         description { state: "default" 0.0; rel.to: "elm.swallow.size"; }
+      }
+      EXPLORE_MENU_SURFACE("context.surface", "elm.swallow.slot.bottom")
+      part { name: "elm.swallow.slot.bottom"; type: SWALLOW; scale: 1;
+         clip_to: "context.surface.reveal";
+         description { state: "default" 0.0; fixed: 0 1; align: .5 0;
+            rel.to: "elm.swallow.slot.middle";
+            rel1.relative: 0 1; rel2.relative: 1 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,up,*"; source: "dismiss";
+         action: SIGNAL_EMIT "elm,action,dismiss" "elm"; }
+      program { signal: "elm,action,slot,bottom,show"; source: "elm";
+         action: STATE_SET "open" 0.0; transition: DECELERATE EXPLORE_MENU_OPEN;
+         target: "context.surface.reveal"; }
+      program { signal: "elm,action,slot,bottom,hide"; source: "elm";
+         action: STATE_SET "default" 0.0; target: "context.surface.reveal"; }
+   }
+}
+
+group { name: "elm/hover/base/submenu/explore/context";
+   inherit: "elm/hover/base/menu/explore/context";
+   alias: "elm/hover/base/submenu/default";
+   parts {
+      part { name: "dismiss"; mouse_events: 0; }
+      part { name: "elm.swallow.offset"; repeat_events: 1; }
+   }
+}
+#endif
+
+#define EXPLORE_DROP_SLOT(SIDE, Y, ALIGN, GAP) \
+   EXPLORE_MENU_SURFACE("dropdown."SIDE, "elm.swallow.slot."SIDE) \
+   part { name: "elm.swallow.slot."SIDE; type: SWALLOW; scale: 1; \
+      clip_to: "dropdown."SIDE".reveal"; \
+      description { state: "default" 0.0; offset_scale: 1; \
+         rel.to: "elm.swallow.size"; \
+         rel1.relative: 0 Y; rel2.relative: 1 Y; align: .5 ALIGN; \
+         rel1.offset: 0 GAP; rel2.offset: 0 GAP; \
+      } \
+   } \
+   program { signal: "elm,action,slot,"SIDE",show"; source: "elm"; \
+      action: STATE_SET "open" 0.0; transition: DECELERATE EXPLORE_MENU_OPEN; \
+      target: "dropdown."SIDE".reveal"; \
+   }
+
+#ifdef EXPLORE_CUSTOM
+group { name: "elm/hover/base/hoversel_vertical/default";
+   alias: "elm/hover/base/hoversel_vertical/explore/toolbar";
+#else
+group { name: "elm/hover/base/hoversel_vertical/explore/efm";
+#endif
+   data.item: "dismiss" "on";
+   parts {
+      EXPLORE_MENU_ANCHORS
+      part { name: "dismiss"; type: RECT;
+         description { state: "default" 0.0; color: 0 0 0 0; }
+      }
+      EXPLORE_DROP_SLOT("top", 0, 1, -5)
+      EXPLORE_DROP_SLOT("bottom", 1, 0, 5)
+   }
+   programs {
+      program { signal: "mouse,up,1"; source: "dismiss";
+         action: SIGNAL_EMIT "elm,action,dismiss" "elm"; }
+      program { signal: "elm,action,hide"; source: "elm";
+         action: STATE_SET "default" 0.0; transition: SINUSOIDAL .09;
+         target: "dropdown.top.reveal"; target: "dropdown.bottom.reveal"; }
+      program { signal: "elm,action,hide"; source: "elm"; in: .10 0;
+         action: SIGNAL_EMIT "elm,action,hide,finished" "elm"; }
+      program { signal: "elm,action,hide,no_animate"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "dropdown.top.reveal"; target: "dropdown.bottom.reveal"; after: "closed"; }
+      program { name: "closed"; action: SIGNAL_EMIT "elm,action,hide,finished" "elm"; }
+   }
+}
+
+#ifdef EXPLORE_CUSTOM
+#if EXPLORE_MENU_MARK == 1
+#define EXPLORE_MENU_MARK_GEOMETRY \
+   rel1.offset: 4 4; rel2 { relative: 0 1; offset: 5 -5; }
+#elif EXPLORE_MENU_MARK == 2
+#define EXPLORE_MENU_MARK_GEOMETRY \
+   rel1 { relative: 1 0; offset: -7 4; } rel2.offset: -5 -5;
+#elif EXPLORE_MENU_MARK == 3
+#define EXPLORE_MENU_MARK_GEOMETRY \
+   rel1 { relative: 0 1; offset: 10 -4; } rel2.offset: -11 -4;
+#else
+#define EXPLORE_MENU_MARK_GEOMETRY \
+   rel1.offset: 4 4; rel2 { relative: 0 1; offset: 4 -5; }
+#endif
+#define EXPLORE_MENU_MARKER \
+   part { name: "row.marker"; type: RECT; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; color: 0 0 0 0; \
+         EXPLORE_MENU_MARK_GEOMETRY \
+      } \
+      description { state: "hover" 0.0; inherit: "default" 0.0; color: EXPLORE_ACCENT; } \
+      description { state: "pressed" 0.0; inherit: "hover" 0.0; } \
+   }
+#define EXPLORE_MENU_MARK_TARGET target: "row.marker";
+#else
+#define EXPLORE_MENU_MARKER
+#define EXPLORE_MENU_MARK_TARGET
+#endif
+
+#define EXPLORE_MENU_ROW_PAINT \
+   part { name: "row.selection"; type: RECT; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; \
+         rel1.offset: EXPLORE_MENU_ROW_INSET 1; \
+         rel2.offset: (-EXPLORE_MENU_ROW_INSET - 1) -2; color: 0 0 0 0; \
+      } \
+      description { state: "hover" 0.0; inherit: "default" 0.0; EXPLORE_MENU_HOVER_PAINT } \
+      description { state: "pressed" 0.0; inherit: "default" 0.0; EXPLORE_MENU_PRESS_PAINT } \
+   } \
+   EXPLORE_MENU_MARKER
+
+#define EXPLORE_MENU_TEXT(LEFT) \
+   part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1; clip_to: "row.ink"; \
+      description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK; \
+         rel1.offset: LEFT 3; rel2.offset: (-EXPLORE_MENU_LABEL_PAD - 1) -4; \
+         text { font: EXPLORE_MENU_FONT; size: 10; min: 1 1; align: 0 .5; ellipsis: -1; } \
+      } \
+      description { state: "with_icon" 0.0; inherit: "default" 0.0; rel1.offset: 36 3; } \
+   }
+
+#define EXPLORE_MENU_ROW_HIT \
+   part { name: "hit"; type: RECT; ignore_flags: ON_HOLD; \
+      description { state: "default" 0.0; color: 0 0 0 0; } \
+      description { state: "disabled" 0.0; inherit: "default" 0.0; visible: 0; } \
+   } \
+   part { name: "row.ink"; type: RECT; mouse_events: 0; \
+      description { state: "default" 0.0; color: 255 255 255 255; } \
+      description { state: "disabled" 0.0; color: 255 255 255 145; } \
+   }
+
+#define EXPLORE_MENU_ROW_STATE(SIGNAL, SOURCE, STATE, DURATION) \
+   program { signal: SIGNAL; source: SOURCE; \
+      action: STATE_SET STATE 0.0; transition: SINUSOIDAL DURATION; \
+      target: "row.selection"; EXPLORE_MENU_MARK_TARGET \
+   }
+
+#define EXPLORE_MENU_ROW_INPUT \
+   EXPLORE_MENU_ROW_STATE("mouse,in", "hit", "hover", EXPLORE_MENU_HOVER) \
+   EXPLORE_MENU_ROW_STATE("mouse,out", "hit", "default", .11) \
+   EXPLORE_MENU_ROW_STATE("mouse,down,1", "hit", "pressed", .06) \
+   EXPLORE_MENU_ROW_STATE("mouse,up,1", "hit", "hover", .08) \
+   program { signal: "elm,state,disabled"; source: "elm"; \
+      action: STATE_SET "disabled" 0.0; target: "hit"; target: "row.ink"; \
+      after: "row.reset"; \
+   } \
+   program { name: "row.reset"; action: STATE_SET "default" 0.0; \
+      target: "row.selection"; EXPLORE_MENU_MARK_TARGET \
+   } \
+   program { signal: "elm,state,enabled"; source: "elm"; \
+      action: STATE_SET "default" 0.0; target: "hit"; target: "row.ink"; \
+   }
+
+#define EXPLORE_MENU_ICON \
+   part { name: "elm.swallow.content"; type: SWALLOW; mouse_events: 0; \
+      scale: 1; clip_to: "row.ink"; \
+      description { state: "default" 0.0; offset_scale: 1; align: 0 .5; \
+         rel1.offset: 9 3; rel2 { relative: 0 1; offset: 29 -4; } \
+         aspect: 1 1; aspect_preference: BOTH; \
+      } \
+   }
+
+#ifdef EXPLORE_CUSTOM
+group { name: "elm/menu/item/explore/context";
+   alias: "elm/menu/item/default";
+   min: 0 EXPLORE_MENU_ROW_HEIGHT;
+   parts {
+      EXPLORE_MENU_ROW_PAINT
+      EXPLORE_MENU_ICON
+      EXPLORE_MENU_TEXT(36)
+      EXPLORE_MENU_ROW_HIT
+   }
+   programs {
+      EXPLORE_MENU_ROW_INPUT
+      EXPLORE_MENU_ROW_STATE("elm,state,selected", "elm", "hover", EXPLORE_MENU_HOVER)
+      EXPLORE_MENU_ROW_STATE("elm,state,unselected", "elm", "default", .11)
+      program { signal: "mouse,in"; source: "hit"; action: SIGNAL_EMIT "elm,action,activate" "elm"; }
+      program { signal: "mouse,up,1"; source: "hit"; action: SIGNAL_EMIT "elm,action,click" "elm"; }
+   }
+}
+
+group { name: "elm/menu/item_with_submenu/explore/context";
+   inherit: "elm/menu/item/explore/context";
+   alias: "elm/menu/item_with_submenu/default";
+   parts {
+      part { name: "elm.text";
+         description { state: "default" 0.0;
+            rel2.offset: (-EXPLORE_MENU_LABEL_PAD - 12) -4;
+         }
+      }
+      part { name: "submenu.arrow"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
+            rel1 { relative: 1 0; offset: -26 0; }
+            rel2.offset: -10 -1;
+            text { text: "›"; font: EXPLORE_MENU_FONT; size: 15; align: 1 .5; }
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "hit";
+         action: SIGNAL_EMIT "elm,action,open" "elm"; }
+   }
+}
+
+group { name: "elm/menu/separator/explore/context";
+   alias: "elm/menu/separator/default";
+   min: 0 EXPLORE_MENU_SEPARATOR_HEIGHT;
+   parts {
+      part { name: "rule"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_MENU_EDGE;
+            rel1.offset: EXPLORE_MENU_LABEL_PAD ((EXPLORE_MENU_SEPARATOR_HEIGHT - 1) / 2);
+            rel2.offset: (-EXPLORE_MENU_LABEL_PAD - 1) (-(EXPLORE_MENU_SEPARATOR_HEIGHT + 1) / 2);
+            min: 1 1; max: -1 1; align: .5 .5;
+         }
+      }
+   }
+}
+
+group { name: "elm/button/base/hoversel_vertical_entry/default";
+   alias: "elm/button/base/hoversel_vertical_entry/explore/toolbar";
+#else
+group { name: "elm/button/base/hoversel_vertical_entry/explore/efm";
+#endif
+   min: 0 EXPLORE_MENU_ROW_HEIGHT;
+   data.item: "focus_highlight" "on";
+   parts {
+      EXPLORE_MENU_ROW_PAINT
+      EXPLORE_MENU_ICON
+      EXPLORE_MENU_TEXT(EXPLORE_MENU_LABEL_PAD)
+      EXPLORE_MENU_ROW_HIT
+   }
+   programs {
+      EXPLORE_MENU_ROW_INPUT
+      EXPLORE_MENU_ROW_STATE("elm,action,focus_highlight,show", "elm", "hover", EXPLORE_MENU_HOVER)
+      EXPLORE_MENU_ROW_STATE("elm,action,focus_highlight,hide", "elm", "default", .11)
+      EXPLORE_MENU_ROW_STATE("elm,anim,activate", "elm", "pressed", .07)
+      program { signal: "mouse,down,1"; source: "hit"; action: SIGNAL_EMIT "elm,action,press" "elm"; }
+      program { signal: "mouse,up,1"; source: "hit"; action: SIGNAL_EMIT "elm,action,unpress" "elm"; }
+      program { signal: "mouse,clicked,1"; source: "hit"; action: SIGNAL_EMIT "elm,action,click" "elm"; }
+      program { signal: "elm,state,icon,visible"; source: "elm";
+         action: STATE_SET "with_icon" 0.0; target: "elm.text"; }
+      program { signal: "elm,state,icon,hidden"; source: "elm";
+         action: STATE_SET "default" 0.0; target: "elm.text"; }
+   }
+}

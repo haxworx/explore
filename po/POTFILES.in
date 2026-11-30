@@ -1,0 +1,12 @@
+data/explore.desktop.in
+src/bin/explore_actions.c
+src/bin/explore_chrome.c
+src/bin/explore_clipboard.c
+src/bin/explore_delete.c
+src/bin/explore_main.c
+src/bin/explore_open_with.c
+src/bin/explore_pane.c
+src/bin/explore_places.c
+src/bin/explore_properties.c
+src/bin/explore_themes.c
+src/bin/explore_transfers.c

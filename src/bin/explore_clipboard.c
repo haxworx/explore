@@ -16,6 +16,7 @@
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
+#include "explore_i18n.h"
 
 typedef struct
 {
@@ -276,7 +277,7 @@ explore_clipboard_publish(Explore_Window *window, char *uri, Eina_Bool cut)
    service->clipboard_source = window;
    service->clipboard_uri = uri;
    service->clipboard_cut = cut;
-   explore_status_set(window, cut ? "Cut to clipboard" : "Copied to clipboard");
+   explore_status_set(window, cut ? _("Cut to clipboard") : _("Copied to clipboard"));
 }
 
 void
@@ -344,7 +345,7 @@ explore_clipboard_received(Eo *obj EINA_UNUSED, void *data, const Eina_Value val
 
    if (!uri || !length)
      {
-        explore_status_set(window, "The selection has no local files");
+        explore_status_set(window, _("The selection has no local files"));
         return EINA_VALUE_EMPTY;
      }
    while (length && !uri[length - 1]) length--;
@@ -405,7 +406,7 @@ explore_clipboard_error(Eo *obj EINA_UNUSED, void *data, Eina_Error error)
    request = data;
 
    if (error != ECANCELED && request->window->win)
-     explore_status_set(request->window, "The selection has no local files");
+     explore_status_set(request->window, _("The selection has no local files"));
    return EINA_VALUE_EMPTY;
 }
 
@@ -492,7 +493,7 @@ explore_clipboard_paste(Explore_Window *window, const char *directory)
    if (efl_ui_selection_has_selection(window->win, EFL_UI_CNP_BUFFER_COPY_AND_PASTE, seat))
      explore_clipboard_request(window, directory, NULL, seat);
    else
-     explore_status_set(window, "The clipboard is empty");
+     explore_status_set(window, _("The clipboard is empty"));
 }
 
 static void
@@ -855,7 +856,7 @@ explore_pane_transfer_key(void *data, Evas *canvas EINA_UNUSED,
      {
         selected = explore_pane_selected_items(pane, NULL);
         if (eina_list_count(selected) != 1)
-          explore_status_set(pane->window, "Select one item to rename");
+          explore_status_set(pane->window, _("Select one item to rename"));
         else
           {
              file = elm_object_item_data_get(eina_list_data_get(selected));
@@ -1098,7 +1099,7 @@ explore_drop_received(void *data, const Efl_Event *event)
    explore_drop_hide(window, event->object);
    if (!directory)
      {
-        explore_drop_decline(window, "This location does not accept file drops.");
+        explore_drop_decline(window, _("This location does not accept file drops."));
         return;
      }
    source = window->native_drag_uri && explore_drag_is_local(window) ? window : NULL;
@@ -1111,7 +1112,7 @@ explore_drop_received(void *data, const Efl_Event *event)
          }
    if (drop->action && !strcmp(drop->action, "move") && !source)
      {
-        explore_drop_decline(window, "External move declined. Use a copy drop or paste instead.");
+        explore_drop_decline(window, _("External move declined. Use a copy drop or paste instead."));
         return;
      }
    if (source)

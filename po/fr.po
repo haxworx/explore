@@ -1,0 +1,798 @@
+# French translations for Explore.
+# Copyright (C) 2026 Alastair Poole
+# This file is distributed under the same license as the explore package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: explore 0.0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-30 17:27+0000\n"
+"PO-Revision-Date: 2026-11-30 17:18+0000\n"
+"Last-Translator: Explore contributors\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: data/explore.desktop.in:3
+msgid "Explore"
+msgstr "Explore"
+
+#: data/explore.desktop.in:4
+msgid "File Manager"
+msgstr "Gestionnaire de fichiers"
+
+#: data/explore.desktop.in:5
+msgid "Browse files and folders"
+msgstr "Parcourir les fichiers et dossiers"
+
+#: src/bin/explore_actions.c:45
+msgid "Renamed"
+msgstr "Nom modifié"
+
+#: src/bin/explore_actions.c:45
+msgid "Folder created"
+msgstr "Dossier créé"
+
+#: src/bin/explore_actions.c:48
+msgid "Could not rename"
+msgstr "Impossible de renommer"
+
+#: src/bin/explore_actions.c:48
+msgid "Could not create folder"
+msgstr "Impossible de créer le dossier"
+
+#: src/bin/explore_actions.c:68 src/bin/explore_delete.c:140
+msgid "Wait for pending file operations"
+msgstr "Attendez la fin des opérations sur les fichiers"
+
+#: src/bin/explore_actions.c:74
+msgid "Enter a valid name"
+msgstr "Saisissez un nom valide"
+
+#: src/bin/explore_actions.c:99 src/bin/explore_delete.c:127
+#: src/bin/explore_properties.c:419
+msgid "Could not start file operation"
+msgstr "Impossible de lancer l’opération sur les fichiers"
+
+#: src/bin/explore_actions.c:119 src/bin/explore_delete.c:221
+#: src/bin/explore_properties.c:382
+msgid "Wait for pending file operations."
+msgstr "Attendez la fin des opérations sur les fichiers."
+
+#: src/bin/explore_actions.c:143 src/bin/explore_actions.c:160
+#: src/bin/explore_properties.c:617
+msgid "Rename"
+msgstr "Renommer"
+
+#: src/bin/explore_actions.c:143
+msgid "New Folder"
+msgstr "Nouveau dossier"
+
+#: src/bin/explore_actions.c:156 src/bin/explore_delete.c:277
+#: src/bin/explore_transfers.c:633
+msgid "Cancel"
+msgstr "Annuler"
+
+#: src/bin/explore_actions.c:160
+msgid "Create"
+msgstr "Créer"
+
+#: src/bin/explore_chrome.c:205
+msgid "Minimize"
+msgstr "Réduire"
+
+#: src/bin/explore_chrome.c:205
+msgid "Maximize or restore"
+msgstr "Agrandir ou restaurer"
+
+#: src/bin/explore_chrome.c:205 src/bin/explore_main.c:547
+#: src/bin/explore_properties.c:620 src/bin/explore_themes.c:283
+#: src/bin/explore_transfers.c:119
+msgid "Close"
+msgstr "Fermer"
+
+#: src/bin/explore_clipboard.c:280
+msgid "Cut to clipboard"
+msgstr "Coupé dans le presse-papiers"
+
+#: src/bin/explore_clipboard.c:280
+msgid "Copied to clipboard"
+msgstr "Copié dans le presse-papiers"
+
+#: src/bin/explore_clipboard.c:348 src/bin/explore_clipboard.c:409
+msgid "The selection has no local files"
+msgstr "La sélection ne contient aucun fichier local"
+
+#: src/bin/explore_clipboard.c:496
+msgid "The clipboard is empty"
+msgstr "Le presse-papiers est vide"
+
+#: src/bin/explore_clipboard.c:859
+msgid "Select one item to rename"
+msgstr "Sélectionnez un élément à renommer"
+
+#: src/bin/explore_clipboard.c:1102
+msgid "This location does not accept file drops."
+msgstr "Les fichiers ne peuvent pas être déposés à cet emplacement."
+
+#: src/bin/explore_clipboard.c:1115
+msgid "External move declined. Use a copy drop or paste instead."
+msgstr ""
+"Le déplacement externe a été refusé. Copiez les fichiers par glisser-déposer "
+"ou collez-les."
+
+#: src/bin/explore_delete.c:77
+msgid "Moved to Trash"
+msgstr "Mise à la corbeille"
+
+#: src/bin/explore_delete.c:78
+msgid "Restored"
+msgstr "Restauration"
+
+#: src/bin/explore_delete.c:78
+msgid "Deleted"
+msgstr "Suppression"
+
+#: src/bin/explore_delete.c:87 src/bin/explore_transfers.c:189
+#, c-format
+msgid "%s %u of %u. %s: %s"
+msgstr "%s : %u sur %u. %s : %s"
+
+#: src/bin/explore_delete.c:95
+#, c-format
+msgid "Moved %u item to Trash"
+msgid_plural "Moved %u items to Trash"
+msgstr[0] "%u élément mis à la corbeille"
+msgstr[1] "%u éléments mis à la corbeille"
+
+#: src/bin/explore_delete.c:97
+#, c-format
+msgid "Restored %u item"
+msgid_plural "Restored %u items"
+msgstr[0] "%u élément restauré"
+msgstr[1] "%u éléments restaurés"
+
+#: src/bin/explore_delete.c:98
+#, c-format
+msgid "Deleted %u item"
+msgid_plural "Deleted %u items"
+msgstr[0] "%u élément supprimé"
+msgstr[1] "%u éléments supprimés"
+
+#: src/bin/explore_delete.c:121
+msgid "Moving to Trash…"
+msgstr "Mise à la corbeille…"
+
+#: src/bin/explore_delete.c:122
+msgid "Restoring…"
+msgstr "Restauration…"
+
+#: src/bin/explore_delete.c:122
+msgid "Deleting…"
+msgstr "Suppression…"
+
+#: src/bin/explore_delete.c:179
+msgid "File Operation"
+msgstr "Opération sur les fichiers"
+
+#: src/bin/explore_delete.c:256
+#, c-format
+msgid "Delete <b>%s</b> and all its contents? This cannot be undone."
+msgstr ""
+"Supprimer <b>%s</b> et tout son contenu ? Cette action est irréversible."
+
+#: src/bin/explore_delete.c:257
+#, c-format
+msgid "Delete <b>%s</b>? This cannot be undone."
+msgstr "Supprimer <b>%s</b> ? Cette action est irréversible."
+
+#: src/bin/explore_delete.c:262
+#, c-format
+msgid "Delete <b>%u items</b> and any folder contents? This cannot be undone."
+msgstr ""
+"Supprimer <b>%u éléments</b> et le contenu des dossiers ? Cette action est "
+"irréversible."
+
+#: src/bin/explore_delete.c:273
+msgid "Delete Permanently?"
+msgstr "Supprimer définitivement ?"
+
+#: src/bin/explore_delete.c:278
+msgid "Delete"
+msgstr "Supprimer"
+
+#: src/bin/explore_main.c:170 src/bin/explore_main.c:1112
+#, c-format
+msgid "Explore: could not save settings\n"
+msgstr "Explore : impossible d’enregistrer les paramètres\n"
+
+#: src/bin/explore_main.c:279
+msgid "Small"
+msgstr "Petite"
+
+#: src/bin/explore_main.c:279
+msgid "Medium"
+msgstr "Moyenne"
+
+#: src/bin/explore_main.c:279
+msgid "Large"
+msgstr "Grande"
+
+#: src/bin/explore_main.c:333 src/bin/explore_main.c:765
+msgid "Split"
+msgstr "Vue partagée"
+
+#: src/bin/explore_main.c:333 src/bin/explore_main.c:766
+msgid "List"
+msgstr "Liste"
+
+#: src/bin/explore_main.c:333 src/bin/explore_main.c:767
+msgid "Icons"
+msgstr "Icônes"
+
+#: src/bin/explore_main.c:336
+#, c-format
+msgid "View: %s"
+msgstr "Vue : %s"
+
+#: src/bin/explore_main.c:338
+#, c-format
+msgid "Icon size: %s"
+msgstr "Taille des icônes : %s"
+
+#: src/bin/explore_main.c:341
+#, c-format
+msgid "Theme: %s"
+msgstr "Thème : %s"
+
+#: src/bin/explore_main.c:344
+msgid "Hide hidden files"
+msgstr "Masquer les fichiers cachés"
+
+#: src/bin/explore_main.c:344
+msgid "Show hidden files"
+msgstr "Afficher les fichiers cachés"
+
+#: src/bin/explore_main.c:515 src/bin/explore_main.c:578
+msgid "About Explore"
+msgstr "À propos d’Explore"
+
+#: src/bin/explore_main.c:536
+msgid "A Simple File Manager"
+msgstr "Un gestionnaire de fichiers simple"
+
+#: src/bin/explore_main.c:537
+#, c-format
+msgid "Version %s"
+msgstr "Version %s"
+
+#: src/bin/explore_main.c:543
+#, c-format
+msgid "Copyright © %s"
+msgstr "Copyright © %s"
+
+#: src/bin/explore_main.c:543
+msgid "ISC License"
+msgstr "Licence ISC"
+
+#: src/bin/explore_main.c:569
+msgid "Back"
+msgstr "Précédent"
+
+#: src/bin/explore_main.c:570
+msgid "Forward"
+msgstr "Suivant"
+
+#: src/bin/explore_main.c:571
+msgid "Parent folder"
+msgstr "Dossier parent"
+
+#: src/bin/explore_main.c:572
+msgid "Home folder"
+msgstr "Dossier personnel"
+
+#: src/bin/explore_main.c:573
+msgid "Refresh folders"
+msgstr "Actualiser les dossiers"
+
+#: src/bin/explore_main.c:574
+msgid "New Window"
+msgstr "Nouvelle fenêtre"
+
+#: src/bin/explore_main.c:577 src/bin/explore_transfers.c:566
+#: src/bin/explore_transfers.c:742
+#, c-format
+msgid "Transfers"
+msgstr "Transferts"
+
+#: src/bin/explore_main.c:605 src/bin/explore_main.c:633
+msgid "Could not load theme"
+msgstr "Impossible de charger le thème"
+
+#: src/bin/explore_main.c:735
+msgid "Could not open a new window"
+msgstr "Impossible d’ouvrir une nouvelle fenêtre"
+
+#: src/bin/explore_main.c:900 src/bin/explore_transfers.c:984
+msgid "Wait for the current file operation to finish before closing."
+msgstr "Attendez la fin de l’opération en cours avant de fermer."
+
+#: src/bin/explore_main.c:1124
+#, c-format
+msgid "Explore: could not open a window\n"
+msgstr "Explore : impossible d’ouvrir une fenêtre\n"
+
+#: src/bin/explore_open_with.c:100
+#, c-format
+msgid "Could not open with %s: %s"
+msgstr "Impossible d’ouvrir avec %s : %s"
+
+#: src/bin/explore_open_with.c:101
+msgid "Application launch failed"
+msgstr "Échec du lancement de l’application"
+
+#: src/bin/explore_open_with.c:283
+msgid "Open With"
+msgstr "Ouvrir avec"
+
+#: src/bin/explore_open_with.c:323
+msgid "No associated applications"
+msgstr "Aucune application associée"
+
+#: src/bin/explore_pane.c:84 src/bin/explore_themes.c:89
+#, c-format
+msgid "%u item"
+msgid_plural "%u items"
+msgstr[0] "%u élément"
+msgstr[1] "%u éléments"
+
+#: src/bin/explore_pane.c:117
+msgid "Could not start xdg-open"
+msgstr "Impossible de lancer xdg-open"
+
+#: src/bin/explore_pane.c:326
+msgid "Restore"
+msgstr "Restaurer"
+
+#: src/bin/explore_pane.c:329 src/bin/explore_pane.c:356
+msgid "Delete Permanently…"
+msgstr "Supprimer définitivement…"
+
+#: src/bin/explore_pane.c:334
+msgid "Open"
+msgstr "Ouvrir"
+
+#: src/bin/explore_pane.c:338
+msgid "Cut"
+msgstr "Couper"
+
+#: src/bin/explore_pane.c:340
+msgid "Copy"
+msgstr "Copier"
+
+#: src/bin/explore_pane.c:341
+msgid "Paste Into Folder"
+msgstr "Coller dans le dossier"
+
+#: src/bin/explore_pane.c:341 src/bin/explore_pane.c:384
+msgid "Paste"
+msgstr "Coller"
+
+#: src/bin/explore_pane.c:344
+msgid "Rename…"
+msgstr "Renommer…"
+
+#: src/bin/explore_pane.c:349 src/bin/explore_places.c:149
+msgid "Remove from Favorites"
+msgstr "Retirer des favoris"
+
+#: src/bin/explore_pane.c:349
+msgid "Add to Favorites"
+msgstr "Ajouter aux favoris"
+
+#: src/bin/explore_pane.c:355
+msgid "Move to Trash"
+msgstr "Mettre à la corbeille"
+
+#: src/bin/explore_pane.c:358 src/bin/explore_properties.c:565
+msgid "Properties"
+msgstr "Propriétés"
+
+#: src/bin/explore_pane.c:380
+msgid "New Folder…"
+msgstr "Nouveau dossier…"
+
+#: src/bin/explore_pane.c:921
+msgid "Could not start directory load"
+msgstr "Impossible de charger le dossier"
+
+#: src/bin/explore_pane.c:924
+msgid "Loading…"
+msgstr "Chargement…"
+
+#: src/bin/explore_pane.c:984 src/bin/explore_properties.c:106
+msgid "Location"
+msgstr "Emplacement"
+
+#: src/bin/explore_places.c:165
+msgid "The folder is no longer available"
+msgstr "Le dossier n’est plus disponible"
+
+#: src/bin/explore_places.c:170 src/bin/explore_places.c:206
+msgid "Folder is already in Favorites"
+msgstr "Le dossier est déjà dans les favoris"
+
+#: src/bin/explore_places.c:212
+msgid "Favorites is full"
+msgstr "La liste des favoris est pleine"
+
+#: src/bin/explore_places.c:223
+msgid "Could not check folder"
+msgstr "Impossible de vérifier le dossier"
+
+#: src/bin/explore_places.c:234 src/bin/explore_themes.c:84
+msgid "Home"
+msgstr "Dossier personnel"
+
+#: src/bin/explore_places.c:235
+msgid "Desktop"
+msgstr "Bureau"
+
+#: src/bin/explore_places.c:236 src/bin/explore_themes.c:80
+msgid "Documents"
+msgstr "Documents"
+
+#: src/bin/explore_places.c:237
+msgid "Downloads"
+msgstr "Téléchargements"
+
+#: src/bin/explore_places.c:238
+msgid "Pictures"
+msgstr "Images"
+
+#: src/bin/explore_places.c:239
+msgid "File System"
+msgstr "Système de fichiers"
+
+#: src/bin/explore_places.c:277 src/bin/explore_themes.c:83
+msgid "Places"
+msgstr "Emplacements"
+
+#: src/bin/explore_places.c:285
+msgid "Trash"
+msgstr "Corbeille"
+
+#: src/bin/explore_places.c:288 src/bin/explore_themes.c:85
+msgid "Favorites"
+msgstr "Favoris"
+
+#: src/bin/explore_properties.c:106
+msgid "Name"
+msgstr "Nom"
+
+#: src/bin/explore_properties.c:106
+msgid "File Type"
+msgstr "Type de fichier"
+
+#: src/bin/explore_properties.c:106 src/bin/explore_properties.c:346
+msgid "Size"
+msgstr "Taille"
+
+#: src/bin/explore_properties.c:106 src/bin/explore_properties.c:188
+msgid "Owner"
+msgstr "Propriétaire"
+
+#: src/bin/explore_properties.c:106 src/bin/explore_properties.c:188
+msgid "Group"
+msgstr "Groupe"
+
+#: src/bin/explore_properties.c:107
+msgid "Last Modified"
+msgstr "Dernière modification"
+
+#: src/bin/explore_properties.c:107
+msgid "Last Accessed"
+msgstr "Dernier accès"
+
+#: src/bin/explore_properties.c:107
+msgid "Link Target"
+msgstr "Cible du lien"
+
+#: src/bin/explore_properties.c:113
+msgid "General"
+msgstr "Général"
+
+#: src/bin/explore_properties.c:188
+msgid "Others"
+msgstr "Autres"
+
+#: src/bin/explore_properties.c:189
+msgid "Read"
+msgstr "Lecture"
+
+#: src/bin/explore_properties.c:189
+msgid "Write"
+msgstr "Écriture"
+
+#: src/bin/explore_properties.c:189
+msgid "Execute"
+msgstr "Exécution"
+
+#: src/bin/explore_properties.c:197
+msgid "Permissions"
+msgstr "Autorisations"
+
+#: src/bin/explore_properties.c:283
+#, c-format
+msgid "%.*f %s (%ju bytes)"
+msgstr "%.*f %s (%ju octets)"
+
+#: src/bin/explore_properties.c:326
+msgid "Folder"
+msgstr "Dossier"
+
+#: src/bin/explore_properties.c:327
+msgid "Symbolic link"
+msgstr "Lien symbolique"
+
+#: src/bin/explore_properties.c:328
+msgid "Regular file"
+msgstr "Fichier ordinaire"
+
+#: src/bin/explore_properties.c:328
+msgid "Special file"
+msgstr "Fichier spécial"
+
+#: src/bin/explore_properties.c:340
+msgid "Directory Storage"
+msgstr "Espace occupé par le dossier"
+
+#: src/bin/explore_properties.c:342 src/bin/explore_properties.c:347
+#: src/bin/explore_properties.c:359 src/bin/explore_properties.c:360
+msgid "Unknown"
+msgstr "Inconnu"
+
+#: src/bin/explore_properties.c:388
+msgid "Could not allocate file operation"
+msgstr "Impossible de préparer l’opération sur les fichiers"
+
+#: src/bin/explore_properties.c:469
+msgid "File Details"
+msgstr "Détails du fichier"
+
+#: src/bin/explore_properties.c:618
+msgid "Set Permissions"
+msgstr "Modifier les autorisations"
+
+#: src/bin/explore_themes.c:13
+msgid "Default"
+msgstr "Par défaut"
+
+#: src/bin/explore_themes.c:79
+msgid "Home / Projects"
+msgstr "Dossier personnel / Projets"
+
+#: src/bin/explore_themes.c:86
+msgid "Projects"
+msgstr "Projets"
+
+#: src/bin/explore_themes.c:239
+msgid "Explore Themes"
+msgstr "Thèmes d’Explore"
+
+#: src/bin/explore_themes.c:272
+msgid "Preview unavailable"
+msgstr "Aperçu indisponible"
+
+#: src/bin/explore_themes.c:284
+msgid "Apply Theme"
+msgstr "Appliquer le thème"
+
+#: src/bin/explore_transfers.c:48
+msgid "File Transfer Details"
+msgstr "Détails du transfert de fichiers"
+
+#: src/bin/explore_transfers.c:48
+msgid "Interrupted File Moves"
+msgstr "Déplacements de fichiers interrompus"
+
+#: src/bin/explore_transfers.c:62
+msgid "Completed items"
+msgstr "Éléments traités"
+
+#: src/bin/explore_transfers.c:76
+msgid "Unfinished items"
+msgstr "Éléments restants"
+
+#: src/bin/explore_transfers.c:164
+#, c-format
+msgid "Move %u item"
+msgid_plural "Move %u items"
+msgstr[0] "Déplacer %u élément"
+msgstr[1] "Déplacer %u éléments"
+
+#: src/bin/explore_transfers.c:165
+#, c-format
+msgid "Copy %u item"
+msgid_plural "Copy %u items"
+msgstr[0] "Copier %u élément"
+msgstr[1] "Copier %u éléments"
+
+#: src/bin/explore_transfers.c:175
+msgid "Moved"
+msgstr "Déplacement"
+
+#: src/bin/explore_transfers.c:175
+msgid "Copied"
+msgstr "Copie"
+
+#: src/bin/explore_transfers.c:178
+#, c-format
+msgid "%s %u of %u. A copy exists at %s. %s"
+msgstr "%s : %u sur %u. Une copie existe à l’emplacement %s. %s"
+
+#: src/bin/explore_transfers.c:181
+#, c-format
+msgid "Original data retained at %s"
+msgstr "Données d’origine conservées à l’emplacement %s"
+
+#: src/bin/explore_transfers.c:182
+#, c-format
+msgid "The source could not be removed: %s"
+msgstr "Impossible de supprimer la source : %s"
+
+#: src/bin/explore_transfers.c:184
+#, c-format
+msgid "%s %u of %u. Original data retained at %s"
+msgstr "%s : %u sur %u. Données d’origine conservées à l’emplacement %s"
+
+#: src/bin/explore_transfers.c:187
+#, c-format
+msgid "Cancelled · %s %u of %u"
+msgstr "Annulé · %s : %u sur %u"
+
+#: src/bin/explore_transfers.c:190
+msgid "Transfer failed"
+msgstr "Échec du transfert"
+
+#: src/bin/explore_transfers.c:192
+#, c-format
+msgid "%s %u of %u · %u skipped"
+msgstr "%s : %u sur %u · %u ignorés"
+
+#: src/bin/explore_transfers.c:196
+#, c-format
+msgid "Moved %u item"
+msgid_plural "Moved %u items"
+msgstr[0] "%u élément déplacé"
+msgstr[1] "%u éléments déplacés"
+
+#: src/bin/explore_transfers.c:197
+#, c-format
+msgid "Copied %u item"
+msgid_plural "Copied %u items"
+msgstr[0] "%u élément copié"
+msgstr[1] "%u éléments copiés"
+
+#: src/bin/explore_transfers.c:351
+msgid "Transfer needs a decision"
+msgstr "Le transfert attend une décision"
+
+#: src/bin/explore_transfers.c:532
+msgid "Cancelling and cleaning up…"
+msgstr "Annulation et nettoyage…"
+
+#: src/bin/explore_transfers.c:532
+msgid "Preparing files…"
+msgstr "Préparation des fichiers…"
+
+#: src/bin/explore_transfers.c:536
+#, c-format
+msgid "%s%u of %u items processed · %.1f / %.1f MiB copied"
+msgstr "%s%u sur %u éléments traités · %.1f / %.1f Mio copiés"
+
+#: src/bin/explore_transfers.c:540
+#, c-format
+msgid "%s%u of %u items processed · %.1f MiB copied"
+msgstr "%s%u sur %u éléments traités · %.1f Mio copiés"
+
+#: src/bin/explore_transfers.c:565
+#, c-format
+msgid "Transfers (%u)"
+msgstr "Transferts (%u)"
+
+#: src/bin/explore_transfers.c:598
+msgid "Needs a decision"
+msgstr "Décision requise"
+
+#: src/bin/explore_transfers.c:599
+msgid "Cancelling"
+msgstr "Annulation"
+
+#: src/bin/explore_transfers.c:599
+msgid "In progress"
+msgstr "En cours"
+
+#: src/bin/explore_transfers.c:610
+#, c-format
+msgid "%u of %u finished. An item named %s already exists."
+msgstr "%u sur %u traités. Un élément nommé %s existe déjà."
+
+#: src/bin/explore_transfers.c:618
+msgid "Stop"
+msgstr "Arrêter"
+
+#: src/bin/explore_transfers.c:620
+msgid "Skip"
+msgstr "Ignorer"
+
+#: src/bin/explore_transfers.c:622
+msgid "Keep Both"
+msgstr "Garder les deux"
+
+#: src/bin/explore_transfers.c:641
+#, c-format
+msgid "Waiting · %u"
+msgstr "En attente · %u"
+
+#: src/bin/explore_transfers.c:659
+msgid "Remove from queue"
+msgstr "Retirer de la file d’attente"
+
+#: src/bin/explore_transfers.c:665
+msgid "Recent"
+msgstr "Récents"
+
+#: src/bin/explore_transfers.c:666
+msgid "Clear History"
+msgstr "Effacer l’historique"
+
+#: src/bin/explore_transfers.c:677
+msgid "Details"
+msgstr "Détails"
+
+#: src/bin/explore_transfers.c:683
+msgid "No transfers"
+msgstr "Aucun transfert"
+
+#: src/bin/explore_transfers.c:896
+msgid "Too many file paths for one transfer"
+msgstr "Trop de chemins de fichiers pour un seul transfert"
+
+#: src/bin/explore_transfers.c:902
+msgid "No local files or destination unavailable"
+msgstr "Aucun fichier local ou destination indisponible"
+
+#: src/bin/explore_transfers.c:908
+msgid "A pending move uses one of these files or folders"
+msgstr "Un déplacement en attente utilise l’un de ces fichiers ou dossiers"
+
+#: src/bin/explore_transfers.c:926
+msgid "Could not queue file transfer"
+msgstr "Impossible de mettre le transfert en attente"
+
+#: src/bin/explore_transfers.c:935
+msgid "Could not prepare file transfer"
+msgstr "Impossible de préparer le transfert de fichiers"
+
+#: src/bin/explore_transfers.c:993
+msgid "Transfers Are Still Pending"
+msgstr "Des transferts sont encore en attente"
+
+#: src/bin/explore_transfers.c:994
+msgid ""
+"Keep Explore open, or cancel remaining transfers and close after cleanup."
+msgstr ""
+"Gardez Explore ouvert ou annulez les transferts restants et fermez après le "
+"nettoyage."
+
+#: src/bin/explore_transfers.c:997
+msgid "Keep Open"
+msgstr "Garder ouvert"
+
+#: src/bin/explore_transfers.c:1001
+msgid "Cancel Transfers and Close"
+msgstr "Annuler les transferts et fermer"

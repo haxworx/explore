@@ -67,6 +67,7 @@ struct Explore_Window
    Evas_Object *delete_dialog, *name_dialog;
    Explore_Job *name_job;
    Evas_Object *transfers_button, *transfers_win, *transfers_rows;
+   Evas_Object *about_button, *about_window;
    Evas_Object *transfers_progress, *transfers_filename, *transfers_metrics;
    Evas_Object *transfer_dialog, *transfer_close_dialog;
    Ecore_Timer *transfer_timer;
@@ -110,6 +111,7 @@ void explore_windows_refresh_favorites(Explore_Window *window);
 Eina_Bool explore_application_dragging(const Explore_Window *window);
 Evas_Object *explore_icon_add(Explore_Window *window, Evas_Object *parent,
                               const char *name);
+void explore_open_with_menu_add(Explore_Window *window, Evas_Object *menu, const Explore_File *file);
 void explore_context_item(Explore_Window *window, Evas_Object *menu, const char *icon,
                           const char *label, Evas_Smart_Cb action, void *data, Eina_Bool enabled);
 Evas_Object *explore_context_at(Explore_Window *window, Evas_Object *anchor, const char *path);
