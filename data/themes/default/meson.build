@@ -4,7 +4,7 @@ custom_target('explore_default',
   command: [explore_edje_shell, '-c', explore_edje_command, 'explore-edje',
             explore_edje_cc, meson.current_source_dir() / 'icons', '@INPUT@', '@OUTPUT@'],
   depend_files: files(
-    '../explore_theme.edc', '../explore_selection.edc', 'icons/explore_shadow.png', 'icons/explore_grip.svg',
+    '../explore_theme.edc', 'icons/explore_grip.svg',
     'icons/explore_plus.svg', 'icons/explore_refresh.svg', 'icons/explore_back.svg', 'icons/explore_forward.svg',
     'icons/explore_palette.svg',
     'icons/explore_split.svg',

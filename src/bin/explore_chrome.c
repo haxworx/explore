@@ -26,8 +26,8 @@ static const Explore_Palette explore_palette[] = {
    { "selected", { "/bg/selected/grid/item", "/bg/selected/list/item",
                    "/bg/selected/menu/item/base", "/bg/pressed/button", "/bg/selected/hoversel/item",
                    "/bg/normal/entry/selection" } },
-   { "accent", { "/fg/selected/check/check", "/fg/pressed/scroller/bar/horizontal",
-                 "/fg/pressed/scroller/bar/vertical", "/bg/selected/entry/focus",
+   { "accent", { "/fg/selected/check/check", "/fg/normal/scroller/bar/horizontal",
+                 "/fg/normal/scroller/bar/vertical", "/bg/selected/entry/focus",
                  "/bg/selected/hoversel/menu/bar", "/fg/normal/progress/bar", "/fg/normal/progress/pulse",
                  "/fg/normal/entry/cursor",
                  "/fg/normal/entry/anchor", "/fg/pressed/panes/handle" } },
@@ -37,11 +37,13 @@ static const Explore_Palette explore_palette[] = {
               "/fg/selected/menu/item/text", "/fg/normal/list/group",
               "/fg/normal/text", "/fg/normal/frame/title", "/fg/normal/popup/text/title",
               "/fg/normal/entry/text", "/fg/normal/hoversel/item", "/fg/normal/popup/text" } },
+   { "scrollbar_pressed", { "/fg/pressed/scroller/bar/vertical",
+                             "/fg/pressed/scroller/bar/horizontal" } },
    { "muted", { "/fg/disabled/button", "/fg/disabled/grid/item",
                 "/fg/disabled/list/item", "/fg/normal/panes/handle",
                 "/fg/normal/separator/menu", "/fg/normal/menu/item/arrow",
                 "/fg/normal/frame/separator", "/fg/normal/entry/text/guide",
-                "/fg/normal/scroller/bar/vertical", "/fg/normal/scroller/bar/horizontal" } }
+                "/fg/disabled/scroller/bar/vertical", "/fg/disabled/scroller/bar/horizontal" } }
 };
 
 static void
@@ -136,13 +138,14 @@ explore_chrome_sync(void *data, Evas_Object *window, void *event EINA_UNUSED)
    surface = ecore_evas_ecore_evas_get(evas_object_evas_get(window));
    maximized = elm_win_maximized_get(window);
 
-   elm_layout_signal_emit(layout, maximized ? "explore,maximized" : "explore,restored",
-                          "explore");
+   if (elm_win_borderless_get(window))
+     elm_layout_signal_emit(layout, maximized ? "explore,maximized" : "explore,restored",
+                            "explore");
    if (surface)
      {
-        inset = maximized ? 0 : 12;
+        inset = maximized || !elm_win_borderless_get(window) ? 0 : 12;
 
-        ecore_evas_shadow_geometry_set(surface, inset, inset, inset, maximized ? 0 : 16);
+        ecore_evas_shadow_geometry_set(surface, inset, inset, inset, inset ? 16 : 0);
      }
 }
 
@@ -158,25 +161,26 @@ explore_chrome_add(Evas_Object *window, Evas_Object *layout)
 
    controls = elm_box_add(layout);
 
-   elm_win_borderless_set(window, EINA_TRUE);
    evas_object_smart_callback_add(window, "maximized", explore_chrome_sync, layout);
    evas_object_smart_callback_add(window, "unmaximized", explore_chrome_sync, layout);
    elm_box_horizontal_set(controls, EINA_TRUE);
    elm_box_align_set(controls, 1.0, 0.5);
-   elm_box_padding_set(controls, 4, 0);
    for (i = 0; i < EINA_C_ARRAY_LENGTH(labels); i++)
      {
         Evas_Object *button;
+        int size;
 
         button = elm_button_add(controls);
+        size = ELM_SCALE_SIZE(30);
 
         elm_object_tooltip_text_set(button, labels[i]);
         elm_object_tooltip_window_mode_set(button, EINA_FALSE);
         elm_object_tooltip_orient_set(button, ELM_TOOLTIP_ORIENT_BOTTOM_LEFT);
         elm_object_style_set(button, "explore/window");
         elm_access_info_set(button, ELM_ACCESS_INFO, labels[i]);
-        evas_object_size_hint_min_set(button, 30, 25);
-        evas_object_size_hint_align_set(button, 0.5, EVAS_HINT_FILL);
+        evas_object_size_hint_min_set(button, size, size);
+        evas_object_size_hint_max_set(button, size, size);
+        evas_object_size_hint_align_set(button, 0.5, 0.5);
         evas_object_smart_callback_add(button, "clicked", callbacks[i], window);
         elm_box_pack_end(controls, button);
         evas_object_show(button);
@@ -212,7 +216,7 @@ explore_chrome_palette_set(Evas_Object *layout, Eina_Bool stock)
      }
 
    value = elm_layout_data_get(layout, "panel");
-   custom = value && sscanf(value, "%d %d %d", &r, &g, &b) == 3;
+   custom = !stock && value && sscanf(value, "%d %d %d", &r, &g, &b) == 3;
    for (i = 0; i < EINA_C_ARRAY_LENGTH(grid_classes); i++)
      {
         if (custom)
@@ -224,6 +228,33 @@ explore_chrome_palette_set(Evas_Object *layout, Eina_Bool stock)
 }
 
 void
+explore_chrome_background_set(Evas_Object *window, Evas_Object *layout, Eina_Bool stock)
+{
+   Evas_Object *background;
+
+   background = evas_object_data_get(window, "explore.stock_background");
+   if (!stock)
+     {
+        if (background)
+          {
+             evas_object_data_del(window, "explore.stock_background");
+             evas_object_del(background);
+          }
+        return;
+     }
+   if (background) return;
+
+   background = elm_bg_add(window);
+   if (!background) return;
+   evas_object_data_set(window, "explore.stock_background", background);
+   evas_object_size_hint_weight_set(background, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
+   evas_object_pass_events_set(background, EINA_TRUE);
+   elm_win_resize_object_add(window, background);
+   evas_object_stack_below(background, layout);
+   evas_object_show(background);
+}
+
+void
 explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
                      Evas_Object *controls, const char *file)
 {
@@ -232,6 +263,18 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
    Evas_Object *button;
 
    unsigned int index;
+   Eina_Bool custom;
+
+   custom = elm_layout_data_get(layout, "custom_chrome") != NULL;
+   elm_win_borderless_set(window, custom);
+   elm_win_alpha_set(window, custom);
+   explore_chrome_background_set(window, layout, !custom);
+   explore_chrome_sync(layout, window, NULL);
+   if (!custom)
+     {
+        evas_object_hide(controls);
+        return;
+     }
 
    buttons = elm_box_children_get(controls);
    index = 0;
@@ -239,18 +282,19 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
    EINA_LIST_FREE(buttons, button)
      {
         Evas_Object *icon;
-
         char group[64];
+        int size;
 
         icon = elm_icon_add(button);
 
         snprintf(group, sizeof(group), "explore/icon/%s", icons[index++]);
         elm_image_file_set(icon, file, group);
-        evas_object_size_hint_min_set(icon, 16, 16);
+        size = ELM_SCALE_SIZE(19);
+        evas_object_size_hint_min_set(icon, size, size);
+        evas_object_size_hint_max_set(icon, size, size);
         elm_object_content_set(button, icon);
      }
    elm_object_part_content_set(layout, "explore.controls", controls);
-   elm_win_alpha_set(window, EINA_TRUE);
+   evas_object_show(controls);
    explore_chrome_handles(window, layout);
-   explore_chrome_sync(layout, window, NULL);
 }

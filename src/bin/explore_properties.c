@@ -331,7 +331,8 @@ explore_properties_button(Explore_Properties *props, Evas_Object *box,
 static void
 explore_properties_frame(Explore_Properties *props)
 {
-   elm_object_part_content_unset(props->layout, "explore.controls");
+   if (elm_layout_data_get(props->layout, "custom_chrome"))
+     elm_object_part_content_unset(props->layout, "explore.controls");
    elm_object_part_content_unset(props->layout, "explore.workspace");
    elm_layout_file_set(props->layout, props->owner->theme, "explore/details");
    explore_chrome_theme(props->window, props->layout, props->controls, props->owner->theme);

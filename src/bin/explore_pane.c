@@ -634,8 +634,8 @@ explore_pane_render_items(Explore_Pane *pane, Eina_Bool preserve_state)
 
         pane->items = elm_gengrid_add(pane->box);
         width = widths[window->settings.icon_size[EXPLORE_ICONS]];
-        panel = elm_layout_data_get(window->layout, "panel");
-        padding = elm_layout_data_get(window->layout, "icon_gutter");
+        panel = window->widget_theme ? elm_layout_data_get(window->layout, "panel") : NULL;
+        padding = window->widget_theme ? elm_layout_data_get(window->layout, "icon_gutter") : NULL;
         pane->icon_gutter = 0;
         if (padding && sscanf(padding, "%d", &gutter) == 1 && gutter > 0 && gutter < width / 2)
           pane->icon_gutter = ELM_SCALE_SIZE(gutter);

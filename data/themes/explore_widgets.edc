@@ -1,115 +1,10 @@
-group { name: "elm/button/base/default"; min: 28 28;
-   data.item: "focus_highlight" "on";
-   parts {
-      part { name: "face"; type: IMAGE; mouse_events: 0; scale: 1;
-         description { state: "default" 0.0; image.normal: "explore_button.svg";
-            image.border: 18 18 18 18; image.border_scale: 1; image.border_scale_by: 0.5;
-         }
-         description { state: "hover" 0.0; inherit: "default" 0.0;
-            image.normal: "explore_button_hover.svg";
-         }
-         description { state: "pressed" 0.0; inherit: "default" 0.0;
-            image.normal: "explore_button_pressed.svg";
-         }
-         description { state: "disabled" 0.0; inherit: "default" 0.0;
-            color: 160 160 160 170;
-         }
-      }
-      part { name: "focus"; type: IMAGE; mouse_events: 0; scale: 1;
-         description { state: "default" 0.0; visible: 0;
-            image.normal: "explore_button_focus.svg";
-            image.border: 18 18 18 18; image.border_scale: 1; image.border_scale_by: 0.5;
-         }
-         description { state: "shown" 0.0; inherit: "default" 0.0; visible: 1; }
-      }
-      part { name: "elm.swallow.background"; type: SWALLOW; mouse_events: 0;
-         description { state: "default" 0.0; }
-      }
-      part { name: "elm.swallow.content"; type: SWALLOW; mouse_events: 0; scale: 1;
-         description { state: "default" 0.0; offset_scale: 1;
-            rel1.offset: 6 4;
-            rel2.offset: -7 -5;
-            aspect: 1 1; aspect_preference: BOTH;
-         }
-         description { state: "with_text" 0.0; inherit: "default" 0.0;
-            align: 0.0 0.5;
-            rel2 { relative: 0.0 1.0; offset: 26 -5; }
-         }
-      }
-      part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1;
-         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
-            rel1.offset: 12 6;
-            rel2.offset: -13 -7;
-            text { font: "Sans"; size: 10; min: 1 1; }
-         }
-         description { state: "with_icon" 0.0; inherit: "default" 0.0;
-            rel1.offset: 32 6;
-         }
-      }
-      part { name: "hit"; type: RECT; ignore_flags: ON_HOLD;
-         description { state: "default" 0.0; color: 0 0 0 0; }
-         description { state: "disabled" 0.0; inherit: "default" 0.0; visible: 0; }
-      }
-   }
-   programs {
-      program { signal: "mouse,in"; source: "hit";
-         action: STATE_SET "hover" 0.0; transition: DECELERATE 0.10; target: "face";
-      }
-      program { signal: "mouse,out"; source: "hit";
-         action: STATE_SET "default" 0.0; transition: DECELERATE 0.12; target: "face";
-      }
-      program { signal: "mouse,down,1"; source: "hit";
-         action: SIGNAL_EMIT "elm,action,press" "elm"; after: "press";
-      }
-      program { name: "press"; action: STATE_SET "pressed" 0.0; target: "face"; }
-      program { signal: "mouse,up,1"; source: "hit";
-         action: SIGNAL_EMIT "elm,action,unpress" "elm"; after: "release";
-      }
-      program { name: "release"; action: STATE_SET "default" 0.0; target: "face"; }
-      program { signal: "mouse,clicked,1"; source: "hit";
-         action: SIGNAL_EMIT "elm,action,click" "elm";
-      }
-      program { signal: "elm,anim,activate"; source: "elm";
-         action: STATE_SET "pressed" 0.0; target: "face"; after: "keyboard-release";
-      }
-      program { name: "keyboard-release"; in: 0.12 0.0;
-         action: STATE_SET "default" 0.0; target: "face";
-      }
-      program { signal: "elm,state,disabled"; source: "elm";
-         action: STATE_SET "disabled" 0.0; target: "face"; target: "hit";
-      }
-      program { signal: "elm,state,enabled"; source: "elm";
-         action: STATE_SET "default" 0.0; target: "face"; target: "hit";
-      }
-      program { signal: "elm,action,focus_highlight,show"; source: "elm";
-         action: STATE_SET "shown" 0.0; target: "focus";
-      }
-      program { signal: "elm,action,focus_highlight,hide"; source: "elm";
-         action: STATE_SET "default" 0.0; target: "focus";
-      }
-      program { signal: "elm,state,text,visible"; source: "elm";
-         action: STATE_SET "with_text" 0.0; target: "elm.swallow.content";
-      }
-      program { signal: "elm,state,text,hidden"; source: "elm";
-         action: STATE_SET "default" 0.0; target: "elm.swallow.content";
-      }
-      program { signal: "elm,state,icon,visible"; source: "elm";
-         action: STATE_SET "with_icon" 0.0; target: "elm.text";
-      }
-      program { signal: "elm,state,icon,hidden"; source: "elm";
-         action: STATE_SET "default" 0.0; target: "elm.text";
-      }
-   }
-}
-
-group { name: "elm/button/base/hoversel_vertical/default";
-   inherit: "elm/button/base/default";
-   alias: "elm/button/base/hoversel_horizontal/default";
-}
+group { name: "elm/button/base/default"; inherit: "explore/button/base"; }
 
 group { name: "elm/button/base/hoversel_vertical_entry/default";
    inherit: "elm/button/base/default";
    alias: "elm/button/base/hoversel_horizontal_entry/default";
+   alias: "elm/button/base/hoversel_vertical_entry/explore/toolbar";
+   alias: "elm/button/base/hoversel_horizontal_entry/explore/toolbar";
    parts {
       part { name: "face";
          description { state: "default" 0.0; visible: 0; }
@@ -118,7 +13,7 @@ group { name: "elm/button/base/hoversel_vertical_entry/default";
          description { state: "disabled" 0.0; visible: 0; }
       }
       part { name: "row"; type: RECT; mouse_events: 0; insert_after: "face";
-         description { state: "default" 0.0; color: EXPLORE_PANEL; }
+         description { state: "default" 0.0; color: 0 0 0 0; }
          description { state: "hover" 0.0; color: EXPLORE_SELECTED; }
          description { state: "pressed" 0.0; color: EXPLORE_RAISED; }
       }
@@ -142,8 +37,14 @@ group { name: "elm/button/base/hoversel_vertical_entry/default";
    }
 }
 
-group { name: "elm/button/base/explore/window"; inherit: "elm/button/base/default";
+group { name: "elm/button/base/explore/window"; inherit: "elm/button/base/default"; min: 30 30;
    parts {
+      part { name: "elm.swallow.content";
+         description { state: "default" 0.0;
+            rel1.offset: 0 0;
+            rel2.offset: -1 -1;
+         }
+      }
       part { name: "face";
          description { state: "default" 0.0; color: 255 255 255 0; }
          description { state: "hover" 0.0; color: 255 255 255 255; }
@@ -157,6 +58,11 @@ group { name: "elm/button/base/explore/window"; inherit: "elm/button/base/defaul
       description { state: "default" 0.0; color: 255 255 255 0; } \
       description { state: "open" 0.0; color: 255 255 255 255; } \
    } \
+   part { name: "panel."SIDE; type: RECT; mouse_events: 0; clip_to: "fade."SIDE; \
+      description { state: "default" 0.0; color: EXPLORE_PANEL; \
+         rel.to: "elm.swallow.slot."SIDE; \
+      } \
+   } \
    part { name: "elm.swallow.slot."SIDE; type: SWALLOW; scale: 1; clip_to: "fade."SIDE; \
       description { state: "default" 0.0; offset_scale: 1; \
          rel.to: "elm.swallow.size"; \
@@ -169,6 +75,7 @@ group { name: "elm/button/base/explore/window"; inherit: "elm/button/base/defaul
    }
 
 group { name: "elm/hover/base/hoversel_vertical/default";
+   alias: "elm/hover/base/hoversel_vertical/explore/toolbar";
    data.item: "dismiss" "on";
    parts {
       part { name: "elm.swallow.offset"; type: SWALLOW;

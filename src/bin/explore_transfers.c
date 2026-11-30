@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 #include "explore_transfers.h"
 #include "explore_clipboard.h"
+#include "explore_chrome.h"
 #include "explore_properties.h"
 
 #include <errno.h>
@@ -37,9 +38,12 @@ explore_transfer_details_retheme(Explore_Window *window)
    if (!window->transfer_dialog) return;
    elm_object_theme_set(window->transfer_dialog, window->widget_theme);
    background = evas_object_data_get(window->transfer_dialog, "explore.background");
-   color = elm_layout_data_get(window->layout, "body");
-   if (background && color && sscanf(color, "%d %d %d", &red, &green, &blue) == 3)
+   if (!background) return;
+   color = window->widget_theme ? elm_layout_data_get(window->layout, "body") : NULL;
+   if (color && sscanf(color, "%d %d %d", &red, &green, &blue) == 3)
      elm_bg_color_set(background, red, green, blue);
+   else
+     elm_bg_color_set(background, -1, -1, -1);
 }
 
 static void
@@ -720,6 +724,8 @@ explore_transfers_retheme(Explore_Window *window)
      elm_layout_content_unset(window->transfers_layout, "explore.transfers") : NULL;
    elm_object_theme_set(window->transfers_win, window->widget_theme);
    elm_layout_file_set(window->transfers_layout, window->theme, "explore/transfers");
+   explore_chrome_background_set(window->transfers_win, window->transfers_layout,
+                                 !window->widget_theme);
    if (scroller) elm_layout_content_set(window->transfers_layout, "explore.transfers", scroller);
 }
 
@@ -745,9 +751,9 @@ explore_transfers_show(void *data, Evas_Object *obj EINA_UNUSED, void *event EIN
         evas_object_event_callback_add(window->transfers_win, EVAS_CALLBACK_DEL,
                                        explore_transfers_deleted, window);
         window->transfers_layout = elm_layout_add(window->transfers_win);
-        explore_transfers_retheme(window);
         evas_object_size_hint_weight_set(window->transfers_layout, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
         elm_win_resize_object_add(window->transfers_win, window->transfers_layout);
+        explore_transfers_retheme(window);
         scroller = elm_scroller_add(window->transfers_layout);
         elm_scroller_policy_set(scroller, ELM_SCROLLER_POLICY_OFF, ELM_SCROLLER_POLICY_AUTO);
         window->transfers_rows = elm_box_add(scroller);
