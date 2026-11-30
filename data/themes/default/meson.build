@@ -1,10 +1,16 @@
+action_artwork = []
+foreach action : explore_actions
+  action_artwork += files('icons/explore_action_' + action + '.svg')
+endforeach
+
 custom_target('explore_default',
   input: 'explore_default.edc',
   output: 'explore_default.edj',
   command: [explore_edje_shell, '-c', explore_edje_command, 'explore-edje',
             explore_edje_cc, meson.current_source_dir() / 'icons', '@INPUT@', '@OUTPUT@'],
-  depend_files: files(
-    '../explore_theme.edc', 'icons/explore_grip.svg',
+  depend_files: action_artwork + files(
+    '../explore_theme.edc', '../explore_theme_preview.edc', '../explore_selection.edc',
+    'icons/explore_selection_outline.svg', 'icons/explore_selection_pattern.svg', 'icons/explore_grip.svg',
     'icons/explore_plus.svg', 'icons/explore_refresh.svg', 'icons/explore_back.svg', 'icons/explore_forward.svg',
     'icons/explore_palette.svg',
     'icons/explore_split.svg',
@@ -15,7 +21,7 @@ custom_target('explore_default',
     'icons/explore_visible.svg',
     'icons/explore_folder.svg', 'icons/explore_trash.svg', 'icons/explore_file.svg',
     'icons/explore_up.svg', 'icons/explore_home.svg',
-    'icons/explore_minimize.svg', 'icons/explore_maximize.svg', 'icons/explore_close.svg',
+    'icons/explore_minimize.svg', 'icons/explore_maximize.svg', 'icons/explore_restore.svg', 'icons/explore_close.svg',
   ),
   env: ['EINA_LOG_LEVEL=0', 'ECORE_NO_SYSTEM_MODULES=1'],
   build_by_default: true,

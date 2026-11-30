@@ -3,6 +3,7 @@
 #include "explore_clipboard.h"
 #include "explore_transfers.h"
 #include "explore_file_ops.h"
+#include "explore_chrome.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -161,7 +162,7 @@ explore_delete_report_error(Explore_Window *window, const char *message)
    Evas_Object *popup;
    char *markup;
 
-   popup = elm_popup_add(window->win);
+   popup = explore_chrome_popup_add(window->win, window->layout);
    if (!popup) return;
    window->delete_dialog = popup;
    evas_object_event_callback_add(popup, EVAS_CALLBACK_DEL, explore_delete_dialog_free, window);
@@ -251,7 +252,7 @@ explore_delete_confirm(Explore_Pane *pane, const char *path, const struct stat *
    else if (asprintf(&message, "Delete <b>%u items</b> and any folder contents? "
                                "This cannot be undone.", count) < 0) goto fail;
 
-   popup = elm_popup_add(window->win);
+   popup = explore_chrome_popup_add(window->win, window->layout);
    if (!popup)
      {
         free(message);

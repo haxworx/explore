@@ -29,28 +29,10 @@ explore_transfer_message_close(void *data, Evas_Object *obj EINA_UNUSED, void *e
 }
 
 static void
-explore_transfer_details_retheme(Explore_Window *window)
-{
-   const char *color;
-   Evas_Object *background;
-   int red, green, blue;
-
-   if (!window->transfer_dialog) return;
-   elm_object_theme_set(window->transfer_dialog, window->widget_theme);
-   background = evas_object_data_get(window->transfer_dialog, "explore.background");
-   if (!background) return;
-   color = window->widget_theme ? elm_layout_data_get(window->layout, "body") : NULL;
-   if (color && sscanf(color, "%d %d %d", &red, &green, &blue) == 3)
-     elm_bg_color_set(background, red, green, blue);
-   else
-     elm_bg_color_set(background, -1, -1, -1);
-}
-
-static void
 explore_transfer_show_report(Explore_Window *window, const Explore_Transfer *transfer,
                              const char *message)
 {
-   Evas_Object *popup, *background, *body, *button, *scroller, *entry;
+   Evas_Object *popup, *body, *button, *scroller, *entry;
    const Eina_List *node;
    const Explore_Transfer_Source *source;
    Eina_Strbuf *details;
@@ -64,16 +46,10 @@ explore_transfer_show_report(Explore_Window *window, const Explore_Transfer *tra
    evas_object_event_callback_add(popup, EVAS_CALLBACK_DEL, explore_transfer_dialog_closed, window);
    elm_win_title_set(popup, transfer ? "File Transfer Details" : "Interrupted File Moves");
    elm_win_autodel_set(popup, EINA_TRUE);
-   background = elm_bg_add(popup);
-   evas_object_data_set(popup, "explore.background", background);
-   evas_object_size_hint_weight_set(background, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
-   elm_win_resize_object_add(popup, background);
-   evas_object_show(background);
-   explore_transfer_details_retheme(window);
    body = elm_box_add(popup);
    elm_box_padding_set(body, ELM_SCALE_SIZE(10), ELM_SCALE_SIZE(10));
    evas_object_size_hint_weight_set(body, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
-   elm_win_resize_object_add(popup, body);
+   explore_chrome_dialog_theme(popup, window->widget_theme, window->theme, body);
    evas_object_show(body);
    markup = elm_entry_utf8_to_markup(message);
    details = !transfer || transfer->total ? eina_strbuf_new() : NULL;
@@ -108,6 +84,8 @@ explore_transfer_show_report(Explore_Window *window, const Explore_Transfer *tra
                }
           }
         scroller = elm_scroller_add(body);
+        elm_object_style_set(scroller, elm_layout_data_get(window->layout, "retro_artwork") ?
+                                        "explore/rails" : "default");
         elm_scroller_policy_set(scroller, ELM_SCROLLER_POLICY_OFF, ELM_SCROLLER_POLICY_AUTO);
         evas_object_size_hint_weight_set(scroller, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
         evas_object_size_hint_align_set(scroller, EVAS_HINT_FILL, EVAS_HINT_FILL);
@@ -567,6 +545,20 @@ explore_transfers_clear_history(void *data, Evas_Object *obj EINA_UNUSED, void *
    explore_transfers_render(window);
 }
 
+void
+explore_transfers_toolbar_update(Explore_Window *window)
+{
+   const Explore_Window *service = explore_service_window(window);
+   unsigned int pending = eina_list_count(service->transfer_queue) + !!service->transfer_active;
+   char label[64];
+
+   if (!window->transfers_button) return;
+   if (pending) snprintf(label, sizeof(label), "Transfers (%u)", pending);
+   else snprintf(label, sizeof(label), "Transfers");
+   elm_object_tooltip_text_set(window->transfers_button, label);
+   elm_object_access_info_set(window->transfers_button, label);
+}
+
 static void
 explore_transfers_render(Explore_Window *window)
 {
@@ -579,14 +571,11 @@ explore_transfers_render(Explore_Window *window)
    unsigned int waiting;
 
    waiting = eina_list_count(window->transfer_queue);
-   if (waiting || window->transfer_active)
-     snprintf(title, sizeof(title), "Transfers (%u)", waiting + !!window->transfer_active);
-   else snprintf(title, sizeof(title), "Transfers");
-   if (window->transfers_button) elm_object_text_set(window->transfers_button, title);
+   explore_transfers_toolbar_update(window);
    explore_properties_transfer_state(window);
    EINA_LIST_FOREACH(window->windows, node, browser)
      {
-        if (browser->transfers_button) elm_object_text_set(browser->transfers_button, title);
+        explore_transfers_toolbar_update(browser);
         explore_properties_transfer_state(browser);
      }
    if (!window->transfers_rows) return;
@@ -704,7 +693,6 @@ explore_transfers_deleted(void *data, Evas *canvas EINA_UNUSED,
 
    window = data;
    window->transfers_win = NULL;
-   window->transfers_layout = NULL;
    window->transfers_rows = NULL;
    window->transfers_progress = NULL;
    window->transfers_filename = NULL;
@@ -714,19 +702,18 @@ explore_transfers_deleted(void *data, Evas *canvas EINA_UNUSED,
 void
 explore_transfers_retheme(Explore_Window *window)
 {
-   Evas_Object *scroller;
-
    window = explore_service_window(window);
 
-   explore_transfer_details_retheme(window);
-   if (!window->transfers_win) return;
-   scroller = window->transfers_rows ?
-     elm_layout_content_unset(window->transfers_layout, "explore.transfers") : NULL;
-   elm_object_theme_set(window->transfers_win, window->widget_theme);
-   elm_layout_file_set(window->transfers_layout, window->theme, "explore/transfers");
-   explore_chrome_background_set(window->transfers_win, window->transfers_layout,
-                                 !window->widget_theme);
-   if (scroller) elm_layout_content_set(window->transfers_layout, "explore.transfers", scroller);
+   if (window->transfer_dialog)
+     explore_chrome_dialog_theme(window->transfer_dialog, window->widget_theme, window->theme, NULL);
+   if (window->transfers_win)
+     {
+        explore_chrome_dialog_theme(window->transfers_win, window->widget_theme, window->theme, NULL);
+        if (window->transfers_rows)
+          elm_object_style_set(elm_object_parent_widget_get(window->transfers_rows),
+                               elm_layout_data_get(window->layout, "retro_artwork") ?
+                               "explore/rails" : "default");
+     }
 }
 
 void
@@ -750,21 +737,18 @@ explore_transfers_show(void *data, Evas_Object *obj EINA_UNUSED, void *event EIN
         elm_win_autodel_set(window->transfers_win, EINA_TRUE);
         evas_object_event_callback_add(window->transfers_win, EVAS_CALLBACK_DEL,
                                        explore_transfers_deleted, window);
-        window->transfers_layout = elm_layout_add(window->transfers_win);
-        evas_object_size_hint_weight_set(window->transfers_layout, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
-        elm_win_resize_object_add(window->transfers_win, window->transfers_layout);
-        explore_transfers_retheme(window);
-        scroller = elm_scroller_add(window->transfers_layout);
+        scroller = elm_scroller_add(window->transfers_win);
+        explore_chrome_dialog_theme(window->transfers_win, window->widget_theme, window->theme, scroller);
+        elm_object_style_set(scroller, elm_layout_data_get(window->layout, "retro_artwork") ?
+                                        "explore/rails" : "default");
         elm_scroller_policy_set(scroller, ELM_SCROLLER_POLICY_OFF, ELM_SCROLLER_POLICY_AUTO);
         window->transfers_rows = elm_box_add(scroller);
         elm_box_padding_set(window->transfers_rows, 0, ELM_SCALE_SIZE(10));
         evas_object_size_hint_weight_set(window->transfers_rows, EVAS_HINT_EXPAND, 0);
         evas_object_size_hint_align_set(window->transfers_rows, EVAS_HINT_FILL, 0);
         elm_object_content_set(scroller, window->transfers_rows);
-        elm_layout_content_set(window->transfers_layout, "explore.transfers", scroller);
         evas_object_show(window->transfers_rows);
         evas_object_show(scroller);
-        evas_object_show(window->transfers_layout);
         evas_object_resize(window->transfers_win, ELM_SCALE_SIZE(410), ELM_SCALE_SIZE(350));
      }
    explore_transfers_render(window);
@@ -995,7 +979,7 @@ explore_transfers_request_close(void *data, Evas_Object *obj EINA_UNUSED, void *
         return;
      }
 
-   popup = elm_popup_add(browser->win);
+   popup = explore_chrome_popup_add(browser->win, browser->layout);
    if (!popup) return;
    window->transfer_close_dialog = popup;
    window->close_target = browser;

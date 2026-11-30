@@ -1,0 +1,83 @@
+group { name: "elm/genlist/item/explore_place/default";
+   alias: "elm/genlist/item_odd/explore_place/default";
+   alias: "elm/genlist/item_compress/explore_place/default";
+   alias: "elm/genlist/item_compress_odd/explore_place/default";
+   min: 0 27;
+   data.item: "texts" "elm.text";
+   data.item: "contents" "elm.swallow.icon";
+   data.item: "treesize" "0";
+   parts {
+      part { name: "plate"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1.offset: 3 2; rel2.offset: -4 -3;
+            image.normal: "explore_sidebar_row.svg";
+            image.border: 28 33 15 15; image.border_scale: 1; image.border_scale_by: .5;
+         }
+      }
+      part { name: "glow"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; rel.to: "plate"; color: 255 255 255 0;
+            image.normal: "explore_sidebar_active.svg";
+            image.border: 28 33 15 15; image.border_scale: 1; image.border_scale_by: .5;
+         }
+         description { state: "hover" 0.0; inherit: "default" 0.0; color: 255 255 255 185; }
+      }
+      part { name: "selection"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; rel.to: "plate"; color: 255 255 255 0;
+            image.normal: "explore_sidebar_active.svg";
+            image.border: 28 33 15 15; image.border_scale: 1; image.border_scale_by: .5;
+         }
+         description { state: "selected" 0.0; inherit: "default" 0.0; color: 255 255 255 255; }
+      }
+      part { name: "elm.swallow.icon"; type: SWALLOW; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1 { relative: 0 .5; offset: 12 -9; }
+            rel2 { relative: 0 .5; offset: 29 8; }
+         }
+      }
+      part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
+            min: 0 18;
+            rel1.offset: 35 4; rel2.offset: -15 -5;
+            text { font: "Sans"; size: 10; min: 0 1; align: 0 .5; ellipsis: 1; }
+         }
+      }
+      part { name: "hit"; type: RECT;
+         description { state: "default" 0.0; color: 0 0 0 0; }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "hit";
+         action: STATE_SET "hover" 0.0; transition: DECELERATE .18; target: "glow"; }
+      program { signal: "mouse,out"; source: "hit";
+         action: STATE_SET "default" 0.0; transition: DECELERATE .24; target: "glow"; }
+      program { signal: "elm,state,selected"; source: "elm";
+         action: STATE_SET "selected" 0.0; transition: DECELERATE .16; target: "selection"; }
+      program { signal: "elm,state,unselected"; source: "elm";
+         action: STATE_SET "default" 0.0; transition: DECELERATE .16; target: "selection"; }
+   }
+}
+
+group { name: "elm/genlist/item/explore_place_heading/default";
+   alias: "elm/genlist/item_compress/explore_place_heading/default";
+   alias: "elm/genlist/item_odd/explore_place_heading/default";
+   alias: "elm/genlist/item_compress_odd/explore_place_heading/default";
+   min: 0 32;
+   data.item: "texts" "elm.text";
+   data.item: "treesize" "0";
+   parts {
+      part { name: "label"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1.offset: 3 3; rel2.offset: -4 -3;
+            image.normal: "explore_sidebar_heading.svg";
+            image.border: 28 33 15 15; image.border_scale: 1; image.border_scale_by: .5;
+         }
+      }
+      part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
+            min: 0 19;
+            rel1.offset: 24 6; rel2.offset: -15 -7;
+            text { font: EXPLORE_TITLE_FONT; size: 11; min: 0 1; align: 0 .5; ellipsis: 1; }
+         }
+      }
+   }
+}

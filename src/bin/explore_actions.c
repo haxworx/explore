@@ -2,6 +2,7 @@
 #include "explore_window.h"
 #include "explore_file_ops.h"
 #include "explore_transfers.h"
+#include "explore_chrome.h"
 
 #include <errno.h>
 #include <stdlib.h>
@@ -134,13 +135,14 @@ explore_pane_name_dialog(Explore_Pane *pane, const char *path, const struct stat
         dialog->directory = strdup(pane->path);
         if (!dialog->directory) goto fail;
      }
-   popup = elm_popup_add(window->win);
+   popup = explore_chrome_popup_add(window->win, window->layout);
    if (!popup) goto fail;
    window->name_dialog = popup;
    evas_object_event_callback_add(popup, EVAS_CALLBACK_DEL, explore_name_closed, dialog);
    elm_object_part_text_set(popup, "title,text", path ? "Rename" : "New Folder");
    dialog->entry = elm_entry_add(popup);
    elm_entry_single_line_set(dialog->entry, EINA_TRUE);
+   explore_chrome_entry_style(dialog->entry, window->layout, !!window->widget_theme);
    elm_entry_scrollable_set(dialog->entry, EINA_TRUE);
    evas_object_size_hint_min_set(dialog->entry, ELM_SCALE_SIZE(260), 0);
    markup = elm_entry_utf8_to_markup(path ? strrchr(path, '/') + 1 : "");

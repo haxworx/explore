@@ -1,0 +1,229 @@
+group { name: "elm/label/base/explore/detail";
+   styles {
+      style { name: "detail_text";
+         base: EXPLORE_DETAIL_TEXT;
+         tag: "br" "\n";
+         tag: "b" "+ font=Sans:style=Bold";
+      }
+   }
+   parts {
+      part { name: "elm.text"; type: TEXTBLOCK; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0;
+            text { style: "detail_text"; min: 1 1; align: 0 .5; }
+         }
+      }
+   }
+}
+
+group { name: "elm/label/base/explore/detail/wrap";
+   inherit: "elm/label/base/explore/detail";
+   alias: "elm/label/base/popup/explore/dialog";
+   parts {
+      part { name: "elm.text";
+         description { state: "default" 0.0; text.min: 0 1; }
+      }
+   }
+}
+
+group { name: "elm/frame/base/explore/detail";
+   parts {
+      part { name: "plate"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; image.normal: "explore_list_row.svg";
+            image.border: 44 44 22 22; image.border_scale: 1; image.border_scale_by: .42;
+         }
+      }
+      part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_ACCENT;
+            rel1.offset: 10 6;
+            rel2 { relative: 1 0; offset: -11 27; }
+            text { text: ""; font: EXPLORE_TITLE_FONT; size: 10; min: 0 1; align: 0 .5; }
+         }
+      }
+      part { name: "elm.swallow.content"; type: SWALLOW; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1 { to_y: "elm.text"; relative: 0 1; offset: 10 3; }
+            rel2.offset: -11 -9;
+         }
+      }
+   }
+}
+
+group { name: "elm/check/base/explore/detail";
+   data.item: "focus_highlight" "on";
+   parts {
+      part { name: "socket"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1 { relative: 0 .5; offset: 2 -8; }
+            rel2 { relative: 0 .5; offset: 17 7; }
+            image.normal: "explore_button_hover.svg";
+         }
+      }
+      part { name: "mark"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; rel.to: "socket"; color: 0 0 0 0;
+            text { text: "✓"; font: "Sans:style=Bold"; size: 11; align: .5 .5; }
+         }
+         description { state: "checked" 0.0; inherit: "default" 0.0; color: EXPLORE_ACCENT; }
+      }
+      part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
+            rel1.offset: 23 2; rel2.offset: -4 -3;
+            text { font: "Sans"; size: 10; min: 1 1; align: 0 .5; }
+         }
+         description { state: "disabled" 0.0; inherit: "default" 0.0; color: EXPLORE_MUTED; }
+      }
+      part { name: "check.hit"; type: RECT; ignore_flags: ON_HOLD;
+         description { state: "default" 0.0; color: 0 0 0 0; }
+         description { state: "disabled" 0.0; inherit: "default" 0.0; visible: 0; }
+      }
+   }
+   programs {
+      program { signal: "mouse,clicked,1"; source: "check.hit";
+         action: SIGNAL_EMIT "elm,action,check,toggle" "elm"; }
+      program { signal: "elm,state,check,on"; source: "elm";
+         action: STATE_SET "checked" 0.0; transition: DECELERATE .16; target: "mark"; }
+      program { signal: "elm,state,check,off"; source: "elm";
+         action: STATE_SET "default" 0.0; transition: SINUSOIDAL .17; target: "mark"; }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0; target: "elm.text"; target: "check.hit"; }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0; target: "elm.text"; target: "check.hit"; }
+   }
+}
+
+group { name: "elm/popup/base/explore/dialog";
+   styles {
+      style { name: "dialog_title";
+         base: EXPLORE_DIALOG_TITLE_TEXT;
+         tag: "br" "\n";
+      }
+   }
+   parts {
+      part { name: "base"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; min: 240 0;
+            image.normal: "explore_frame.svg"; EXPLORE_FRAME_SLICES
+         }
+      }
+      part { name: "elm.swallow.background"; type: SWALLOW;
+         description { state: "default" 0.0; rel.to: "base"; }
+      }
+      part { name: "elm.text.title"; type: TEXTBLOCK; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; fixed: 0 1; offset_scale: 1;
+            rel1.offset: 12 10;
+            rel2 { relative: 1 0; offset: -13 10; }
+            align: 0 0;
+            text { style: "dialog_title"; min: 0 1; align: 0 0; }
+         }
+      }
+      part { name: "rule"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_ACCENT;
+            rel1 { to: "elm.text.title"; relative: 0 1; offset: 0 5; }
+            rel2 { to: "elm.text.title"; relative: 1 1; offset: -1 5; }
+         }
+      }
+      part { name: "elm.swallow.content"; type: SWALLOW; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1 { to_y: "rule"; relative: 0 1; offset: 12 6; }
+            rel2 { to_y: "elm.swallow.action_area"; relative: 1 0; offset: -13 -5; }
+         }
+      }
+      part { name: "elm.swallow.action_area"; type: SWALLOW; scale: 1;
+         description { state: "default" 0.0; fixed: 0 1; align: .5 1; offset_scale: 1;
+            rel1 { relative: 0 1; offset: 9 -9; }
+            rel2.offset: -10 -9;
+         }
+      }
+      part { name: "access.title"; type: RECT; repeat_events: 1;
+         description { state: "default" 0.0; rel.to: "elm.text.title"; color: 0 0 0 0; }
+      }
+      part { name: "access.body"; type: RECT; repeat_events: 1;
+         description { state: "default" 0.0; rel.to: "elm.swallow.content"; color: 0 0 0 0; }
+      }
+   }
+}
+
+group { name: "elm/notify/center/popup/explore/dialog";
+   data.item: "hide_finished_signal" "on";
+   parts {
+      part { name: "clip"; type: RECT; mouse_events: 0;
+         description { state: "default" 0.0; color: 255 255 255 0; }
+         description { state: "visible" 0.0; inherit: "default" 0.0; color: 255 255 255 255; }
+      }
+      part { name: "elm.swallow.content"; type: SWALLOW; clip_to: "clip"; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1.offset: 3 3; rel2.offset: -4 -4;
+         }
+      }
+   }
+   programs {
+      program { signal: "show"; source: "";
+         action: STATE_SET "visible" 0.0; transition: DECELERATE .16; target: "clip"; }
+      program { signal: "hide"; source: "";
+         action: STATE_SET "default" 0.0; target: "clip"; }
+      program { signal: "elm,state,hide"; source: "elm";
+         action: STATE_SET "default" 0.0; transition: SINUSOIDAL .13; target: "clip";
+         after: "hidden"; }
+      program { name: "hidden"; action: SIGNAL_EMIT "elm,action,hide,finished" "elm"; }
+   }
+}
+
+group { name: "elm/notify/block_events/popup/explore/dialog";
+   data.item: "hide_finished_signal" "on";
+   parts {
+      part { name: "shade"; type: RECT;
+         description { state: "default" 0.0; color: 8 10 19 0; }
+         description { state: "visible" 0.0; color: 8 10 19 158; }
+      }
+   }
+   programs {
+      program { signal: "show"; source: "*";
+         action: STATE_SET "visible" 0.0; transition: DECELERATE .16; target: "shade"; }
+      program { signal: "hide"; source: "";
+         action: STATE_SET "default" 0.0; target: "shade"; }
+      program { signal: "elm,state,hide"; source: "elm";
+         action: STATE_SET "default" 0.0; transition: SINUSOIDAL .13; target: "shade";
+         after: "hidden"; }
+      program { name: "hidden"; action: SIGNAL_EMIT "elm,action,hide,finished" "elm"; }
+      program { signal: "mouse,clicked,1"; source: "shade";
+         action: SIGNAL_EMIT "elm,action,click" "elm"; }
+   }
+}
+
+group { name: "elm/popup/content/popup/explore/dialog";
+   parts {
+      part { name: "elm.swallow.content"; type: SWALLOW;
+         description { state: "default" 0.0; }
+      }
+   }
+}
+
+#define EXPLORE_DIALOG_BUTTON(NAME, LEFT, RIGHT) \
+   part { name: NAME; type: SWALLOW; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; \
+         rel1 { relative: LEFT 0; offset: 2 0; } \
+         rel2 { relative: RIGHT 1; offset: -3 -1; } \
+      } \
+   }
+
+group { name: "elm/popup/buttons1/popup/explore/dialog";
+   data.item: "action_area_height" "35";
+   parts { EXPLORE_DIALOG_BUTTON("elm.swallow.content.button1", 0, 1) }
+}
+
+group { name: "elm/popup/buttons2/popup/explore/dialog";
+   data.item: "action_area_height" "35";
+   parts {
+      EXPLORE_DIALOG_BUTTON("elm.swallow.content.button1", 0, .5)
+      EXPLORE_DIALOG_BUTTON("elm.swallow.content.button2", .5, 1)
+   }
+}
+
+group { name: "elm/popup/buttons3/popup/explore/dialog";
+   data.item: "action_area_height" "35";
+   parts {
+      EXPLORE_DIALOG_BUTTON("elm.swallow.content.button1", 0, .3333)
+      EXPLORE_DIALOG_BUTTON("elm.swallow.content.button2", .3333, .6667)
+      EXPLORE_DIALOG_BUTTON("elm.swallow.content.button3", .6667, 1)
+   }
+}
+
+#undef EXPLORE_DIALOG_BUTTON

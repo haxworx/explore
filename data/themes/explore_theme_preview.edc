@@ -1,0 +1,247 @@
+// A sample window assembled from each theme's own artwork and palette.
+#define SAMPLE_CONTROL(NAME, SOURCE, LEFT, RIGHT) \
+   part { name: NAME; type: GROUP; source: SOURCE; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; \
+         rel1 { relative: 1 0; offset: LEFT 5; } \
+         rel2 { relative: 1 0; offset: RIGHT 25; } \
+      } \
+   }
+
+#define SAMPLE_NAV(NAME, SOURCE, LEFT, RIGHT) \
+   part { name: NAME; type: GROUP; source: SOURCE; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; \
+         rel1 { to: "toolbar"; relative: 0 0.5; offset: LEFT -10; } \
+         rel2 { to: "toolbar"; relative: 0 0.5; offset: RIGHT 9; } \
+      } \
+   }
+
+#ifdef EXPLORE_CUSTOM
+#define SAMPLE_CAPTION_TYPE IMAGE
+#define SAMPLE_CAPTION_STYLE image.normal: "explore_button.svg"; image.border: 10 10 10 10;
+#else
+#define SAMPLE_CAPTION_TYPE RECT
+#define SAMPLE_CAPTION_STYLE color: EXPLORE_PANEL;
+#endif
+
+#define SAMPLE_FILE(NAME, ICON, LABEL, X) \
+   part { name: NAME".icon"; type: GROUP; source: ICON; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; \
+         rel1 { to: "files"; relative: X .43; offset: -31 -34; } \
+         rel2 { to: "files"; relative: X .43; offset: 30 27; } \
+      } \
+   } \
+   part { name: NAME".caption"; type: SAMPLE_CAPTION_TYPE; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; SAMPLE_CAPTION_STYLE \
+         rel1 { to: "files"; relative: X .43; offset: -42 33; } \
+         rel2 { to: "files"; relative: X .43; offset: 41 52; } \
+      } \
+   } \
+   part { name: NAME".text"; type: TEXT; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; rel.to: NAME".caption"; color: EXPLORE_INK; \
+         text { text: LABEL; font: "Sans"; size: 10; ellipsis: 1; } \
+      } \
+   }
+
+#ifdef EXPLORE_RETRO
+#define SAMPLE_PLACE(NAME, Y, FILE, LABEL) \
+   part { name: NAME".plate"; type: IMAGE; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; \
+         rel1 { to_x: "frame"; to_y: "files"; offset: 9 Y; } \
+         rel2 { to: "files"; relative: 0 0; offset: -5 (Y + 23); } \
+         image.normal: FILE; image.border: 28 33 15 15; \
+         image.border_scale: 1; image.border_scale_by: .5; \
+      } \
+   } \
+   part { name: NAME".label"; type: TEXT; mouse_events: 0; scale: 1; \
+      description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK; \
+         rel1 { to: NAME".plate"; offset: 12 0; } \
+         rel2 { to: NAME".plate"; offset: -9 -1; } \
+         text { text: LABEL; font: "Sans"; size: 9; align: 0 .5; ellipsis: 1; } \
+      } \
+   }
+#endif
+
+group { name: "explore/theme_preview"; min: 292 168;
+   parts {
+#ifdef EXPLORE_CUSTOM
+      part { name: "frame"; type: IMAGE; mouse_events: 0;
+         description { state: "default" 0.0; image.normal: "explore_frame.svg";
+#ifdef EXPLORE_RETRO
+            EXPLORE_FRAME_SLICES
+#else
+            image.border: 24 24 24 24; image.border_scale: 1; image.border_scale_by: .65;
+#endif
+         }
+      }
+#else
+      part { name: "frame"; type: RECT; mouse_events: 0;
+         description { state: "default" 0.0; color: EXPLORE_CHROME; }
+      }
+#endif
+#ifdef EXPLORE_RETRO
+      part { name: "banner"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1.offset: 5 0;
+            rel2 { relative: 1 0; offset: -6 32; }
+            image.normal: "explore_banner.svg"; color: 255 255 255 175;
+            aspect: 6.66667 6.66667; aspect_preference: BOTH;
+            align: .72 .5;
+         }
+      }
+#endif
+      part { name: "title"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
+            rel1.offset: 12 0;
+            rel2 { relative: 1 0; offset: -85 31; }
+            text {
+#ifdef EXPLORE_RETRO
+               text: EXPLORE_TITLE;
+#else
+               text: "Explore";
+#endif
+#ifdef EXPLORE_RETRO
+               font: EXPLORE_TITLE_FONT; size: 10; align: EXPLORE_TITLE_ALIGN .5; ellipsis: 1;
+#else
+               font: EXPLORE_TITLE_FONT; size: 12; align: 0 .5; ellipsis: 1;
+#endif
+            }
+         }
+      }
+#ifdef EXPLORE_RETRO
+      SAMPLE_CONTROL("minimize", "explore/icon/minimize", -65, -49)
+      SAMPLE_CONTROL("maximize", "explore/icon/maximize", -45, -29)
+      SAMPLE_CONTROL("close", "explore/icon/close", -25, -9)
+#else
+      SAMPLE_CONTROL("minimize", "explore/icon/minimize", -75, -55)
+      SAMPLE_CONTROL("maximize", "explore/icon/maximize", -51, -31)
+      SAMPLE_CONTROL("close", "explore/icon/close", -27, -7)
+#endif
+      part { name: "toolbar";
+#ifdef EXPLORE_RETRO
+         type: IMAGE;
+#else
+         type: RECT;
+#endif
+         mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+#if defined(EXPLORE_RETRO) && EXPLORE_RETRO_BOTTOM
+            rel1 { relative: 0 1; offset: 8 -54; }
+            rel2.offset: -9 -26;
+#else
+            rel1.offset: 8 33;
+            rel2 { relative: 1 0; offset: -9 61; }
+#endif
+#ifdef EXPLORE_RETRO
+            image.normal: "explore_toolbar.svg";
+            image.border: 22 22 22 22; image.border_scale: 1; image.border_scale_by: .57;
+#else
+            color: EXPLORE_BAR;
+#endif
+         }
+      }
+      SAMPLE_NAV("back", "explore/icon/back", 4, 23)
+      SAMPLE_NAV("forward", "explore/icon/forward", 27, 46)
+      SAMPLE_NAV("up", "explore/icon/up", 50, 69)
+      part { name: "path"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; rel.to: "toolbar"; color: EXPLORE_INK;
+            rel1.offset: 80 0; rel2.offset: -42 -1;
+            text { text: "Home / Projects"; font: "Sans"; size: 11; align: 0 .5; ellipsis: 1; }
+         }
+      }
+      part { name: "transfers"; type: GROUP; source: "explore/action/transfers"; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1 { to: "toolbar"; relative: 1 .5; offset: -28 -11; }
+            rel2 { to: "toolbar"; relative: 1 .5; offset: -7 10; }
+         }
+      }
+      part { name: "files"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_PANEL;
+#ifdef EXPLORE_RETRO
+#if EXPLORE_RETRO_BOTTOM
+            rel1 { relative: .23 0; offset: 0 38; }
+            rel2.offset: -10 -58;
+#else
+            rel1 { relative: .23 0; offset: 0 66; }
+            rel2.offset: -10 -25;
+#endif
+            color: 255 255 255 255;
+#else
+            rel1.offset: 9 66;
+            rel2.offset: -10 -25;
+#endif
+         }
+      }
+#ifdef EXPLORE_RETRO
+      part { name: "wallpaper"; type: IMAGE; mouse_events: 0; clip_to: "files";
+         description { state: "default" 0.0; rel.to: "files";
+            aspect: 1.95122 1.95122; aspect_preference: NONE;
+            image.normal: "explore_wallpaper.svg";
+         }
+      }
+#endif
+#ifdef EXPLORE_RETRO
+      SAMPLE_PLACE("places", 0, "explore_sidebar_heading.svg", "Places")
+      SAMPLE_PLACE("home", 25, "explore_sidebar_row.svg", "Home")
+      SAMPLE_PLACE("favorites", 52, "explore_sidebar_heading.svg", "Favorites")
+      SAMPLE_PLACE("project", 77, "explore_sidebar_active.svg", "Projects")
+#endif
+      part { name: "selection";
+#ifdef EXPLORE_CUSTOM
+         type: IMAGE;
+#else
+         type: RECT;
+#endif
+         mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1 { to: "files"; relative: .5 .43; offset: -41 -40; }
+            rel2 { to: "files"; relative: .5 .43; offset: 40 31; }
+#ifdef EXPLORE_CUSTOM
+#ifdef EXPLORE_RETRO
+            image.normal: "explore_selection_tile.svg";
+            image.border: 24 24 24 24; image.border_scale: 1; image.border_scale_by: .55;
+#else
+            image.normal: "explore_button_pressed.svg";
+            image.border: 18 18 18 18; image.border_scale: 1; image.border_scale_by: .55;
+#endif
+#else
+            color: EXPLORE_SELECTED;
+#endif
+         }
+      }
+      SAMPLE_FILE("folder", "explore/icon/folder", "Documents", .17)
+#ifdef EXPLORE_RETRO
+      SAMPLE_FILE("image", "explore/icon/photo", "reference.png", .5)
+#else
+      SAMPLE_FILE("image", "explore/icon/file", "reference.png", .5)
+#endif
+      SAMPLE_FILE("document", "explore/icon/file", "notes.txt", .83)
+      part { name: "status"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
+            rel1 { relative: 0 1; offset: 9 -23; }
+            rel2.offset: -10 -3;
+            text { text: "3 items"; font: "Sans"; size: 10; align: .5 .5; }
+         }
+      }
+#ifdef EXPLORE_RETRO
+      part { name: "preview.glaze"; type: RECT; mouse_events: 0;
+         description { state: "default" 0.0; rel.to: "files"; color: 0 0 0 0; }
+         description { state: "entry" 0.0; inherit: "default" 0.0; color: 20 26 40 105; }
+      }
+#endif
+   }
+#ifdef EXPLORE_RETRO
+   programs {
+      program { signal: "explore,preview"; source: "explore";
+         action: STATE_SET "entry" 0.0; target: "preview.glaze"; after: "preview.reveal"; }
+      program { name: "preview.reveal";
+         action: STATE_SET "default" 0.0; transition: DECELERATE .24; target: "preview.glaze"; }
+   }
+#endif
+}
+
+#undef SAMPLE_PLACE
+#undef SAMPLE_CONTROL
+#undef SAMPLE_NAV
+#undef SAMPLE_FILE
+#undef SAMPLE_CAPTION_TYPE
+#undef SAMPLE_CAPTION_STYLE

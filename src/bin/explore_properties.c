@@ -16,7 +16,8 @@ typedef struct
 {
    Explore_Window *owner;
    Evas_Object *window, *layout, *controls, *body, *preview;
-   Evas_Object *name, *summary, *status, *rename, *permissions;
+   Evas_Object *name, *name_caption, *summary, *status, *rename, *permissions;
+   Evas_Object *scroller, *fields, *permissions_frame, *role[3];
    Evas_Object *permission[9];
    char *path, *thumbnail;
    Eina_Bool thumbnail_ready;
@@ -33,6 +34,27 @@ explore_properties_text(Evas_Object *label, const char *text)
 
    elm_object_text_set(label, markup);
    free(markup);
+}
+
+static void
+explore_properties_status_set(Explore_Properties *props, const char *text)
+{
+   if (!*text)
+     {
+        if (evas_object_visible_get(props->status))
+          {
+             elm_box_unpack(props->fields, props->status);
+             evas_object_hide(props->status);
+          }
+        return;
+     }
+
+   explore_properties_text(props->status, text);
+   if (!evas_object_visible_get(props->status))
+     {
+        elm_box_pack_end(props->fields, props->status);
+        evas_object_show(props->status);
+     }
 }
 
 static void
@@ -61,12 +83,13 @@ explore_properties_close(void *data, Evas_Object *obj EINA_UNUSED, void *event E
 }
 
 static Evas_Object *
-explore_properties_field(Evas_Object *box, const char *label)
+explore_properties_field(Explore_Properties *props, Evas_Object *box, const char *label)
 {
    Evas_Object *caption;
    Evas_Object *entry;
 
    caption = elm_label_add(box);
+   props->name_caption = caption;
    entry = elm_entry_add(box);
 
    elm_object_text_set(caption, label);
@@ -95,6 +118,7 @@ explore_properties_permissions_table(Explore_Properties *props, Evas_Object *box
    Evas_Object *table;
 
    frame = elm_frame_add(box);
+   props->permissions_frame = frame;
    table = elm_table_add(frame);
 
    elm_object_text_set(frame, "Permissions");
@@ -105,6 +129,7 @@ explore_properties_permissions_table(Explore_Properties *props, Evas_Object *box
         Evas_Object *label;
 
         label = elm_label_add(table);
+        props->role[row] = label;
 
         elm_object_text_set(label, roles[row]);
         evas_object_size_hint_align_set(label, 0.0, 0.5);
@@ -193,7 +218,7 @@ explore_properties_done(void *context, void *data)
 
    if (op->error)
      {
-        explore_properties_text(props->status, strerror(op->error));
+        explore_properties_status_set(props, strerror(op->error));
         elm_object_disabled_set(props->rename, op->action == EXPLORE_FILE_INSPECT);
         elm_object_disabled_set(props->permissions, op->action == EXPLORE_FILE_INSPECT ||
                                 S_ISLNK(props->info.st_mode));
@@ -244,7 +269,7 @@ explore_properties_done(void *context, void *data)
    elm_object_disabled_set(props->rename, explore_transfers_busy(props->owner));
    elm_object_disabled_set(props->permissions, explore_transfers_busy(props->owner) ||
                            S_ISLNK(op->info.st_mode));
-   explore_properties_text(props->status, "");
+   explore_properties_status_set(props, "");
 }
 
 static void
@@ -256,13 +281,13 @@ explore_properties_submit(Explore_Properties *props, Explore_File_Action action)
    if (action != EXPLORE_FILE_INSPECT &&
        (explore_transfers_busy(props->owner) || explore_file_mutations_busy(props->owner)))
      {
-        explore_properties_text(props->status, "Wait for pending file operations.");
+        explore_properties_status_set(props, "Wait for pending file operations.");
         return;
      }
    op = explore_file_operation_new(props->path);
    if (!op)
      {
-        explore_properties_text(props->status, "Could not allocate file operation");
+        explore_properties_status_set(props, "Could not allocate file operation");
         return;
      }
    op->info = props->info;
@@ -293,12 +318,12 @@ explore_properties_submit(Explore_Properties *props, Explore_File_Action action)
    if (!explore_job_start(&props->job, explore_file_operation_run,
                           explore_properties_done, explore_file_operation_free, props, op))
      {
-        explore_properties_text(props->status, "Could not start file operation");
+        explore_properties_status_set(props, "Could not start file operation");
         return;
      }
    elm_object_disabled_set(props->rename, EINA_TRUE);
    elm_object_disabled_set(props->permissions, EINA_TRUE);
-   explore_properties_text(props->status, "Working…");
+   explore_properties_status_set(props, "");
 }
 
 static void
@@ -331,6 +356,11 @@ explore_properties_button(Explore_Properties *props, Evas_Object *box,
 static void
 explore_properties_frame(Explore_Properties *props)
 {
+   Explore_Window *owner = props->owner;
+   Eina_Bool custom = elm_layout_data_get(owner->layout, "retro_artwork") != NULL;
+   const char *style = custom ? "explore/detail" : "default";
+   unsigned int i;
+
    if (elm_layout_data_get(props->layout, "custom_chrome"))
      elm_object_part_content_unset(props->layout, "explore.controls");
    elm_object_part_content_unset(props->layout, "explore.workspace");
@@ -338,6 +368,18 @@ explore_properties_frame(Explore_Properties *props)
    explore_chrome_theme(props->window, props->layout, props->controls, props->owner->theme);
    elm_object_part_content_set(props->layout, "explore.workspace", props->body);
    evas_object_show(props->body);
+   elm_object_style_set(props->scroller, custom ? "explore/rails" : "default");
+   elm_object_style_set(props->name_caption, style);
+   elm_object_style_set(props->summary, custom ? "explore/detail/wrap" : "default/left");
+   evas_object_size_hint_weight_set(props->summary, custom ? EVAS_HINT_EXPAND : 0, 0);
+   evas_object_size_hint_align_set(props->summary, custom ? EVAS_HINT_FILL : 0, .5);
+   elm_object_style_set(props->status, style);
+   elm_object_style_set(props->permissions_frame, style);
+   for (i = 0; i < EINA_C_ARRAY_LENGTH(props->role); i++)
+     elm_object_style_set(props->role[i], style);
+   for (i = 0; i < EINA_C_ARRAY_LENGTH(props->permission); i++)
+     elm_object_style_set(props->permission[i], style);
+   explore_chrome_entry_style(props->name, owner->layout, !!owner->widget_theme);
    explore_properties_preview(props);
 }
 
@@ -428,6 +470,7 @@ explore_properties_show(Explore_Window *window, const char *path)
    elm_box_padding_set(props->body, 0, 8);
    evas_object_size_hint_align_set(props->body, EVAS_HINT_FILL, EVAS_HINT_FILL);
    scroller = elm_scroller_add(props->body);
+   props->scroller = scroller;
    elm_scroller_policy_set(scroller, ELM_SCROLLER_POLICY_OFF, ELM_SCROLLER_POLICY_AUTO);
    evas_object_size_hint_weight_set(scroller, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
    evas_object_size_hint_align_set(scroller, EVAS_HINT_FILL, EVAS_HINT_FILL);
@@ -435,6 +478,7 @@ explore_properties_show(Explore_Window *window, const char *path)
    evas_object_show(scroller);
 
    box = elm_box_add(scroller);
+   props->fields = box;
    elm_box_padding_set(box, 0, 8);
    evas_object_size_hint_weight_set(box, EVAS_HINT_EXPAND, 0);
    evas_object_size_hint_align_set(box, EVAS_HINT_FILL, 0.0);
@@ -455,12 +499,10 @@ explore_properties_show(Explore_Window *window, const char *path)
    evas_object_size_hint_align_set(props->summary, 0, 0.5);
    elm_box_pack_end(header, props->summary);
    evas_object_show(props->summary);
-   props->name = explore_properties_field(box, "Name");
+   props->name = explore_properties_field(props, box, "Name");
    explore_properties_permissions_table(props, box);
    props->status = elm_label_add(box);
    evas_object_size_hint_align_set(props->status, 0, 0.5);
-   elm_box_pack_end(box, props->status);
-   evas_object_show(props->status);
    elm_object_content_set(scroller, box);
    evas_object_show(box);
 

@@ -146,7 +146,8 @@ explore_favorite_menu(void *data, Evas_Object *obj, void *event)
    if (!place || !place->favorite) return;
    menu = explore_context_at(window, obj, place->path);
    if (!menu) return;
-   elm_menu_item_add(menu, NULL, NULL, "Remove from Favorites", explore_favorite_remove, window);
+   explore_context_item(window, menu, "unfavorite", "Remove from Favorites",
+                        explore_favorite_remove, window, EINA_TRUE);
    evas_object_show(menu);
 }
 
@@ -231,17 +232,20 @@ explore_places_theme(Explore_Window *window)
    home = eina_environment_home_get();
    const struct { const char *name, *path, *icon; } places[] = {
       { "Home", home ? home : "/", "home" },
-      { "Desktop", efreet_desktop_dir_get(), "folder" },
-      { "Documents", efreet_documents_dir_get(), "folder" },
-      { "Downloads", efreet_download_dir_get(), "folder" },
-      { "Pictures", efreet_pictures_dir_get(), "folder" },
-      { "File System", "/", "folder" },
+      { "Desktop", efreet_desktop_dir_get(), "desktop" },
+      { "Documents", efreet_documents_dir_get(), "documents" },
+      { "Downloads", efreet_download_dir_get(), "downloads" },
+      { "Pictures", efreet_pictures_dir_get(), "pictures" },
+      { "File System", "/", "filesystem" },
    };
    Elm_Genlist_Item_Class *heading;
    Elm_Genlist_Item_Class *row;
    Elm_Object_Item *group;
    Eina_List *node;
-   const char *favorite;
+   const char *favorite, *background;
+   Evas_Object *edje;
+   int r, g, b;
+   Eina_Bool custom;
 
    heading = elm_genlist_item_class_new();
    row = elm_genlist_item_class_new();
@@ -252,20 +256,31 @@ explore_places_theme(Explore_Window *window)
         if (row) elm_genlist_item_class_free(row);
         return;
      }
-   heading->item_style = "group_index";
+   custom = elm_layout_data_get(window->layout, "retro_artwork") != NULL;
+
+   heading->item_style = custom ? "explore_place_heading" : "group_index";
    heading->func.text_get = explore_place_text;
    heading->func.del = explore_place_free;
-   row->item_style = "default";
+   row->item_style = custom ? "explore_place" : "default";
    row->func.text_get = explore_place_text;
    row->func.content_get = explore_place_icon;
    row->func.del = explore_place_free;
+   elm_object_style_set(window->places, custom ? "explore/rails" : "default");
+   background = elm_layout_data_get(window->layout, "places_body");
+   edje = elm_layout_edje_get(window->places);
+   if (background && sscanf(background, "%d %d %d", &r, &g, &b) == 3)
+     edje_object_color_class_set(edje, "/bg/normal/scroller/base", r, g, b, 255,
+                                 255, 255, 255, 255, 255, 255, 255, 255);
+   else
+     edje_object_color_class_del(edje, "/bg/normal/scroller/base");
    elm_genlist_clear(window->places);
    group = explore_place_add(window, heading, NULL, "Places", NULL, NULL, EINA_FALSE);
    for (i = 0; i < EINA_C_ARRAY_LENGTH(places); i++)
      {
         if (!places[i].path || (i > 0 && i < EINA_C_ARRAY_LENGTH(places) - 1 &&
                                home && !strcmp(places[i].path, home))) continue;
-        explore_place_add(window, row, group, places[i].name, places[i].path, places[i].icon, EINA_FALSE);
+        explore_place_add(window, row, group, places[i].name, places[i].path,
+                          custom || i == 0 ? places[i].icon : "folder", EINA_FALSE);
      }
    explore_place_add(window, row, group, "Trash", EXPLORE_TRASH_PATH, "trash", EINA_FALSE);
    if ((*explore_application_favorites(window)))
@@ -278,7 +293,7 @@ explore_places_theme(Explore_Window *window)
              name = strrchr(favorite, '/');
 
              explore_place_add(window, row, group, name && name[1] ? name + 1 : favorite,
-                               favorite, "folder", EINA_TRUE);
+                               favorite, custom ? "favorite" : "folder", EINA_TRUE);
           }
      }
    elm_genlist_item_class_free(row);

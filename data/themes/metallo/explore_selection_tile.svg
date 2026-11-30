@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+  <defs>
+    <linearGradient id="panel" x2="0" y2="1">
+      <stop stop-color="#262830" stop-opacity=".98"/>
+      <stop offset="1" stop-color="#262830" stop-opacity=".72"/>
+    </linearGradient>
+  </defs>
+  <path d="M2 12L12 2H61L70 11V60L60 70H11L2 61Z" fill="url(#panel)" stroke="#b9e787" stroke-width="1.4"/>
+  <path d="M3 23V12L12 3H24M48 69H60L69 60V49" stroke="#b9e787" stroke-width="3" fill="none"/><path d="M56 8l-6 9m12-9-6 9m12-9-6 9" stroke="#c8a4f4" opacity=".7"/><circle cx="9" cy="60" r="2" fill="#c8a4f4"/>
+</svg>

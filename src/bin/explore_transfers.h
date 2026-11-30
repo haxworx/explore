@@ -11,6 +11,7 @@ Eina_Bool explore_file_mutations_busy(const Explore_Window *window);
 void explore_transfers_show_recovery(Explore_Window *window);
 void explore_transfers_show(void *data, Evas_Object *obj, void *event);
 void explore_transfers_sync(Explore_Window *window);
+void explore_transfers_toolbar_update(Explore_Window *window);
 void explore_transfers_retheme(Explore_Window *window);
 void explore_transfers_request_close(void *data, Evas_Object *obj, void *event);
 void explore_transfers_close(Explore_Window *window);

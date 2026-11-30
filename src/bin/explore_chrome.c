@@ -13,7 +13,8 @@ typedef struct
 
 static const Explore_Palette explore_palette[] = {
    { "body", { "/bg/normal/list", "/bg/normal/scroller/base",
-               "/bg/normal/entry", "/bg/disabled/button", "/bg/normal/progress/base" } },
+               "/bg/disabled/button", "/bg/normal/progress/base" } },
+   { "entry", { "/bg/normal/entry" } },
    { "panel", { "/bg/normal/list/item",
                 "/bg/normal/menu/base", "/bg/normal/popup/base",
                 "/bg/normal/hoversel/menu", "/bg/normal/hover/base", "/bg/normal/frame",
@@ -127,6 +128,24 @@ explore_chrome_handles(Evas_Object *window, Evas_Object *layout)
 }
 
 static void
+explore_chrome_control_icon(Evas_Object *button, const char *file, const char *group,
+                            Eina_Bool compact)
+{
+   Evas_Object *icon = elm_object_content_get(button);
+   int size = ELM_SCALE_SIZE(compact ? 17 : 22);
+
+   if (!icon)
+     {
+        icon = elm_icon_add(button);
+        elm_object_content_set(button, icon);
+        evas_object_show(icon);
+     }
+   evas_object_size_hint_min_set(icon, size, size);
+   evas_object_size_hint_max_set(icon, size, size);
+   elm_image_file_set(icon, file, group);
+}
+
+static void
 explore_chrome_sync(void *data, Evas_Object *window, void *event EINA_UNUSED)
 {
    Evas_Object *layout;
@@ -139,13 +158,29 @@ explore_chrome_sync(void *data, Evas_Object *window, void *event EINA_UNUSED)
    maximized = elm_win_maximized_get(window);
 
    if (elm_win_borderless_get(window))
-     elm_layout_signal_emit(layout, maximized ? "explore,maximized" : "explore,restored",
-                            "explore");
+     {
+        Evas_Object *button = evas_object_data_get(layout, "explore.maximize_button");
+        const char *file;
+
+        elm_layout_signal_emit(layout, maximized ? "explore,maximized" : "explore,restored",
+                               "explore");
+        elm_layout_file_get(layout, &file, NULL);
+        if (button && file)
+          {
+             explore_chrome_control_icon(button, file, maximized ? "explore/icon/restore" :
+                                                                    "explore/icon/maximize",
+                                         elm_layout_data_get(layout, "retro_artwork") != NULL);
+             elm_object_tooltip_text_set(button, maximized ? "Restore" : "Maximize");
+          }
+     }
    if (surface)
      {
         inset = maximized || !elm_win_borderless_get(window) ? 0 : 12;
 
-        ecore_evas_shadow_geometry_set(surface, inset, inset, inset, inset ? 16 : 0);
+        if (inset && elm_layout_data_get(layout, "retro_artwork"))
+          ecore_evas_shadow_geometry_set(surface, 3, 3, 4, 4);
+        else
+          ecore_evas_shadow_geometry_set(surface, inset, inset, inset, inset ? 16 : 0);
      }
 }
 
@@ -183,6 +218,8 @@ explore_chrome_add(Evas_Object *window, Evas_Object *layout)
         evas_object_size_hint_align_set(button, 0.5, 0.5);
         evas_object_smart_callback_add(button, "clicked", callbacks[i], window);
         elm_box_pack_end(controls, button);
+        if (callbacks[i] == explore_chrome_maximize)
+          evas_object_data_set(layout, "explore.maximize_button", button);
         evas_object_show(button);
      }
    evas_object_show(controls);
@@ -258,21 +295,24 @@ void
 explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
                      Evas_Object *controls, const char *file)
 {
-   const char *icons[] = { "minimize", "maximize", "close" };
+   static const char *groups[] = {
+      "explore/icon/minimize", "explore/icon/maximize", "explore/icon/close"
+   };
    Eina_List *buttons;
    Evas_Object *button;
 
    unsigned int index;
-   Eina_Bool custom;
+   Eina_Bool custom, retro;
 
    custom = elm_layout_data_get(layout, "custom_chrome") != NULL;
+   retro = elm_layout_data_get(layout, "retro_artwork") != NULL;
    elm_win_borderless_set(window, custom);
    elm_win_alpha_set(window, custom);
    explore_chrome_background_set(window, layout, !custom);
-   explore_chrome_sync(layout, window, NULL);
    if (!custom)
      {
         evas_object_hide(controls);
+        explore_chrome_sync(layout, window, NULL);
         return;
      }
 
@@ -281,20 +321,84 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
 
    EINA_LIST_FREE(buttons, button)
      {
-        Evas_Object *icon;
-        char group[64];
-        int size;
+        int size = ELM_SCALE_SIZE(retro ? 25 : 30);
+        const char *style = "explore/window";
 
-        icon = elm_icon_add(button);
-
-        snprintf(group, sizeof(group), "explore/icon/%s", icons[index++]);
-        elm_image_file_set(icon, file, group);
-        size = ELM_SCALE_SIZE(19);
-        evas_object_size_hint_min_set(icon, size, size);
-        evas_object_size_hint_max_set(icon, size, size);
-        elm_object_content_set(button, icon);
+        if (retro) style = index == EINA_C_ARRAY_LENGTH(groups) - 1 ?
+                           "explore/close" : "explore/window/compact";
+        elm_object_style_set(button, style);
+        evas_object_size_hint_min_set(button, size, size);
+        evas_object_size_hint_max_set(button, size, size);
+        if (index < EINA_C_ARRAY_LENGTH(groups))
+          explore_chrome_control_icon(button, file, groups[index++], retro);
      }
    elm_object_part_content_set(layout, "explore.controls", controls);
    evas_object_show(controls);
+   explore_chrome_sync(layout, window, NULL);
    explore_chrome_handles(window, layout);
+   if (retro) elm_layout_signal_emit(layout, "explore,enter", "explore");
+}
+
+void
+explore_chrome_dialog_theme(Evas_Object *window, Elm_Theme *theme, const char *file,
+                            Evas_Object *content)
+{
+   Evas_Object *layout = evas_object_data_get(window, "explore.dialog.layout");
+   Evas_Object *controls;
+
+   elm_object_theme_set(window, theme);
+   if (!layout)
+     {
+        layout = elm_layout_add(window);
+        if (!layout)
+          {
+             elm_win_resize_object_add(window, content);
+             return;
+          }
+        evas_object_data_set(window, "explore.dialog.layout", layout);
+        evas_object_data_set(layout, "explore.dialog.controls", explore_chrome_add(window, layout));
+        evas_object_size_hint_weight_set(layout, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
+        elm_win_resize_object_add(window, layout);
+        evas_object_show(layout);
+     }
+
+   controls = evas_object_data_get(layout, "explore.dialog.controls");
+   if (elm_layout_data_get(layout, "custom_chrome"))
+     elm_object_part_content_unset(layout, "explore.controls");
+   if (content)
+     evas_object_data_set(layout, "explore.dialog.content", content);
+   else
+     content = evas_object_data_get(layout, "explore.dialog.content");
+   elm_object_part_content_unset(layout, "explore.workspace");
+   if (elm_layout_file_set(layout, file, "explore/details"))
+     {
+        explore_chrome_theme(window, layout, controls, file);
+        elm_object_part_text_set(layout, "title", elm_win_title_get(window));
+     }
+   if (content) elm_object_part_content_set(layout, "explore.workspace", content);
+}
+
+Evas_Object *
+explore_chrome_popup_add(Evas_Object *parent, Evas_Object *layout)
+{
+   Evas_Object *popup = elm_popup_add(parent);
+
+   if (popup && elm_layout_data_get(layout, "retro_artwork"))
+     elm_object_style_set(popup, "explore/dialog");
+   return popup;
+}
+
+void
+explore_chrome_entry_style(Evas_Object *entry, Evas_Object *layout, Eina_Bool themed)
+{
+   const char *ink = elm_layout_data_get(layout, "ink");
+   unsigned int r, g, b;
+   char style[40];
+
+   if (elm_entry_text_style_user_peek(entry)) elm_entry_text_style_user_pop(entry);
+   if (themed && ink && sscanf(ink, "%u %u %u", &r, &g, &b) == 3)
+     {
+        snprintf(style, sizeof(style), "DEFAULT='color=#%02x%02x%02x'", r & 255, g & 255, b & 255);
+        elm_entry_text_style_user_push(entry, style);
+     }
 }

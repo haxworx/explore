@@ -1,0 +1,25 @@
+#define EXPLORE_CUSTOM 1
+#define EXPLORE_RETRO 1
+#define EXPLORE_DETAIL_TEXT "font=Sans font_size=10 align=left wrap=mixed color=#fff8ec"
+#define EXPLORE_DIALOG_TITLE_TEXT "font=Sans:style=Bold font_size=11 align=left wrap=mixed color=#ff705f"
+#define EXPLORE_LIST_WALLPAPER 1
+#define EXPLORE_PLACES_BODY 23 30 43 255
+#define EXPLORE_TRACE_TOP 0
+#define EXPLORE_TRACE_DURATION .36
+#define EXPLORE_TITLE "rephormed"
+#define EXPLORE_TITLE_ALIGN .0
+#define EXPLORE_RETRO_HEADER 28
+#define EXPLORE_RETRO_BOTTOM 1
+#define EXPLORE_TITLE_FONT "Sans:style=Bold"
+#define EXPLORE_BODY 21 28 42 255
+#define EXPLORE_BAR 27 32 43 255
+#define EXPLORE_SIDEBAR 27 32 43 255
+#define EXPLORE_ACCENT 255 76 63 255
+#define EXPLORE_PANEL 28 34 46 255
+#define EXPLORE_RAISED 48 57 76 255
+#define EXPLORE_SELECTED 103 45 58 255
+#define EXPLORE_INK 255 248 236 255
+#define EXPLORE_MUTED 194 202 213 255
+#define EXPLORE_CHROME 23 28 40 255
+#define EXPLORE_EDGE 244 73 65 255
+#include "../explore_theme.edc"

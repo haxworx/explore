@@ -53,6 +53,27 @@ group { name: "elm/button/base/explore/window"; inherit: "elm/button/base/defaul
    }
 }
 
+#ifdef EXPLORE_RETRO
+group { name: "elm/button/base/explore/window/compact";
+   inherit: "elm/button/base/explore/window";
+   min: 25 25;
+   parts {
+      part { name: "face";
+         description { state: "hover" 0.0; color: 255 255 255 160; }
+         description { state: "pressed" 0.0; color: 255 255 255 215; }
+      }
+   }
+}
+group { name: "elm/button/base/explore/close"; inherit: "elm/button/base/explore/window/compact";
+   parts {
+      part { name: "face";
+         description { state: "hover" 0.0; image.normal: "explore_close_hover.svg"; }
+         description { state: "pressed" 0.0; image.normal: "explore_close_hover.svg"; }
+      }
+   }
+}
+#endif
+
 #define EXPLORE_DROP_SLOT(SIDE, Y, ALIGN, GAP) \
    part { name: "fade."SIDE; type: RECT; mouse_events: 0; \
       description { state: "default" 0.0; color: 255 255 255 0; } \

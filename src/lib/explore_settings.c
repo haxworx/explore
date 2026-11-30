@@ -9,6 +9,19 @@
 #include <string.h>
 #include <unistd.h>
 
+/* Keep the IDs already stored in explore.eet when the picker changes order. */
+static const int explore_theme_ids[EXPLORE_THEME_COUNT] = { 0, 1, 2, 7, 9 };
+
+static int
+explore_settings_theme_index(int id)
+{
+   unsigned int i;
+
+   for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_theme_ids); i++)
+     if (explore_theme_ids[i] == id) return i;
+   return 0;
+}
+
 static const char *explore_size_keys[] = { "split_icons", "list_icons", "grid_icons" };
 
 static int
@@ -38,12 +51,11 @@ explore_settings_load(Explore_Settings *settings)
    if (!home) return;
    file = eet_open(eina_slstr_printf("%s/explore/explore.eet", home), EET_FILE_MODE_READ);
    if (!file) return;
-   settings->theme = explore_settings_read(file, "theme", 0);
+   settings->theme = explore_settings_theme_index(explore_settings_read(file, "theme", 0));
    settings->view = explore_settings_read(file, "view", 0);
    settings->width = explore_settings_read(file, "width", 1050);
    settings->height = explore_settings_read(file, "height", 650);
    settings->hidden = !!explore_settings_read(file, "hidden", 0);
-   if (settings->theme < 0 || settings->theme > 2) settings->theme = 0;
    if (settings->view < 0 || settings->view > 2) settings->view = 0;
    if (settings->width < 640 || settings->width > 16384) settings->width = 1050;
    if (settings->height < 360 || settings->height > 16384) settings->height = 650;
@@ -127,7 +139,7 @@ explore_settings_save_at(const Explore_Settings *settings, const char *home)
              const char *favorite;
              unsigned int i, index;
 
-             ok = eet_write(file, "theme", &settings->theme, sizeof(int), 0) &&
+             ok = eet_write(file, "theme", &explore_theme_ids[settings->theme], sizeof(int), 0) &&
                   eet_write(file, "view", &settings->view, sizeof(int), 0) &&
                   eet_write(file, "width", &settings->width, sizeof(int), 0) &&
                   eet_write(file, "height", &settings->height, sizeof(int), 0) &&

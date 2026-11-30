@@ -16,8 +16,7 @@
 #include "explore_clipboard.h"
 #include "explore_transfers.h"
 
-static const char *explore_themes[] = { "default", "midnight", "atelier" };
-static const char *explore_theme_labels[] = { "Default", "Midnight", "Atelier" };
+#include "explore_themes.h"
 
 static Eina_List *retired_windows;
 
@@ -84,6 +83,19 @@ explore_icon_add(Explore_Window *window, Evas_Object *parent, const char *name)
       { "hidden", "view-hidden", "object-hidden" },
       { "visible", "view-visible", "object-visible" },
       { "trash", "user-trash", "delete" },
+      { "transfers", "folder-download", "go-down" },
+      { "open", "document-open", "folder" },
+      { "cut", "edit-cut", "cut" },
+      { "copy", "edit-copy", "copy" },
+      { "paste", "edit-paste", "paste" },
+      { "rename", "document-edit", "edit" },
+      { "favorite", "emblem-favorite", "star" },
+      { "unfavorite", "list-remove", "remove" },
+      { "delete", "edit-delete", "delete" },
+      { "properties", "document-properties", "info" },
+      { "new_folder", "folder-new", "folder" },
+      { "untrash", "edit-undo", "go-previous" },
+      { "photo", "image-x-generic", "image" },
       { "file", "text-x-generic", "file" },
    };
    Evas_Object *icon;
@@ -91,7 +103,14 @@ explore_icon_add(Explore_Window *window, Evas_Object *parent, const char *name)
    unsigned int i;
 
    icon = elm_icon_add(parent);
-   if (window->settings.theme != 0 && window->theme)
+   if (window->theme)
+     {
+        snprintf(group, sizeof(group), "explore/action/%s", name);
+        if (edje_file_group_exists(window->theme, group) &&
+            elm_image_file_set(icon, window->theme, group))
+          goto sized;
+     }
+   if (window->theme)
      {
         snprintf(group, sizeof(group), "explore/icon/%s", name);
         if (elm_image_file_set(icon, window->theme, group))
@@ -113,6 +132,17 @@ sized:
 }
 
 void
+explore_context_item(Explore_Window *window, Evas_Object *menu, const char *icon,
+                     const char *label, Evas_Smart_Cb action, void *data, Eina_Bool enabled)
+{
+   Elm_Object_Item *item = elm_menu_item_add(menu, NULL, NULL, label, action, data);
+
+   if (!item) return;
+   elm_object_item_part_content_set(item, NULL, explore_icon_add(window, menu, icon));
+   elm_object_item_disabled_set(item, !enabled);
+}
+
+void
 explore_status_set(Explore_Window *window, const char *message)
 {
    char *markup;
@@ -122,6 +152,8 @@ explore_status_set(Explore_Window *window, const char *message)
    markup = elm_entry_utf8_to_markup(message);
 
    elm_object_text_set(window->status, markup);
+   if (window->widget_theme)
+     elm_object_part_text_set(window->layout, "explore.status.label", message);
    free(markup);
 }
 
@@ -246,14 +278,46 @@ explore_up_go(void *data, Evas_Object *obj EINA_UNUSED, void *event_info EINA_UN
 static const char *explore_size_labels[] = { "Small", "Medium", "Large" };
 
 static void
+explore_toolbar_motion(Evas_Object *button, const char *signal)
+{
+   Evas_Object *icon = elm_object_content_get(button);
+   Evas_Object *glyph;
+
+   if (!icon) return;
+   glyph = elm_image_object_get(icon);
+   if (glyph && !strcmp(evas_object_type_get(glyph), "edje"))
+     edje_object_signal_emit(glyph, signal, "explore");
+}
+
+static void
+explore_toolbar_hover(void *data EINA_UNUSED, Evas *canvas EINA_UNUSED,
+                      Evas_Object *button, void *event EINA_UNUSED)
+{
+   explore_toolbar_motion(button, "explore,icon,hover");
+}
+
+static void
+explore_toolbar_click(void *data EINA_UNUSED, Evas_Object *button, void *event EINA_UNUSED)
+{
+   explore_toolbar_motion(button, "explore,icon,click");
+}
+
+static void
 explore_toolbar_icon(Explore_Window *window, Evas_Object *button,
                      const char *icon, const char *hint)
 {
    int size;
 
-   size = window->widget_theme ? ELM_SCALE_SIZE(24) : 0;
+   size = window->widget_theme ?
+          ELM_SCALE_SIZE(elm_layout_data_get(window->layout, "retro_artwork") ? 23 : 24) : 0;
    elm_object_style_set(button, size ? "explore/toolbar" : "default");
    elm_object_content_set(button, explore_icon_add(window, button, icon));
+   if (!evas_object_data_get(button, "explore.icon_motion"))
+     {
+        evas_object_data_set(button, "explore.icon_motion", button);
+        evas_object_event_callback_add(button, EVAS_CALLBACK_MOUSE_IN, explore_toolbar_hover, NULL);
+        evas_object_smart_callback_add(button, "clicked", explore_toolbar_click, NULL);
+     }
    efl_gfx_hint_size_min_set(button, EINA_SIZE2D(size, size));
    evas_object_size_hint_max_set(button, size ? size : -1, size ? size : -1);
    evas_object_size_hint_align_set(button, 0.5, 0.5);
@@ -273,10 +337,41 @@ explore_toolbar_state(Explore_Window *window)
    snprintf(hint, sizeof(hint), "Icon size: %s",
             explore_size_labels[window->settings.icon_size[window->view]]);
    explore_toolbar_icon(window, window->size_menu, "size", hint);
-   snprintf(hint, sizeof(hint), "Theme: %s", explore_theme_labels[window->settings.theme]);
-   explore_toolbar_icon(window, window->theme_menu, "palette", hint);
+   snprintf(hint, sizeof(hint), "Theme: %s", explore_themes[window->settings.theme].label);
+   explore_toolbar_icon(window, window->theme_button, "palette", hint);
    explore_toolbar_icon(window, window->hidden_button, window->settings.hidden ? "visible" : "hidden",
                         window->settings.hidden ? "Hide hidden files" : "Show hidden files");
+}
+
+static void
+explore_toolbar_location(Explore_Window *window)
+{
+   Explore_Pane *pane = &window->panes[0];
+   Eina_Bool show = window->view != EXPLORE_SPLIT &&
+                    window->widget_theme != NULL;
+
+   evas_object_size_hint_weight_set(window->transfers_spacer, show ? 0 : EVAS_HINT_EXPAND, 0);
+   evas_object_size_hint_align_set(window->transfers_spacer, EVAS_HINT_FILL, 0.5);
+
+   if (show == window->path_in_toolbar) return;
+   if (show)
+     {
+        elm_box_unpack(pane->box, pane->path_entry);
+        elm_box_pack_before(window->toolbar, pane->path_entry, window->toolbar_separator);
+     }
+   else
+     {
+        elm_box_unpack(window->toolbar, pane->path_entry);
+        elm_box_pack_start(pane->box, pane->path_entry);
+     }
+   window->path_in_toolbar = show;
+}
+
+static void
+explore_view_surface_update(Explore_Window *window)
+{
+   elm_layout_signal_emit(window->layout, window->view == EXPLORE_ICONS ?
+                          "explore,view,icons" : "explore,view,list", "explore");
 }
 
 static void
@@ -306,6 +401,8 @@ explore_view_select(void *data, Evas_Object *obj EINA_UNUSED, void *event_info)
      }
    if (view != EXPLORE_ICONS) explore_previews_reset(window->previews);
    window->view = view;
+   explore_toolbar_location(window);
+   explore_view_surface_update(window);
    if (window->settings.view != (int)view)
      {
         window->settings.view = view;
@@ -321,46 +418,32 @@ explore_view_select(void *data, Evas_Object *obj EINA_UNUSED, void *event_info)
 static Eina_Bool
 explore_theme_set(Explore_Window *window, const char *name)
 {
-   const char *dirs[2];
-   char *path;
-   Elm_Theme *theme;
-   Eina_Bool stock;
-   unsigned int i;
+   char *path = explore_theme_path(window, name);
+   Elm_Theme *theme = NULL;
+   Eina_Bool stock = !strcmp(name, explore_themes[0].name);
 
-   stock = !strcmp(name, explore_themes[0]);
-   dirs[0] = getenv("EXPLORE_THEME_DIR");
-   dirs[1] = window->development ? EXPLORE_BUILD_THEME_DIR : EXPLORE_THEME_DIR;
-   for (i = 0; i < EINA_C_ARRAY_LENGTH(dirs); i++)
+   if (!path) return EINA_FALSE;
+   if (!stock)
      {
-        if (!dirs[i] || asprintf(&path, "%s/%s/explore_%s.edj", dirs[i], name, name) < 0) continue;
-        if (!edje_file_group_exists(path, "explore/transfers") ||
-            !edje_file_group_exists(path, "explore/selection_marquee") ||
-            !edje_file_group_exists(path, "explore/selection_outline") ||
-            (!stock && (!edje_file_group_exists(path, "elm/gengrid/item/explore/default") ||
-                        !edje_file_group_exists(path, "elm/genlist/item/explore/default"))))
-          {
-             free(path);
-             continue;
-          }
-        theme = stock ? NULL : elm_theme_new();
+        theme = elm_theme_new();
         if (theme)
           {
              elm_theme_ref_set(theme, elm_theme_default_get());
              elm_theme_overlay_add(theme, path);
           }
-        if ((stock || theme) && elm_layout_file_set(window->layout, path, "explore/window"))
-          {
-             elm_object_theme_set(window->win, theme);
-             explore_chrome_palette_set(window->layout, stock);
-             if (window->widget_theme) elm_theme_free(window->widget_theme);
-             free(window->theme);
-             window->widget_theme = theme;
-             window->theme = path;
-             return EINA_TRUE;
-          }
-        if (theme) elm_theme_free(theme);
-        free(path);
      }
+   if ((stock || theme) && elm_layout_file_set(window->layout, path, "explore/window"))
+     {
+        elm_object_theme_set(window->win, theme);
+        explore_chrome_palette_set(window->layout, stock);
+        if (window->widget_theme) elm_theme_free(window->widget_theme);
+        free(window->theme);
+        window->widget_theme = theme;
+        window->theme = path;
+        return EINA_TRUE;
+     }
+   if (theme) elm_theme_free(theme);
+   free(path);
    return EINA_FALSE;
 }
 
@@ -376,14 +459,39 @@ explore_theme_config_changed(void *data, int type EINA_UNUSED, void *event EINA_
 }
 
 static void
+explore_theme_labels_update(Explore_Window *window)
+{
+   unsigned int i;
+
+   for (i = 0; i < EINA_C_ARRAY_LENGTH(window->panes); i++)
+     explore_chrome_entry_style(window->panes[i].path_entry, window->layout, !!window->widget_theme);
+   if (window->widget_theme)
+     {
+        const char *status = elm_object_text_get(window->status);
+        char *plain = status ? elm_entry_markup_to_utf8(status) : NULL;
+
+        elm_object_part_text_set(window->layout, "explore.status.label", plain ? plain : "");
+        evas_object_hide(window->status);
+        free(plain);
+     }
+   else
+     {
+        elm_object_part_content_set(window->layout, "explore.status", window->status);
+        evas_object_show(window->status);
+     }
+}
+
+static void
 explore_theme_content(Explore_Window *window)
 {
    explore_chrome_theme(window->win, window->layout, window->controls, window->theme);
+   explore_toolbar_location(window);
+   explore_view_surface_update(window);
    elm_object_part_content_set(window->layout, "explore.toolbar", window->toolbar);
    elm_object_part_content_set(window->layout, "explore.workspace", window->browser);
-   elm_object_part_content_set(window->layout, "explore.status", window->status);
    /* Hoversels can load the toolkit theme before they join the window's widget tree. */
    if (window->widget_theme) elm_theme_flush(window->widget_theme);
+   explore_theme_labels_update(window);
    elm_box_padding_set(window->toolbar, window->widget_theme ? 0 : ELM_SCALE_SIZE(4), 0);
    evas_object_size_hint_min_set(window->toolbar_separator,
                                  window->widget_theme ? 0 : ELM_SCALE_SIZE(3), 0);
@@ -395,6 +503,8 @@ explore_theme_content(Explore_Window *window)
    if (window->new_window) explore_toolbar_icon(window, window->new_window, "plus", "New Window");
    explore_toolbar_state(window);
    explore_places_theme(window);
+   explore_toolbar_icon(window, window->transfers_button, "transfers", "Transfers");
+   explore_transfers_toolbar_update(window);
    explore_transfers_retheme(window);
    elm_layout_part_cursor_set(window->browser, "bar", "sb_h_double_arrow");
    elm_layout_part_cursor_set(window->split, "bar", "sb_h_double_arrow");
@@ -412,6 +522,7 @@ explore_theme_apply_browser(Explore_Window *window, const char *name, int theme)
      {
         window->settings.theme = theme;
         explore_properties_theme_update(window);
+        explore_theme_chooser_retheme(window);
      }
    else
      {
@@ -436,9 +547,9 @@ explore_theme_apply(void *data)
    name = window->pending_theme;
    window->theme_job = NULL;
    window->pending_theme = NULL;
-   if (!name || !strcmp(name, explore_themes[window->settings.theme])) return;
+   if (!name || !strcmp(name, explore_themes[window->settings.theme].name)) return;
    for (theme = 0; theme < EINA_C_ARRAY_LENGTH(explore_themes); theme++)
-     if (!strcmp(name, explore_themes[theme])) break;
+     if (!strcmp(name, explore_themes[theme].name)) break;
    if (theme == EINA_C_ARRAY_LENGTH(explore_themes)) return;
    if (service != window)
      {
@@ -453,29 +564,15 @@ explore_theme_apply(void *data)
         explore_transfers_retheme(service);
      }
    else explore_theme_apply_browser(window, name, theme);
+   explore_transfers_sync(service);
    explore_preferences_changed(window);
 }
 
-static void
-explore_theme_dismissed(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA_UNUSED)
+void
+explore_theme_request(Explore_Window *window, const char *name)
 {
-   Explore_Window *window;
-
-   window = data;
-
-   if (window->pending_theme && !window->theme_job)
-     window->theme_job = ecore_job_add(explore_theme_apply, window);
-}
-
-static void
-explore_theme_select(void *data, Evas_Object *obj, void *event_info)
-{
-   Explore_Window *window;
-
-   window = data;
-
-   window->pending_theme = elm_object_item_data_get(event_info);
-   if (!elm_hoversel_expanded_get(obj)) explore_theme_dismissed(window, obj, NULL);
+   window->pending_theme = name;
+   if (!window->theme_job) window->theme_job = ecore_job_add(explore_theme_apply, window);
 }
 
 static Evas_Object *
@@ -593,17 +690,18 @@ explore_window_build(Explore_Window *window, const char *path)
    views[0] = elm_hoversel_item_add(window->view_menu, "Split", NULL, ELM_ICON_NONE, NULL, (void *)EXPLORE_SPLIT);
    views[1] = elm_hoversel_item_add(window->view_menu, "List", NULL, ELM_ICON_NONE, NULL, (void *)EXPLORE_LIST);
    views[2] = elm_hoversel_item_add(window->view_menu, "Icons", NULL, ELM_ICON_NONE, NULL, (void *)EXPLORE_ICONS);
-   window->theme_menu = explore_menu_add(window, explore_theme_select);
-   evas_object_smart_callback_add(window->theme_menu, "dismissed", explore_theme_dismissed, window);
-   for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_themes); i++)
-     elm_hoversel_item_add(window->theme_menu, explore_theme_labels[i], NULL, ELM_ICON_NONE,
-                           NULL, explore_themes[i]);
+   window->theme_button = explore_button_add(window->toolbar, NULL, explore_theme_chooser_open, window);
    window->size_menu = explore_menu_add(window, explore_size_select);
    for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_size_labels); i++)
      elm_hoversel_item_add(window->size_menu, explore_size_labels[i], NULL, ELM_ICON_NONE,
                            NULL, (void *)(uintptr_t)i);
    window->hidden_button = explore_button_add(window->toolbar, NULL, explore_hidden_toggle, window);
-   window->transfers_button = explore_button_add(window->toolbar, "Transfers", explore_transfers_show, window);
+   window->transfers_spacer = evas_object_rectangle_add(evas_object_evas_get(window->toolbar));
+   evas_object_color_set(window->transfers_spacer, 0, 0, 0, 0);
+   evas_object_pass_events_set(window->transfers_spacer, EINA_TRUE);
+   elm_box_pack_end(window->toolbar, window->transfers_spacer);
+   evas_object_show(window->transfers_spacer);
+   window->transfers_button = explore_button_add(window->toolbar, NULL, explore_transfers_show, window);
 
    window->browser = elm_panes_add(window->layout);
    evas_object_smart_callback_add(window->browser, "unpress", explore_places_resized, window);
@@ -635,7 +733,6 @@ explore_window_build(Explore_Window *window, const char *path)
    explore_pane_go(window->active, path);
    evas_object_show(window->toolbar);
    evas_object_show(window->workspace);
-   evas_object_show(window->status);
 }
 
 static void
@@ -686,6 +783,7 @@ explore_window_deleted(void *data, Evas *evas EINA_UNUSED,
    explore_clipboard_close(window);
    explore_job_cancel(&window->favorite_job);
    explore_job_cancel(&window->settings_job);
+   if (window->theme_chooser) evas_object_del(window->theme_chooser);
    if (window->theme_job) ecore_job_del(window->theme_job);
    if (window->theme_config_handler) ecore_event_handler_del(window->theme_config_handler);
    while (window->details)
@@ -740,7 +838,7 @@ explore_window_open(Explore_Window *service, const char *path)
    window->development = service->development;
    window->win = elm_win_add(NULL, "explore", ELM_WIN_BASIC);
    if (window->win) window->layout = elm_layout_add(window->win);
-   if (!window->layout || !explore_theme_set(window, explore_themes[window->settings.theme]))
+   if (!window->layout || !explore_theme_set(window, explore_themes[window->settings.theme].name))
      {
         if (window->win) evas_object_del(window->win);
         free(window);
@@ -889,10 +987,10 @@ elm_main(int argc, char **argv)
    elm_policy_set(ELM_POLICY_QUIT, ELM_POLICY_QUIT_NONE);
    service.win = elm_win_add(NULL, "explore-service", ELM_WIN_BASIC);
    if (service.win) service.layout = elm_layout_add(service.win);
-   if (service.layout && !explore_theme_set(&service, explore_themes[service.settings.theme]))
+   if (service.layout && !explore_theme_set(&service, explore_themes[service.settings.theme].name))
      {
         service.settings.theme = 0;
-        explore_theme_set(&service, explore_themes[0]);
+        explore_theme_set(&service, explore_themes[0].name);
      }
    receiver = ecore_main_fd_handler_add(socket_fd, ECORE_FD_READ, explore_instance_receive,
                                         &service, NULL, NULL);
@@ -912,6 +1010,11 @@ elm_main(int argc, char **argv)
         explore_jobs_drain();
         EINA_LIST_FREE(retired_windows, window)
           {
+             unsigned int i;
+
+             /* Item callbacks can run after the window's delete callback. */
+             for (i = 0; i < EINA_C_ARRAY_LENGTH(window->panes); i++)
+               explore_directory_free(window->panes[i].files);
              elm_genlist_item_class_free(window->list_class);
              elm_gengrid_item_class_free(window->grid_class);
              free(window->context_path);
