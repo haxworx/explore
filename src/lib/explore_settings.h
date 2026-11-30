@@ -7,6 +7,13 @@
 #define EXPLORE_ICON_SIZE_COUNT 3
 #define EXPLORE_FAVORITE_LIMIT 512
 
+typedef enum
+{
+   EXPLORE_SPLIT,
+   EXPLORE_LIST,
+   EXPLORE_ICONS
+} Explore_View;
+
 typedef struct
 {
    int theme, view, width, height;

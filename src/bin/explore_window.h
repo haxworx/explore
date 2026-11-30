@@ -10,13 +10,6 @@
 #include "explore_settings.h"
 #include "explore_watch.h"
 
-typedef enum
-{
-   EXPLORE_SPLIT,
-   EXPLORE_LIST,
-   EXPLORE_ICONS
-} Explore_View;
-
 typedef struct Explore_Window Explore_Window;
 
 typedef struct

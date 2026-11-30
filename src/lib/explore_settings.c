@@ -46,17 +46,18 @@ explore_settings_load(Explore_Settings *settings)
 
    home = efreet_config_home_get();
 
-   *settings = (Explore_Settings){ .width = 1050, .height = 650, .icon_size = { 1, 1, 1 },
-                                  .places_percent = 23 };
+   *settings = (Explore_Settings){ .view = EXPLORE_ICONS, .width = 1050, .height = 650,
+                                  .icon_size = { 1, 1, 1 }, .places_percent = 23 };
    if (!home) return;
    file = eet_open(eina_slstr_printf("%s/explore/explore.eet", home), EET_FILE_MODE_READ);
    if (!file) return;
    settings->theme = explore_settings_theme_index(explore_settings_read(file, "theme", 0));
-   settings->view = explore_settings_read(file, "view", 0);
+   settings->view = explore_settings_read(file, "view", EXPLORE_ICONS);
    settings->width = explore_settings_read(file, "width", 1050);
    settings->height = explore_settings_read(file, "height", 650);
    settings->hidden = !!explore_settings_read(file, "hidden", 0);
-   if (settings->view < 0 || settings->view > 2) settings->view = 0;
+   if (settings->view < EXPLORE_SPLIT || settings->view > EXPLORE_ICONS)
+     settings->view = EXPLORE_ICONS;
    if (settings->width < 640 || settings->width > 16384) settings->width = 1050;
    if (settings->height < 360 || settings->height > 16384) settings->height = 650;
    for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_size_keys); i++)
