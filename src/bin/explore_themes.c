@@ -246,6 +246,7 @@ explore_theme_chooser_open(void *data, Evas_Object *obj EINA_UNUSED, void *event
    Explore_Window *owner = data;
    Explore_Theme_Chooser *chooser;
    Evas_Object *window, *box, *body, *sidebar, *width_guide, *list, *buttons;
+   int sidebar_width;
 
    if (owner->theme_chooser)
      {
@@ -286,12 +287,13 @@ explore_theme_chooser_open(void *data, Evas_Object *obj EINA_UNUSED, void *event
    width_guide = evas_object_rectangle_add(evas_object_evas_get(sidebar));
    evas_object_color_set(width_guide, 0, 0, 0, 0);
    evas_object_pass_events_set(width_guide, EINA_TRUE);
-   evas_object_size_hint_min_set(width_guide, ELM_SCALE_SIZE(116), 0);
+   sidebar_width = ELM_SCALE_SIZE(128) + explore_list_icon_size(owner, EXPLORE_LIST);
+   evas_object_size_hint_min_set(width_guide, sidebar_width, 0);
    explore_theme_pack(sidebar, width_guide, EVAS_HINT_EXPAND, 0);
 
    list = elm_genlist_add(sidebar);
    chooser->list = list;
-   elm_genlist_mode_set(list, ELM_LIST_COMPRESS);
+   elm_genlist_mode_set(list, ELM_LIST_LIMIT);
    evas_object_data_set(list, "explore.theme_chooser", chooser);
    explore_theme_pack(sidebar, list, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
 
@@ -314,8 +316,9 @@ explore_theme_chooser_open(void *data, Evas_Object *obj EINA_UNUSED, void *event
    explore_theme_chooser_button(buttons, &chooser->apply, _("Apply Theme"), explore_theme_chooser_apply, chooser);
 
    explore_theme_chooser_items(chooser);
-   evas_object_size_hint_min_set(window, ELM_SCALE_SIZE(440), ELM_SCALE_SIZE(235));
-   evas_object_resize(window, ELM_SCALE_SIZE(515), ELM_SCALE_SIZE(305));
+   evas_object_size_hint_min_set(window, sidebar_width + ELM_SCALE_SIZE(324),
+                                 ELM_SCALE_SIZE(235));
+   evas_object_resize(window, sidebar_width + ELM_SCALE_SIZE(399), ELM_SCALE_SIZE(305));
    elm_win_center(window, EINA_TRUE, EINA_TRUE);
    evas_object_show(window);
    elm_object_focus_set(list, EINA_TRUE);

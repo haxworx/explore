@@ -371,10 +371,13 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
    static const char *groups[] = {
       "explore/icon/minimize", "explore/icon/maximize", "explore/icon/close"
    };
+   static const char *spacer_keys[] = {
+      "explore.maximize_spacer", "explore.close_spacer"
+   };
    Eina_List *buttons;
    Evas_Object *button, *spacer;
    const char *theme_button_size, *theme_close_gap;
-   int button_size, configured_size, close_gap = 0;
+   int button_size, configured_size, gap, close_gap = 0;
    unsigned int index;
    Eina_Bool custom, retro, close_style;
 
@@ -384,8 +387,11 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
    elm_win_borderless_set(window, custom);
    elm_win_alpha_set(window, custom);
    explore_chrome_background_set(window, layout, !custom);
-   spacer = evas_object_data_del(controls, "explore.close_spacer");
-   if (spacer) evas_object_del(spacer);
+   for (index = 0; index < EINA_C_ARRAY_LENGTH(spacer_keys); index++)
+     {
+        spacer = evas_object_data_del(controls, spacer_keys[index]);
+        if (spacer) evas_object_del(spacer);
+     }
    if (!custom)
      {
         evas_object_hide(controls);
@@ -398,10 +404,11 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
    if (theme_button_size && sscanf(theme_button_size, "%d", &configured_size) == 1 &&
        configured_size > 0)
      button_size = configured_size;
+   gap = MAX(30 - button_size, 0);
    theme_close_gap = elm_layout_data_get(layout, "close_gap");
    if (theme_close_gap && sscanf(theme_close_gap, "%d", &configured_size) == 1 &&
        configured_size > 0)
-     close_gap = ELM_SCALE_SIZE(configured_size);
+     close_gap = configured_size;
    buttons = elm_box_children_get(controls);
    index = 0;
 
@@ -410,14 +417,17 @@ explore_chrome_theme(Evas_Object *window, Evas_Object *layout,
         int size = ELM_SCALE_SIZE(button_size);
         const char *style = "explore/window";
 
-        if (close_gap && index == EINA_C_ARRAY_LENGTH(groups) - 1)
+        int spacing = gap;
+
+        if (index == EINA_C_ARRAY_LENGTH(groups) - 1) spacing += close_gap;
+        if (index > 0 && index < EINA_C_ARRAY_LENGTH(groups) && spacing > 0)
           {
              spacer = evas_object_rectangle_add(evas_object_evas_get(controls));
-             evas_object_size_hint_min_set(spacer, close_gap, 0);
+             evas_object_size_hint_min_set(spacer, ELM_SCALE_SIZE(spacing), 0);
              evas_object_color_set(spacer, 0, 0, 0, 0);
              evas_object_pass_events_set(spacer, EINA_TRUE);
              elm_box_pack_before(controls, spacer, button);
-             evas_object_data_set(controls, "explore.close_spacer", spacer);
+             evas_object_data_set(controls, spacer_keys[index - 1], spacer);
              evas_object_show(spacer);
           }
         if (close_style && index == EINA_C_ARRAY_LENGTH(groups) - 1)

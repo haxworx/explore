@@ -117,6 +117,7 @@
 #endif
 
 #define EXPLORE_CONTROL_INSET 5
+#define EXPLORE_CONTROL_BANK_GAP (30 - EXPLORE_TITLE_BUTTON_SIZE)
 #ifndef EXPLORE_CLOSE_GAP
 #define EXPLORE_CLOSE_GAP 0
 #endif
@@ -701,7 +702,7 @@ collections {
          part { name: "controls.bank"; type: IMAGE; mouse_events: 0; scale: 1;
             description { state: "default" 0.0; offset_scale: 1;
                rel1 { to: "header"; relative: 1 0;
-                  offset: (-EXPLORE_CONTROL_INSET - 3 * EXPLORE_TITLE_BUTTON_SIZE - EXPLORE_CLOSE_GAP - 4) 2;
+                  offset: (-EXPLORE_CONTROL_INSET - 3 * EXPLORE_TITLE_BUTTON_SIZE - 2 * EXPLORE_CONTROL_BANK_GAP - EXPLORE_CLOSE_GAP - 4) 2;
                }
                rel2 { to: "header"; offset: -3 -1; }
                image.normal: "explore_control_bank.svg";
@@ -710,8 +711,8 @@ collections {
          }
          part { name: "controls.divider"; type: RECT; mouse_events: 0; scale: 1;
             description { state: "default" 0.0; offset_scale: 1; color: 144 144 144 255;
-               rel1 { to: "header"; relative: 1 0; offset: (-EXPLORE_CONTROL_INSET - EXPLORE_TITLE_BUTTON_SIZE - 3) 2; }
-               rel2 { to: "header"; relative: 1 1; offset: (-EXPLORE_CONTROL_INSET - EXPLORE_TITLE_BUTTON_SIZE - 3) -1; }
+               rel1 { to: "header"; relative: 1 0; offset: (-EXPLORE_CONTROL_INSET - EXPLORE_TITLE_BUTTON_SIZE - EXPLORE_CONTROL_BANK_GAP / 2 - 3) 2; }
+               rel2 { to: "header"; relative: 1 1; offset: (-EXPLORE_CONTROL_INSET - EXPLORE_TITLE_BUTTON_SIZE - EXPLORE_CONTROL_BANK_GAP / 2 - 3) -1; }
             }
          }
 #endif
