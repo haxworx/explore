@@ -54,22 +54,37 @@ group { name: "elm/genlist/item/explore/default";
    data.item: "texts" "elm.text";
    data.item: "contents" "elm.swallow.icon";
    data.item: "treesize" "0";
+#ifdef EXPLORE_LIST_ROW_HEIGHT
+   min: 0 EXPLORE_LIST_ROW_HEIGHT;
+#else
    min: 0 40;
+#endif
    parts {
 #ifdef EXPLORE_FLAT_GENLIST
       EXPLORE_GENLIST_SURFACE
-#elif defined(EXPLORE_RETRO)
+#elif defined(EXPLORE_RETRO) || defined(EXPLORE_LIST_ROW_ART)
       part { name: "surface"; type: IMAGE; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1;
             rel1.offset: 3 2; rel2.offset: -4 -3;
+#ifdef EXPLORE_LIST_ROW_ART
+            image.normal: EXPLORE_LIST_ROW_ART;
+#ifdef EXPLORE_LIST_ROW_HEIGHT
+            min: 0 (EXPLORE_LIST_ROW_HEIGHT - 4);
+#endif
+#else
             image.normal: "explore_list_row.svg";
+#endif
             image.border: 44 44 22 22; image.border_scale: 1; image.border_scale_by: .42;
          }
          description { state: "alternate" 0.0; inherit: "default" 0.0; color: 255 255 255 234; }
       }
       part { name: "row.highlight"; type: IMAGE; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; rel.to: "surface"; color: 255 255 255 0;
+#ifdef EXPLORE_LIST_ROW_ART
+            image.normal: EXPLORE_LIST_ROW_ACTIVE_ART;
+#else
             image.normal: "explore_list_row_active.svg";
+#endif
             image.border: 44 44 22 22; image.border_scale: 1; image.border_scale_by: .42;
          }
          description { state: "hover" 0.0; inherit: "default" 0.0; color: 255 255 255 180; }
@@ -82,11 +97,15 @@ group { name: "elm/genlist/item/explore/default";
 #endif
 #ifdef EXPLORE_FLAT_GENLIST
       EXPLORE_GENLIST_STATES
-#elif defined(EXPLORE_RETRO)
+#elif defined(EXPLORE_RETRO) || defined(EXPLORE_LIST_ROW_ART)
       part { name: "selection"; type: IMAGE; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; color: 255 255 255 0;
             rel1.offset: 2 1; rel2.offset: -3 -2;
+#ifdef EXPLORE_LIST_ROW_ART
+            image.normal: EXPLORE_LIST_ROW_ACTIVE_ART;
+#else
             image.normal: "explore_list_row_active.svg";
+#endif
             image.border: 44 44 22 22; image.border_scale: 1; image.border_scale_by: .42;
          }
          description { state: "selected" 0.0; inherit: "default" 0.0; color: 255 255 255 255; }
@@ -112,7 +131,7 @@ group { name: "elm/genlist/item/explore/default";
       part { name: "elm.swallow.icon"; type: SWALLOW; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; fixed: 1 0;
             align: 0 0.5; min: 18 18;
-#ifdef EXPLORE_RETRO
+#if defined(EXPLORE_RETRO) || defined(EXPLORE_LIST_ROW_ART)
             rel1.offset: 12 8;
             rel2 { relative: 0 1; offset: 12 -9; }
 #else
@@ -125,10 +144,17 @@ group { name: "elm/genlist/item/explore/default";
          description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
             rel1 { relative: 1 0; to_x: "elm.swallow.icon"; offset: 7 7; }
             rel2.offset: -9 -8;
-            text { font: EXPLORE_UI_FONT; size: 11; min: 0 1; align: 0 0.5; ellipsis: 1; }
+            text { font: EXPLORE_UI_FONT;
+#ifdef EXPLORE_LIST_TEXT_SIZE
+               size: EXPLORE_LIST_TEXT_SIZE;
+#else
+               size: 11;
+#endif
+               min: 0 1; align: 0 0.5; ellipsis: 1;
+            }
          }
       }
-#ifdef EXPLORE_RETRO
+#if defined(EXPLORE_RETRO) || defined(EXPLORE_LIST_ROW_ART)
       part { name: "row.hit"; type: RECT; ignore_flags: ON_HOLD;
          description { state: "default" 0.0; color: 0 0 0 0; }
       }
@@ -141,7 +167,7 @@ group { name: "elm/genlist/item/explore/default";
 #else
       EXPLORE_ROW_SIGNALS(.15, .10)
 #endif
-#if defined(EXPLORE_RETRO) && !defined(EXPLORE_FLAT_GENLIST)
+#if (defined(EXPLORE_RETRO) || defined(EXPLORE_LIST_ROW_ART)) && !defined(EXPLORE_FLAT_GENLIST)
       program { signal: "mouse,in"; source: "row.hit";
          action: STATE_SET "hover" 0.0; transition: DECELERATE .18; target: "row.highlight"; }
       program { signal: "mouse,out"; source: "row.hit";
@@ -173,10 +199,23 @@ group { name: "elm/gengrid/item/explore/default";
          }
          description { state: "alternate" 0.0; inherit: "default" 0.0; }
       }
-#ifdef EXPLORE_RETRO
+#ifdef EXPLORE_GRID_TILE_ART
+      part { name: "tile"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; rel.to: "surface";
+            image.normal: EXPLORE_GRID_TILE_ART;
+            image.border: 12 12 12 12; image.border_scale: 1;
+         }
+      }
+#endif
+#if defined(EXPLORE_RETRO) || defined(EXPLORE_GRID_TILE_ART)
       part { name: "selection"; type: IMAGE; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; color: 255 255 255 0;
             rel1.to: "surface";
+#ifdef EXPLORE_GRID_TILE_ART
+            rel2.to: "surface";
+            image.normal: EXPLORE_GRID_TILE_ACTIVE_ART;
+            image.border: 12 12 12 12; image.border_scale: 1;
+#else
 #ifdef EXPLORE_PLAIN_FILENAMES
             rel2 { to: "surface"; offset: -1 1; }
 #else
@@ -184,6 +223,7 @@ group { name: "elm/gengrid/item/explore/default";
 #endif
             image.normal: "explore_selection_tile.svg";
             image.border: 24 24 24 24; image.border_scale: 1; image.border_scale_by: 0.55;
+#endif
          }
          description { state: "selected" 0.0; inherit: "default" 0.0; color: 255 255 255 255; }
       }
@@ -197,7 +237,7 @@ group { name: "elm/gengrid/item/explore/default";
          source: "explore/selection_outline";
          description { state: "default" 0.0; rel.to: "selection"; visible: 0; }
          description { state: "selected" 0.0; inherit: "default" 0.0;
-#ifndef EXPLORE_RETRO
+#if !defined(EXPLORE_RETRO) && !defined(EXPLORE_GRID_TILE_ART)
             visible: 1;
 #endif
          }
@@ -228,13 +268,13 @@ group { name: "elm/gengrid/item/explore/default";
             rel1.offset: 10 10;
             rel2 { relative: 1 0; to_y: "elm.text"; offset: -11 -3; }
          }
-#ifdef EXPLORE_RETRO
+#if defined(EXPLORE_RETRO) || defined(EXPLORE_GRID_TILE_ART)
          description { state: "lifted" 0.0; inherit: "default" 0.0;
             rel1.offset: 10 6; rel2.offset: -11 -7;
          }
 #endif
       }
-#ifdef EXPLORE_RETRO
+#if defined(EXPLORE_RETRO) || defined(EXPLORE_GRID_TILE_ART)
       part { name: "tile.hit"; type: RECT; ignore_flags: ON_HOLD;
          description { state: "default" 0.0; color: 0 0 0 0; }
       }
@@ -242,7 +282,7 @@ group { name: "elm/gengrid/item/explore/default";
    }
    programs {
       EXPLORE_ROW_SIGNALS(.15, .10)
-#ifdef EXPLORE_RETRO
+#if defined(EXPLORE_RETRO) || defined(EXPLORE_GRID_TILE_ART)
       program { signal: "mouse,in"; source: "tile.hit";
          action: STATE_SET "lifted" 0.0; transition: DECELERATE .16; target: "elm.swallow.icon"; }
       program { signal: "mouse,out"; source: "tile.hit";

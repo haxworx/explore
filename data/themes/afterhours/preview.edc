@@ -1,0 +1,74 @@
+group { name: "explore/theme_preview"; inherit: "explore/window"; min: 360 280;
+   parts {
+      part { name: "console.readout.file";
+         description { state: "default" 0.0; text.text: "Afterhours Session.wav"; }
+      }
+      part { name: "workspace"; type: SPACER;
+         description { state: "default" 0.0; rel.to: "explore.workspace";
+         }
+      }
+      #define SAMPLE_FOLDER_PLATE "folder.bay"
+      #include "../explore_preview_browser.edc"
+      #undef SAMPLE_FOLDER_PLATE
+#define CONSOLE_PREVIEW_CHANNEL(NAME, ICON, LABEL) \
+      part { name: NAME; type: GROUP; source: "explore/afterhours/channel"; mouse_events: 0; \
+         insert_before: ICON; \
+         description { state: "default" 0.0; rel.to: LABEL; \
+            rel1.offset: -16 0; rel2.offset: -2 0; \
+         } \
+      }
+      CONSOLE_PREVIEW_CHANNEL("home.channel", "home.icon", "home.label")
+      CONSOLE_PREVIEW_CHANNEL("project.channel", "project.icon", "project.label")
+#undef CONSOLE_PREVIEW_CHANNEL
+#define CONSOLE_PREVIEW_BAY(NAME, ICON, COLUMN) \
+      part { name: NAME; type: GROUP; source: "explore/afterhours/display_bay"; mouse_events: 0; \
+         insert_before: ICON; \
+         description { state: "default" 0.0; \
+            rel1 { to: "file.items"; relative: (COLUMN / 3.0) 0; offset: 3 -3; } \
+            rel2 { to: "file.items"; relative: ((COLUMN + 1) / 3.0) 1; offset: -4 2; } \
+         } \
+      }
+      CONSOLE_PREVIEW_BAY("folder.bay", "folder", 0)
+      CONSOLE_PREVIEW_BAY("file.bay", "file", 1)
+      CONSOLE_PREVIEW_BAY("photo.bay", "photo", 2)
+#undef CONSOLE_PREVIEW_BAY
+      part { name: "path"; type: TEXT; mouse_events: 0;
+         description { state: "default" 0.0; color: EXPLORE_ACCENT;
+            rel.to: "explore.path";
+            text { font: EXPLORE_UI_FONT; size: 11; align: 0 .5; ellipsis: 1; }
+         }
+      }
+      part { name: "status"; type: TEXT; mouse_events: 0;
+         description { state: "default" 0.0; color: EXPLORE_ACCENT;
+            rel.to: "explore.status";
+            text { font: EXPLORE_UI_FONT; size: 11; align: 1 .5; ellipsis: 1; }
+         }
+      }
+      part { name: "console.keys"; type: SPACER;
+         description { state: "default" 0.0; rel.to: "explore.toolbar";
+         }
+      }
+#define CONSOLE_KEY(NAME, SOURCE, N) \
+      part { name: NAME".key"; type: IMAGE; mouse_events: 0; \
+         description { state: "default" 0.0; image.normal: "afterhours-key.svg"; \
+            aspect: 1 1; aspect_preference: BOTH; max: 40 40; \
+            rel1 { to: "console.keys"; relative: (N / 7.0) 0; offset: 1 0; } \
+            rel2 { to: "console.keys"; relative: ((N + 1) / 7.0) 1; offset: -2 -1; } \
+         } \
+      } \
+      part { name: NAME; type: GROUP; source: SOURCE; mouse_events: 0; \
+         description { state: "default" 0.0; \
+            rel1 { to: NAME".key"; relative: .23 .23; } \
+            rel2 { to: NAME".key"; relative: .77 .77; } \
+         } \
+      }
+      CONSOLE_KEY("back", "explore/icon/back", 0)
+      CONSOLE_KEY("forward", "explore/icon/forward", 1)
+      CONSOLE_KEY("up", "explore/icon/up", 2)
+      CONSOLE_KEY("refresh", "explore/icon/refresh", 3)
+      CONSOLE_KEY("view", "explore/icon/grid", 4)
+      CONSOLE_KEY("search", "explore/icon/search", 5)
+      CONSOLE_KEY("transfers", "explore/action/transfers", 6)
+#undef CONSOLE_KEY
+   }
+}

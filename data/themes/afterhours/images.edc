@@ -1,0 +1,18 @@
+image: "afterhours-rack.svg" COMP;
+vector: "afterhours-record.svg";
+image: "afterhours-key.svg" COMP;
+image: "afterhours-key-hover.svg" COMP;
+image: "afterhours-key-down.svg" COMP;
+image: "afterhours-key-focus.svg" COMP;
+image: "afterhours-channel.svg" COMP;
+image: "afterhours-channel-lit.svg" COMP;
+image: "afterhours-bay.svg" COMP;
+image: "afterhours-bay-lit.svg" COMP;
+image: "afterhours-mat.svg" COMP;
+image: "explore_scroll_vertical.svg" COMP;
+image: "explore_scroll_horizontal.svg" COMP;
+image: "afterhours-fader.svg" COMP;
+image: "afterhours-arm.svg" COMP;
+image: "afterhours-led-strip.svg" COMP;
+image: "afterhours-platter-a.svg" COMP;
+image: "afterhours-platter-b.svg" COMP;

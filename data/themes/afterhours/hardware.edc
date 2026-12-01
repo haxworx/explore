@@ -1,0 +1,101 @@
+/* Positions use the rack artwork's original canvas coordinates. */
+#define RACK_BOUNDS(X, Y, W, H) \
+   rel1 { to: "console.rack"; relative: (X / 800.0) (Y / 180.0); } \
+   rel2 { to: "console.rack"; relative: ((X + W) / 800.0) ((Y + H) / 180.0); }
+
+#define RACK_FADER(ID, X, Y, W, H, DX, DY) \
+part { name: "rack.fader."ID; type: IMAGE; mouse_events: 0; \
+   description { state: "default" 0.0; image.normal: "afterhours-fader.svg"; \
+      RACK_BOUNDS(X, Y, W, H) \
+   } \
+   description { state: "raise" 0.0; inherit: "default" 0.0; \
+      RACK_BOUNDS((X + DX), (Y + DY), W, H) \
+   } \
+   description { state: "lower" 0.0; inherit: "default" 0.0; \
+      RACK_BOUNDS((X - DX), (Y - DY), W, H) \
+   } \
+}
+RACK_FADER("pitch.a", 240, 103, 22, 12, 0, -17)
+RACK_FADER("pitch.b", 752, 103, 22, 12, 0, -14)
+RACK_FADER("gain.a", 291, 121, 22, 12, 0, 11)
+RACK_FADER("gain.b", 487, 121, 22, 12, 0, -10)
+RACK_FADER("cross", 392, 142, 18, 15, 25, 0)
+#undef RACK_FADER
+
+#define RACK_DIAL(ID, X, Y, INK) \
+part { name: "rack.dial."ID; type: RECT; mouse_events: 0; \
+   description { state: "default" 0.0; color: INK; RACK_BOUNDS(X, Y, 2, 5) } \
+   description { state: "raise" 0.0; inherit: "default" 0.0; RACK_BOUNDS((X + 4), (Y + 2), 2, 4) } \
+   description { state: "lower" 0.0; inherit: "default" 0.0; RACK_BOUNDS((X - 4), (Y + 2), 2, 4) } \
+}
+#define RACK_AMBER 255 181 88 255
+#define RACK_TEAL 100 237 218 255
+RACK_DIAL("hi.a", 301, 31, RACK_AMBER)
+RACK_DIAL("mid.a", 301, 58, RACK_AMBER)
+RACK_DIAL("low.a", 301, 85, RACK_AMBER)
+RACK_DIAL("hi.b", 497, 31, RACK_TEAL)
+RACK_DIAL("mid.b", 497, 58, RACK_TEAL)
+RACK_DIAL("low.b", 497, 85, RACK_TEAL)
+#undef RACK_DIAL
+
+#define RACK_PLATTER(ID, X) \
+part { name: "rack.platter."ID; type: IMAGE; mouse_events: 0; \
+   description { state: "default" 0.0; image.normal: "afterhours-platter-"ID".svg"; \
+      RACK_BOUNDS(X, 82, 38, 38) \
+      map { on: 1; smooth: 1; rotation.center: "rack.platter."ID; } \
+   } \
+   description { state: "turn" 0.0; inherit: "default" 0.0; map.rotation.z: 360; } \
+}
+RACK_PLATTER("a", 108)
+RACK_PLATTER("b", 620)
+#undef RACK_PLATTER
+
+#define RACK_ARM(ID, ORIGIN) \
+part { name: "rack.pivot."ID; type: SPACER; \
+   description { state: "default" 0.0; RACK_BOUNDS((ORIGIN + 205), 40, 0, 0) } \
+} \
+part { name: "rack.arm."ID; type: IMAGE; mouse_events: 0; \
+   description { state: "default" 0.0; image.normal: "afterhours-arm.svg"; \
+      RACK_BOUNDS((ORIGIN + 157), 37, 55, 89) \
+      map { on: 1; smooth: 1; rotation.center: "rack.pivot."ID; } \
+   } \
+   description { state: "raise" 0.0; inherit: "default" 0.0; map.rotation.z: -9; } \
+   description { state: "lower" 0.0; inherit: "default" 0.0; map.rotation.z: 11; } \
+}
+RACK_ARM("a", 12)
+RACK_ARM("b", 524)
+#undef RACK_ARM
+
+#define RACK_METER(ID, X, IDLE, HIGH, LOW) \
+part { name: "rack.meter.clip."ID; type: RECT; mouse_events: 0; \
+   description { state: "default" 0.0; RACK_BOUNDS(X, IDLE, 6, (125 - IDLE)) } \
+   description { state: "raise" 0.0; inherit: "default" 0.0; RACK_BOUNDS(X, HIGH, 6, (125 - HIGH)) } \
+   description { state: "lower" 0.0; inherit: "default" 0.0; RACK_BOUNDS(X, LOW, 6, (125 - LOW)) } \
+} \
+part { name: "rack.meter."ID; type: IMAGE; mouse_events: 0; clip_to: "rack.meter.clip."ID; \
+   description { state: "default" 0.0; image.normal: "afterhours-led-strip.svg"; \
+      RACK_BOUNDS(X, 58, 6, 67) \
+   } \
+}
+RACK_METER("a.l", 375, 93, 58, 107)
+RACK_METER("a.r", 386, 100, 65, 114)
+RACK_METER("b.l", 405, 107, 65, 100)
+RACK_METER("b.r", 416, 100, 58, 107)
+#undef RACK_METER
+
+#define RACK_PLAY(ID, X, INK) \
+part { name: "rack.play."ID; type: RECT; mouse_events: 0; \
+   description { state: "default" 0.0; color: 11 11 18 0; RACK_BOUNDS(X, 131, 23, 20) } \
+   description { state: "raise" 0.0; inherit: "default" 0.0; color: INK; } \
+   description { state: "lower" 0.0; inherit: "default" 0.0; color: 11 11 18 170; } \
+}
+#define RACK_AMBER_FLASH 255 181 88 95
+#define RACK_TEAL_FLASH 100 237 218 95
+RACK_PLAY("a", 28, RACK_AMBER_FLASH)
+RACK_PLAY("b", 540, RACK_TEAL_FLASH)
+#undef RACK_AMBER_FLASH
+#undef RACK_TEAL_FLASH
+#undef RACK_PLAY
+#undef RACK_AMBER
+#undef RACK_TEAL
+#undef RACK_BOUNDS

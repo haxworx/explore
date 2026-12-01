@@ -1,0 +1,89 @@
+part { name: "title";
+   description { state: "default" 0.0;
+      text { text: "EXPLORE  /  AFTERHOURS"; font: "Monospace:style=Bold"; size: 12; }
+   }
+}
+part { name: "accent";
+   description { state: "default" 0.0; visible: 0; }
+}
+part { name: "console.rack"; type: IMAGE; mouse_events: 0; scale: 1;
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "inner"; relative: 0 0; offset: 10 35; }
+      rel2 { to: "inner"; relative: 1 .43; offset: -11 0; }
+      align: .5 0;
+      aspect: 4.4444 4.4444; aspect_preference: BOTH;
+      max: 800 180;
+      image.normal: "afterhours-rack.svg";
+   }
+}
+/* The apertures follow the LED windows drawn into the 800 by 180 rack. */
+#define CONSOLE_READOUT(ID, LABEL, X1, Y1, X2, Y2, INK) \
+part { name: "console.screen.clip."ID; type: RECT; mouse_events: 0; \
+   description { state: "default" 0.0; \
+      rel1 { to: "console.rack"; relative: (X1 / 800.0) (Y1 / 180.0); } \
+      rel2 { to: "console.rack"; relative: (X2 / 800.0) (Y2 / 180.0); } \
+   } \
+} \
+part { name: "console.readout."ID; type: TEXT; mouse_events: 0; scale: 1; \
+   clip_to: "console.screen.clip."ID; \
+   description { state: "default" 0.0; rel.to: "console.screen.clip."ID; color: INK; \
+      align: 0 .5; \
+      text { text: LABEL; font: EXPLORE_UI_BOLD_FONT; size: 9; \
+         min: 1 0; align: 0 .5; ellipsis: -1; \
+      } \
+   } \
+   description { state: "tail" 0.0; inherit: "default" 0.0; align: 1 .5; } \
+}
+#define AFTERHOURS_AMBER 255 193 113 255
+#define AFTERHOURS_VIOLET 222 185 255 255
+#define AFTERHOURS_TEAL 119 241 217 255
+CONSOLE_READOUT("left", "DECK A", 49, 23, 187, 38, AFTERHOURS_AMBER)
+CONSOLE_READOUT("file", "MASTER MIX", 338, 25, 462, 42, AFTERHOURS_VIOLET)
+CONSOLE_READOUT("right", "DECK B", 561, 23, 699, 38, AFTERHOURS_TEAL)
+#undef AFTERHOURS_AMBER
+#undef AFTERHOURS_VIOLET
+#undef AFTERHOURS_TEAL
+#undef CONSOLE_READOUT
+
+#include "hardware.edc"
+
+part { name: "console.display"; type: RECT; mouse_events: 0; scale: 1;
+   insert_before: "explore.workspace";
+   description { state: "default" 0.0; offset_scale: 1; color: 13 21 27 255;
+      rel1 { to_x: "inner"; to_y: "console.rack"; relative: 0 1; offset: 13 6; }
+      rel2 { to_x: "inner"; to_y: "console.rack"; relative: 1 1; offset: -14 36; }
+   }
+}
+part { name: "explore.path"; type: SWALLOW; scale: 1;
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "console.display"; offset: 8 2; }
+      rel2 { to: "console.display"; offset: -9 -3; }
+   }
+}
+part { name: "explore.workspace";
+   description { state: "default" 0.0;
+      rel1 { to_x: "inner"; to_y: "console.display"; relative: 0 1; offset: 13 5; }
+      rel2 { to_x: "inner"; to_y: "bar"; relative: 1 0; offset: -14 -5; }
+   }
+}
+part { name: "bar";
+   description { state: "default" 0.0;
+      rel1 { to: "inner"; relative: 0 1; offset: 13 -51; }
+      rel2 { to: "inner"; relative: 1 1; offset: -14 -8; }
+   }
+}
+part { name: "explore.toolbar";
+   description { state: "default" 0.0;
+      rel1 { to: "bar"; offset: 3 1; }
+      rel2 { to: "bar"; offset: -124 -2; }
+   }
+}
+part { name: "explore.status";
+   description { state: "default" 0.0;
+      rel1 { to: "bar"; relative: 1 0; offset: -118 0; }
+      rel2 { to: "bar"; offset: -9 -1; }
+   }
+}
+part { name: "explore.status.label";
+   description { state: "default" 0.0; color: EXPLORE_ACCENT; text.size: 10; }
+}

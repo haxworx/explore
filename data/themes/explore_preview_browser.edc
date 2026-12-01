@@ -66,8 +66,14 @@ CABINET_FILE("photo", "explore/icon/photo", 2)
 #undef CABINET_FILE
 part { name: "folder.text"; type: TEXT; mouse_events: 0;
    description { state: "default" 0.0; color: EXPLORE_INK;
+#ifdef SAMPLE_FOLDER_PLATE
+      rel1 { to: SAMPLE_FOLDER_PLATE; relative: 0 1; offset: 4 -18; }
+      rel2 { to: SAMPLE_FOLDER_PLATE; offset: -5 -4; }
+      text { font: EXPLORE_UI_FONT; size: 9; align: .5 .5; ellipsis: 1; }
+#else
       rel1 { to_x: "file.items"; to_y: "folder"; relative: 0 1; offset: 0 0; }
       rel2 { to_x: "file.items"; to_y: "folder"; relative: .62 1; offset: -1 12; }
       text { font: EXPLORE_UI_FONT; size: 9; align: 0 .5; ellipsis: 1; }
+#endif
    }
 }

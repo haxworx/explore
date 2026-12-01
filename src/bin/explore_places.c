@@ -250,7 +250,7 @@ explore_places_theme(Explore_Window *window)
    const char *favorite, *background;
    Evas_Object *edje;
    int r, g, b;
-   Eina_Bool custom, themed_icons;
+   Eina_Bool custom, separate_rows, themed_icons;
 
    heading = elm_genlist_item_class_new();
    row = elm_genlist_item_class_new();
@@ -262,17 +262,18 @@ explore_places_theme(Explore_Window *window)
         return;
      }
    custom = elm_layout_data_get(window->layout, "retro_artwork") != NULL;
+   separate_rows = elm_layout_data_get(window->layout, "places_style") != NULL;
 
    themed_icons = custom || elm_layout_data_get(window->layout, "place_icons") != NULL;
 
-   heading->item_style = custom ? "explore_place_heading" : "group_index";
+   heading->item_style = custom || separate_rows ? "explore_place_heading" : "group_index";
    heading->func.text_get = explore_place_text;
    heading->func.del = explore_place_free;
-   row->item_style = explore_list_item_style(window);
+   row->item_style = separate_rows ? "explore_place" : explore_list_item_style(window);
    row->func.text_get = explore_place_text;
    row->func.content_get = explore_place_icon;
    row->func.del = explore_place_free;
-   elm_object_style_set(window->places, custom ? "explore/rails" : "default");
+   elm_object_style_set(window->places, custom || separate_rows ? "explore/rails" : "default");
    background = elm_layout_data_get(window->layout, "places_body");
    edje = elm_layout_edje_get(window->places);
    if (background && sscanf(background, "%d %d %d", &r, &g, &b) == 3)

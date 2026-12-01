@@ -113,6 +113,42 @@ explore_item_icon(void *data, Evas_Object *obj, const char *part)
    return image;
 }
 
+static void
+explore_pane_readout_set(Evas_Object *layout, const char *part, const char *value)
+{
+   Evas_Object *edje = elm_layout_edje_get(layout);
+   const char *old = edje_object_part_text_get(edje, part);
+
+   if (old && !strcmp(old, value)) return;
+   edje_object_part_text_set(edje, part, value);
+   elm_layout_signal_emit(layout, "explore,readout,changed", part);
+}
+
+static void
+explore_pane_readouts_update(Explore_Window *window, const Explore_File *file)
+{
+   Explore_Pane *active = window->active;
+   Eina_Bool split = window->view == EXPLORE_SPLIT;
+   const char *left = split ? window->panes[0].path : NULL;
+   const char *right = split ? window->panes[1].path : NULL;
+
+   if (!edje_object_part_exists(elm_layout_edje_get(window->layout), "console.readout.file"))
+     return;
+   if (!file && active && active->items)
+     {
+        Elm_Object_Item *item = active->items_grid ? elm_gengrid_selected_item_get(active->items) :
+                                                     elm_genlist_selected_item_get(active->items);
+
+        if (!item) item = elm_object_focused_item_get(active->items);
+        if (item) file = elm_object_item_data_get(item);
+     }
+   if (left && !strcmp(left, EXPLORE_TRASH_PATH)) left = _("Trash");
+   if (right && !strcmp(right, EXPLORE_TRASH_PATH)) right = _("Trash");
+   explore_pane_readout_set(window->layout, "console.readout.file", file ? file->name : "MASTER MIX");
+   explore_pane_readout_set(window->layout, "console.readout.left", left ? left : "DECK A");
+   explore_pane_readout_set(window->layout, "console.readout.right", right ? right : "DECK B");
+}
+
 void
 explore_pane_status(Explore_Pane *pane)
 {
@@ -140,6 +176,25 @@ explore_pane_selected(void *data, Evas_Object *obj EINA_UNUSED, void *event_info
    pane->window->active = pane;
    explore_navigation_update(pane->window);
    explore_status_set(pane->window, file->trash_origin ? file->trash_origin : file->name);
+   explore_pane_readouts_update(pane->window, file);
+}
+
+static void
+explore_pane_readout_focused(void *data, Evas_Object *obj EINA_UNUSED, void *event_info)
+{
+   Explore_Pane *pane = data;
+
+   if (pane->window->win && pane == pane->window->active && !pane->restoring_selection)
+     explore_pane_readouts_update(pane->window, elm_object_item_data_get(event_info));
+}
+
+static void
+explore_pane_readout_unselected(void *data, Evas_Object *obj EINA_UNUSED, void *event_info EINA_UNUSED)
+{
+   Explore_Pane *pane = data;
+
+   if (pane->window->win && pane == pane->window->active && !pane->restoring_selection)
+     explore_pane_readouts_update(pane->window, NULL);
 }
 
 void
@@ -573,6 +628,7 @@ explore_pane_populate(void *data)
         pane->restore_scroll = ecore_timer_add(1.0 / 60.0, explore_pane_restore_scroll, pane);
      }
    pane->populate = NULL;
+   explore_pane_readouts_update(window, NULL);
    if (pane->filter && pane == window->active) explore_pane_status(pane);
    return ECORE_CALLBACK_CANCEL;
 }
@@ -712,6 +768,9 @@ explore_pane_render_items(Explore_Pane *pane, Eina_Bool preserve_state)
    evas_object_smart_callback_add(pane->items, "focused", explore_pane_focus, pane);
    if (grid)
      evas_object_smart_callback_add(pane->items, "item,focused", explore_pane_selected, pane);
+   else
+     evas_object_smart_callback_add(pane->items, "item,focused", explore_pane_readout_focused, pane);
+   evas_object_smart_callback_add(pane->items, "unselected", explore_pane_readout_unselected, pane);
    evas_object_smart_callback_add(pane->items, "clicked,right", explore_context_show, pane);
    evas_object_event_callback_add(pane->items, EVAS_CALLBACK_MOUSE_UP, explore_context_empty, pane);
    evas_object_event_callback_add(pane->items, EVAS_CALLBACK_KEY_DOWN, explore_pane_type_to_search, pane);
@@ -729,6 +788,7 @@ void
 explore_pane_render(Explore_Pane *pane)
 {
    explore_pane_render_items(pane, EINA_TRUE);
+   explore_pane_readouts_update(pane->window, NULL);
 }
 
 static void explore_pane_load(Explore_Pane *pane, const char *path, Eina_Bool refresh);
@@ -868,7 +928,7 @@ explore_pane_loaded(void *owner, void *data)
 {
    Explore_Pane *pane;
    Explore_Directory *directory;
-   Eina_Bool dirty;
+   Eina_Bool dirty, path_changed, navigated;
    Eina_List *old_files;
 
    pane = owner;
@@ -915,7 +975,9 @@ explore_pane_loaded(void *owner, void *data)
         return;
      }
 
-   if (!pane->path || strcmp(pane->path, directory->path))
+   path_changed = !pane->path || strcmp(pane->path, directory->path);
+   navigated = pane->path && path_changed && !directory->refresh;
+   if (path_changed)
      {
         explore_watch_free(pane->watch);
         pane->watch = strcmp(directory->path, EXPLORE_TRASH_PATH) ?
@@ -957,6 +1019,9 @@ explore_pane_loaded(void *owner, void *data)
         explore_navigation_update(pane->window);
         explore_pane_status(pane);
      }
+   if (navigated)
+     elm_layout_signal_emit(pane->window->layout, "explore,directory,changed", "explore");
+   explore_pane_readouts_update(pane->window, NULL);
    if (dirty) explore_pane_changed(pane);
 }
 
@@ -1024,6 +1089,7 @@ explore_pane_focus(void *data, Evas_Object *obj EINA_UNUSED, void *event_info EI
    pane->window->active = pane;
    explore_navigation_update(pane->window);
    explore_pane_status(pane);
+   explore_pane_readouts_update(pane->window, NULL);
 }
 
 static void

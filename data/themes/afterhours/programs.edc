@@ -1,0 +1,83 @@
+program { signal: "load"; source: "";
+   after: "hand.pitch.a.up"; after: "hand.pitch.b.down";
+   after: "hand.mix.up"; after: "hand.eq.a.up"; after: "hand.eq.b.down";
+   after: "hand.arm.a.up"; after: "hand.arm.b.down";
+   after: "hand.meter.a.up"; after: "hand.meter.b.down";
+   after: "platter.a.turn"; after: "platter.b.turn";
+}
+
+/* Each group pauses at its setting before the next adjustment. */
+#define RACK_GESTURE(ID, TARGETS, ATTACK, FIRST_HOLD, RELEASE, SECOND_HOLD) \
+program { name: "hand."ID".up"; in: FIRST_HOLD 0; \
+   action: STATE_SET "raise" 0.0; transition: SINUSOIDAL ATTACK; \
+   TARGETS after: "hand."ID".down"; \
+} \
+program { name: "hand."ID".down"; in: SECOND_HOLD 0; \
+   action: STATE_SET "lower" 0.0; transition: DECELERATE RELEASE; \
+   TARGETS after: "hand."ID".up"; \
+}
+#define PITCH_A target: "rack.fader.pitch.a"; target: "rack.play.a";
+#define PITCH_B target: "rack.fader.pitch.b"; target: "rack.play.b";
+#define MIX_FADERS target: "rack.fader.cross"; target: "rack.fader.gain.a"; target: "rack.fader.gain.b";
+#define EQ_A target: "rack.dial.hi.a"; target: "rack.dial.mid.b"; target: "rack.dial.low.a";
+#define EQ_B target: "rack.dial.hi.b"; target: "rack.dial.mid.a"; target: "rack.dial.low.b";
+#define ARM_A target: "rack.arm.a";
+#define ARM_B target: "rack.arm.b";
+#define METER_A target: "rack.meter.clip.a.l"; target: "rack.meter.clip.a.r";
+#define METER_B target: "rack.meter.clip.b.l"; target: "rack.meter.clip.b.r";
+RACK_GESTURE("pitch.a", PITCH_A, .36, .8, .64, 2.6)
+RACK_GESTURE("pitch.b", PITCH_B, .42, 1.1, .48, 2.2)
+RACK_GESTURE("mix", MIX_FADERS, .46, 1.0, .62, .8)
+RACK_GESTURE("eq.a", EQ_A, .26, 1.6, .43, 1.3)
+RACK_GESTURE("eq.b", EQ_B, .38, 1.8, .32, 1.7)
+RACK_GESTURE("arm.a", ARM_A, .71, 2.7, .90, 3.5)
+RACK_GESTURE("arm.b", ARM_B, .86, 2.2, .77, 4.1)
+RACK_GESTURE("meter.a", METER_A, .18, .08, .35, .12)
+RACK_GESTURE("meter.b", METER_B, .22, .06, .29, .09)
+#undef PITCH_A
+#undef PITCH_B
+#undef MIX_FADERS
+#undef EQ_A
+#undef EQ_B
+#undef ARM_A
+#undef ARM_B
+#undef METER_A
+#undef METER_B
+#undef RACK_GESTURE
+
+#define RACK_SPIN(ID, PERIOD) \
+program { name: "platter."ID".turn"; \
+   action: STATE_SET "turn" 0.0; transition: LINEAR PERIOD; \
+   target: "rack.platter."ID; after: "platter."ID".reset"; \
+} \
+program { name: "platter."ID".reset"; \
+   action: STATE_SET "default" 0.0; target: "rack.platter."ID; after: "platter."ID".turn"; \
+}
+RACK_SPIN("a", 1.8)
+RACK_SPIN("b", 1.35)
+#undef RACK_SPIN
+
+program { signal: "explore,directory,changed"; source: "explore";
+   action: PLAY_SAMPLE "afterhours-scratch" 1.0 INTERFACE;
+}
+
+#define CONSOLE_SCROLL(ID) \
+program { signal: "explore,readout,changed"; source: "console.readout."ID; \
+   action: ACTION_STOP; target: "readout.tail."ID; target: "readout.head."ID; \
+   after: "readout.reset."ID; \
+} \
+program { name: "readout.reset."ID; \
+   action: STATE_SET "default" 0.0; target: "console.readout."ID; after: "readout.tail."ID; \
+} \
+program { name: "readout.tail."ID; in: .95 0; \
+   action: STATE_SET "tail" 0.0; transition: LINEAR 4.6; \
+   target: "console.readout."ID; after: "readout.head."ID; \
+} \
+program { name: "readout.head."ID; in: .95 0; \
+   action: STATE_SET "default" 0.0; transition: LINEAR 4.6; \
+   target: "console.readout."ID; after: "readout.tail."ID; \
+}
+CONSOLE_SCROLL("left")
+CONSOLE_SCROLL("file")
+CONSOLE_SCROLL("right")
+#undef CONSOLE_SCROLL

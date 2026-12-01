@@ -1,0 +1,61 @@
+#define EXPLORE_CUSTOM 1
+#define EXPLORE_ELARO_CHROME 1
+#define EXPLORE_BEVELED_CONTROLS 1
+#define EXPLORE_FRAME_SLICES image.border: 14 14 14 14;
+#define EXPLORE_BODY 18 19 25 255
+#define EXPLORE_BAR 35 34 45 255
+#define EXPLORE_SIDEBAR 25 25 34 255
+#define EXPLORE_ACCENT 100 237 218 255
+#define EXPLORE_PANEL 31 30 42 255
+#define EXPLORE_RAISED 52 47 67 255
+#define EXPLORE_SELECTED 70 54 91 255
+#define EXPLORE_INK 240 235 249 255
+#define EXPLORE_MUTED 178 171 194 255
+#define EXPLORE_CHROME 29 29 38 255
+#define EXPLORE_EDGE 97 89 116 255
+#define EXPLORE_TITLE_INK 238 225 255 255
+#define EXPLORE_UI_FONT "Monospace"
+#define EXPLORE_UI_BOLD_FONT "Monospace:style=Bold"
+#define EXPLORE_UI_BOLD_TAG "+ font=Monospace:style=Bold"
+#define EXPLORE_TOOLBAR_BUTTON_SIZE 38
+#define EXPLORE_TOOLBAR_ICON_INSET 9
+#define EXPLORE_TOOLBAR_FACE "afterhours-key.svg"
+#define EXPLORE_TOOLBAR_HOVER "afterhours-key-hover.svg"
+#define EXPLORE_TOOLBAR_PRESSED "afterhours-key-down.svg"
+#define EXPLORE_TOOLBAR_FOCUS "afterhours-key-focus.svg"
+#define EXPLORE_MENU_ROW_HEIGHT 34
+#define EXPLORE_MENU_TEXT_SIZE 11
+#define EXPLORE_MENU_FONT "Monospace:style=Bold"
+#define EXPLORE_MENU_PANEL 31 29 42 255
+#define EXPLORE_MENU_HOVER_COLOR 43 67 73 255
+#define EXPLORE_MENU_PRESS_COLOR 86 57 52 255
+#define EXPLORE_MENU_INK 242 231 252 255
+#define EXPLORE_MENU_ROW_INSET 4
+#define EXPLORE_MENU_LABEL_PAD 13
+#define EXPLORE_MENU_MARK 2
+#define EXPLORE_MENU_REVEAL 0
+#define EXPLORE_MENU_OPEN 0.17
+#define EXPLORE_MENU_HOVER 0.13
+#define EXPLORE_MENU_SEPARATOR_HEIGHT 8
+#define EXPLORE_MENU_MARK_COLOR 100 237 218 255
+#define EXPLORE_PLACE_ICONS
+#define EXPLORE_FULL_COLOR_TRASH
+#define EXPLORE_PLACES_BODY 22 21 29
+#define EXPLORE_SCROLLER_TEXTURE "afterhours-mat.svg"
+#define EXPLORE_LIST_ROW_ART "afterhours-channel.svg"
+#define EXPLORE_LIST_ROW_ACTIVE_ART "afterhours-channel-lit.svg"
+#define EXPLORE_LIST_ROW_HEIGHT 56
+#define EXPLORE_LIST_TEXT_SIZE 13
+#define EXPLORE_GRID_TILE_ART "afterhours-bay.svg"
+#define EXPLORE_GRID_TILE_ACTIVE_ART "afterhours-bay-lit.svg"
+#define EXPLORE_THEME_EXTRA_COLLECTIONS "afterhours/sounds.edc"
+#define EXPLORE_PLACES_GROUPS "afterhours/places.edc"
+#define EXPLORE_PHOTO_ICON
+#define EXPLORE_PHOTO_FALLBACK
+#define EXPLORE_THEME_ICON "afterhours-record.svg"
+#define EXPLORE_WINDOW_EXTRA_IMAGES "afterhours/images.edc"
+#define EXPLORE_WINDOW_EXTRA_PARTS "afterhours/window.edc"
+#define EXPLORE_WINDOW_EXTRA_PROGRAMS "afterhours/programs.edc"
+#define EXPLORE_CUSTOM_PREVIEW "afterhours/preview.edc"
+
+#include "../explore_theme.edc"

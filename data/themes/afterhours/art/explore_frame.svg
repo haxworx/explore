@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88">
+<defs><linearGradient id="metal" x2="0" y2="1"><stop offset="0" stop-color="#656470"/><stop offset="0.16" stop-color="#33343c"/><stop offset="0.48" stop-color="#1a1b21"/><stop offset="0.8" stop-color="#303139"/><stop offset="1" stop-color="#696773"/></linearGradient></defs>
+<rect x="1" y="1" width="86" height="86" rx="12" fill="url(#metal)" stroke="#121219"/>
+<rect x="5" y="5" width="78" height="78" rx="9" fill="#262730" stroke="#888391"/>
+<rect x="8" y="8" width="72" height="72" rx="6" fill="#17181d" stroke="#0d0e12"/>
+<path d="M12 37V14Q12 11 16 11H71M76 52V73Q76 77 71 77H16" fill="none" stroke="#3d3c46" stroke-width="1" stroke-linecap="round"/>
+<circle cx="8" cy="8" r="2.6" fill="#18181e" stroke="#777481"/><path d="M6.8 6.8l2.4 2.4" fill="none" stroke="#92909d" stroke-width="1" stroke-linecap="round"/><circle cx="80" cy="8" r="2.6" fill="#18181e" stroke="#777481"/><path d="M78.8 6.8l2.4 2.4" fill="none" stroke="#92909d" stroke-width="1" stroke-linecap="round"/><circle cx="8" cy="80" r="2.6" fill="#18181e" stroke="#777481"/><path d="M6.8 78.8l2.4 2.4" fill="none" stroke="#92909d" stroke-width="1" stroke-linecap="round"/><circle cx="80" cy="80" r="2.6" fill="#18181e" stroke="#777481"/><path d="M78.8 78.8l2.4 2.4" fill="none" stroke="#92909d" stroke-width="1" stroke-linecap="round"/>
+</svg>

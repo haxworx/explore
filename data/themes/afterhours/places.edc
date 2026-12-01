@@ -1,0 +1,102 @@
+group { name: "explore/afterhours/channel";
+   parts {
+      part { name: "plate"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; image.normal: "afterhours-channel.svg";
+            image.border: 18 18 10 10; image.border_scale: 1;
+         }
+      }
+   }
+}
+group { name: "explore/afterhours/display_bay";
+   parts {
+      part { name: "plate"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; image.normal: "afterhours-bay.svg";
+            image.border: 12 12 12 12; image.border_scale: 1;
+         }
+      }
+   }
+}
+group { name: "elm/genlist/item/explore_place/default";
+   alias: "elm/genlist/item_odd/explore_place/default";
+   alias: "elm/genlist/item_compress/explore_place/default";
+   alias: "elm/genlist/item_compress_odd/explore_place/default";
+   min: 0 41;
+   data.item: "texts" "elm.text";
+   data.item: "contents" "elm.swallow.icon";
+   data.item: "treesize" "0";
+   parts {
+      part { name: "channel"; type: GROUP; source: "explore/afterhours/channel";
+         mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1.offset: 3 1; rel2.offset: -4 -2;
+         }
+      }
+      part { name: "light"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; rel.to: "channel"; color: 255 255 255 0;
+            image.normal: "afterhours-channel-lit.svg";
+            image.border: 18 18 10 10; image.border_scale: 1;
+         }
+         description { state: "hover" 0.0; inherit: "default" 0.0; color: 255 255 255 166; }
+      }
+      part { name: "selection"; type: IMAGE; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; rel.to: "channel"; color: 255 255 255 0;
+            image.normal: "afterhours-channel-lit.svg";
+            image.border: 18 18 10 10; image.border_scale: 1;
+         }
+         description { state: "selected" 0.0; inherit: "default" 0.0; color: 255 255 255 255; }
+      }
+      part { name: "elm.swallow.icon"; type: SWALLOW; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1;
+            rel1 { relative: 0 .5; offset: 9 -15; }
+            rel2 { relative: 0 .5; offset: 38 14; }
+         }
+      }
+      part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
+            rel1.offset: 43 4; rel2.offset: -17 -5;
+            text { font: EXPLORE_UI_FONT; size: 12; align: 0 .5; ellipsis: 1; }
+         }
+      }
+      part { name: "hit"; type: RECT; ignore_flags: ON_HOLD; scale: 1;
+         description { state: "default" 0.0; color: 0 0 0 0; min: 0 41; }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "hit";
+         action: STATE_SET "hover" 0.0; transition: DECELERATE .15; target: "light"; }
+      program { signal: "mouse,out"; source: "hit";
+         action: STATE_SET "default" 0.0; transition: SINUSOIDAL .18; target: "light"; }
+      program { signal: "elm,state,selected"; source: "elm";
+         action: STATE_SET "selected" 0.0; target: "selection"; }
+      program { signal: "elm,state,unselected"; source: "elm";
+         action: STATE_SET "default" 0.0; transition: DECELERATE .14; target: "selection"; }
+   }
+}
+group { name: "elm/genlist/item/explore_place_heading/default";
+   alias: "elm/genlist/item_odd/explore_place_heading/default";
+   alias: "elm/genlist/item_compress/explore_place_heading/default";
+   alias: "elm/genlist/item_compress_odd/explore_place_heading/default";
+   min: 0 35;
+   data.item: "texts" "elm.text";
+   data.item: "treesize" "0";
+   parts {
+      part { name: "readout"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: 17 15 25 255;
+            min: 0 29;
+            rel1.offset: 4 4; rel2.offset: -5 -3;
+         }
+      }
+      part { name: "lamp"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: 255 183 97 255;
+            rel1 { relative: 0 .5; offset: 10 -2; }
+            rel2 { relative: 0 .5; offset: 13 1; }
+         }
+      }
+      part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: 231 192 255 255;
+            rel1.offset: 21 4; rel2.offset: -9 -4;
+            text { font: EXPLORE_UI_BOLD_FONT; size: 12; min: 0 1; align: 0 .5; ellipsis: 1; }
+         }
+      }
+   }
+}

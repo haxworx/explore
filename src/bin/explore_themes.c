@@ -24,6 +24,7 @@ const Explore_Theme explore_themes[EXPLORE_THEME_COUNT] = {
    { "tape-deck", "Tape Deck" },
    { "steampunk", "Steampunk" },
    { "wooden-crt", "Wooden CRT" },
+   { "afterhours", "Afterhours" },
 };
 
 typedef struct
@@ -157,26 +158,40 @@ explore_theme_item_icon(void *data, Evas_Object *list, const char *part)
    return icon;
 }
 
+static int
+explore_theme_title_compare(const void *a, const void *b)
+{
+   const Explore_Theme *const *left = a;
+   const Explore_Theme *const *right = b;
+
+   return strcoll(_((*left)->label), _((*right)->label));
+}
+
 static void
 explore_theme_chooser_items(Explore_Theme_Chooser *chooser)
 {
    Explore_Window *owner = chooser->owner;
    Elm_Genlist_Item_Class *style = elm_genlist_item_class_new();
    Elm_Object_Item *current = NULL;
+   const Explore_Theme *ordered[EXPLORE_THEME_COUNT];
    const Explore_Theme *selected = chooser->selected ? chooser->selected :
                                                        &explore_themes[owner->settings.theme];
    Eina_Bool custom = elm_layout_data_get(owner->layout, "retro_artwork") != NULL;
    unsigned int i;
 
    if (!style) return;
+   for (i = 0; i < EINA_C_ARRAY_LENGTH(ordered); i++)
+     ordered[i] = &explore_themes[i];
+   qsort(ordered, EINA_C_ARRAY_LENGTH(ordered), sizeof(ordered[0]),
+         explore_theme_title_compare);
    style->item_style = explore_list_item_style(owner);
    style->func.text_get = explore_theme_item_text;
    style->func.content_get = explore_theme_item_icon;
    elm_genlist_clear(chooser->list);
    elm_object_style_set(chooser->list, custom ? "explore/rails" : "default");
-   for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_themes); i++)
+   for (i = 0; i < EINA_C_ARRAY_LENGTH(ordered); i++)
      {
-        const Explore_Theme *theme = &explore_themes[i];
+        const Explore_Theme *theme = ordered[i];
         Elm_Object_Item *item = elm_genlist_item_append(chooser->list, style, theme, NULL,
                                                          ELM_GENLIST_ITEM_NONE,
                                                          explore_theme_choice, theme);

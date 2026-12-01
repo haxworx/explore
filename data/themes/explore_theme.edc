@@ -374,6 +374,9 @@ efl_version: 1 29;
 #endif
 
 collections {
+#ifdef EXPLORE_THEME_EXTRA_COLLECTIONS
+   #include EXPLORE_THEME_EXTRA_COLLECTIONS
+#endif
 #if defined(EXPLORE_CUSTOM) || defined(EXPLORE_EFM_TOOLBAR)
    #include "explore_menus.edc"
 #endif
@@ -421,6 +424,9 @@ collections {
 #ifdef EXPLORE_RETRO
    #include "explore_places.edc"
    #include "explore_dialogs.edc"
+#endif
+#ifdef EXPLORE_PLACES_GROUPS
+   #include EXPLORE_PLACES_GROUPS
 #endif
 #if defined(EXPLORE_RETRO) || defined(EXPLORE_SCROLLER_TEXTURE)
    #include "explore_scroller.edc"
@@ -571,6 +577,12 @@ collections {
 #ifdef EXPLORE_PLACE_ICONS
          item: "place_icons" "1";
 #endif
+#ifdef EXPLORE_PLACES_GROUPS
+         item: "places_style" "1";
+#endif
+#ifdef EXPLORE_PLACES_BODY
+         item: "places_body" EXPLORE_STR(EXPLORE_PLACES_BODY);
+#endif
 #ifdef EXPLORE_PHOTO_FALLBACK
          item: "photo_icon" "1";
 #endif
@@ -581,9 +593,6 @@ collections {
          item: "retro_artwork" "1";
 #if EXPLORE_RETRO_BOTTOM
          item: "toolbar_button_size" "38";
-#endif
-#ifdef EXPLORE_PLACES_BODY
-         item: "places_body" EXPLORE_STR(EXPLORE_PLACES_BODY);
 #endif
          item: "entry" EXPLORE_STR(EXPLORE_PANEL);
 #else
