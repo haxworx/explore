@@ -38,3 +38,14 @@ foreach theme : ['metallo', 'rephormed', 'silver-surfer']
 endforeach
 
 subdir('photon')
+
+elaro_icons = [
+  'back', 'button', 'button_focus', 'button_hover', 'button_pressed', 'close',
+  'compass', 'file', 'folder', 'forward', 'frame', 'grid', 'grip', 'hidden',
+  'home', 'list', 'maximize', 'menu', 'minimize', 'palette', 'plus', 'refresh',
+  'restore', 'search', 'selection_pattern', 'size', 'split', 'trash', 'up', 'visible',
+]
+
+foreach theme : ['observatory', 'crazy-lab']
+  subdir(theme)
+endforeach
