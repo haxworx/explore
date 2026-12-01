@@ -74,8 +74,13 @@ static void
 explore_theme_preview(Explore_Theme_Chooser *chooser, const Explore_Theme *theme)
 {
    char *path = explore_theme_path(chooser->owner, theme->name);
-   Eina_Bool available = path && elm_layout_file_set(chooser->preview, path, "explore/theme_preview");
-   Evas_Object *display = available ? chooser->preview : chooser->message;
+   Eina_Bool available;
+   Evas_Object *display;
+
+   /* Finish drawing the old preview before Edje releases its artwork. */
+   evas_sync(evas_object_evas_get(chooser->preview));
+   available = path && elm_layout_file_set(chooser->preview, path, "explore/theme_preview");
+   display = available ? chooser->preview : chooser->message;
 
    free(path);
    chooser->selected = available ? theme : NULL;
