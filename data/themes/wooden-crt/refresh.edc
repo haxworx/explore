@@ -1,0 +1,8 @@
+program { signal: "load"; source: ""; after: "crt.refresh.run"; }
+program { name: "crt.refresh.run";
+   action: STATE_SET "bottom" 0.0; transition: LINEAR 7.5;
+   target: "crt.refresh"; after: "crt.refresh.reset";
+}
+program { name: "crt.refresh.reset";
+   action: STATE_SET "default" 0.0; target: "crt.refresh"; after: "crt.refresh.run";
+}

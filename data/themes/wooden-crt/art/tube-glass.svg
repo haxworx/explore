@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+  <defs>
+    <radialGradient id="vignette">
+      <stop offset=".57" stop-color="#010905" stop-opacity="0"/>
+      <stop offset="1" stop-color="#010905" stop-opacity=".24"/>
+    </radialGradient>
+    <linearGradient id="reflection" x1="0" y1="0" x2=".24" y2="1">
+      <stop stop-color="#d2f5d9" stop-opacity=".18"/>
+      <stop offset=".47" stop-color="#9bd6b1" stop-opacity=".055"/>
+      <stop offset="1" stop-color="#9bd6b1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="240" fill="url(#vignette)"/>
+  <path d="M0 0H360V17C242 13 101 43 0 118Z" fill="url(#reflection)"/>
+</svg>

@@ -1,0 +1,73 @@
+/* The cabinet preview defines workspace with the bounds of its browser recess. */
+part { name: "places"; type: RECT; mouse_events: 0;
+   description { state: "default" 0.0; color: EXPLORE_SIDEBAR;
+#ifdef SAMPLE_PLACES_RIGHT
+      rel1 { to: "workspace"; relative: 1 0; offset: -83 0; }
+      rel2 { to: "workspace"; offset: -1 -1; }
+#else
+      rel1.to: "workspace";
+      rel2 { to: "workspace"; relative: 0 1; offset: 82 -1; }
+#endif
+   }
+}
+#include "explore_preview_places.edc"
+
+part { name: "files";
+#ifdef SAMPLE_FILE_TEXTURE
+   type: IMAGE;
+#else
+   type: RECT;
+#endif
+   mouse_events: 0;
+   description { state: "default" 0.0;
+#ifdef SAMPLE_PLACES_RIGHT
+      rel1.to: "workspace";
+      rel2 { to: "places"; relative: 0 1; offset: -2 -1; }
+#else
+      rel1 { to: "places"; relative: 1 0; offset: 1 0; }
+      rel2.to: "workspace";
+#endif
+#ifdef SAMPLE_FILE_TEXTURE
+      image.normal: SAMPLE_FILE_TEXTURE; fill.type: TILE;
+#else
+      color: EXPLORE_BODY;
+#endif
+   }
+}
+#ifdef SAMPLE_PATH_IN_FILES
+part { name: "path"; type: TEXT; mouse_events: 0;
+   description { state: "default" 0.0; color: EXPLORE_INK;
+      rel1 { to: "files"; offset: 5 1; }
+      rel2 { to: "files"; relative: 1 0; offset: -5 15; }
+      text { font: EXPLORE_UI_FONT; size: 9; align: 0 .5; ellipsis: 1; }
+   }
+}
+#define CABINET_FILE_TOP 16
+#else
+#define CABINET_FILE_TOP 2
+#endif
+part { name: "file.items"; type: SPACER;
+   description { state: "default" 0.0; rel.to: "files";
+      rel1.offset: 3 CABINET_FILE_TOP; rel2.offset: -4 -2;
+      max: -1 56;
+   }
+}
+#undef CABINET_FILE_TOP
+#define CABINET_FILE(NAME, SOURCE, COLUMN) \
+part { name: NAME; type: GROUP; source: SOURCE; mouse_events: 0; \
+   description { state: "default" 0.0; aspect: 1 1; aspect_preference: BOTH; max: 36 36; \
+      rel1 { to: "file.items"; relative: (COLUMN / 3.0) 0; offset: 1 0; } \
+      rel2 { to: "file.items"; relative: ((COLUMN + 1) / 3.0) 1; offset: -2 -14; } \
+   } \
+}
+CABINET_FILE("folder", "explore/icon/folder", 0)
+CABINET_FILE("file", "explore/icon/file", 1)
+CABINET_FILE("photo", "explore/icon/photo", 2)
+#undef CABINET_FILE
+part { name: "folder.text"; type: TEXT; mouse_events: 0;
+   description { state: "default" 0.0; color: EXPLORE_INK;
+      rel1 { to_x: "file.items"; to_y: "folder"; relative: 0 1; offset: 0 0; }
+      rel2 { to_x: "file.items"; to_y: "folder"; relative: .62 1; offset: -1 12; }
+      text { font: EXPLORE_UI_FONT; size: 9; align: 0 .5; ellipsis: 1; }
+   }
+}

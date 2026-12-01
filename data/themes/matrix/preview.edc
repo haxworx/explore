@@ -1,80 +1,29 @@
-group { name: "explore/theme_preview"; min: 330 252;
+group { name: "explore/theme_preview"; inherit: "explore/window"; min: 360 280;
    parts {
-      part { name: "terminal"; type: GROUP; source: "explore/window"; mouse_events: 0;
-         description { state: "default" 0.0; }
-      }
-      part { name: "sidebar"; type: RECT; mouse_events: 0;
-         description { state: "default" 0.0; color: EXPLORE_SIDEBAR;
-            rel1.offset: 44 92;
-            rel2 { relative: .36 1; offset: -1 -58; }
+      part { name: "workspace"; type: SPACER;
+         description { state: "default" 0.0; rel.to: "explore.workspace";
          }
       }
-      part { name: "sidebar.edge"; type: RECT; mouse_events: 0;
-         description { state: "default" 0.0; color: EXPLORE_EDGE;
-            rel1 { to: "sidebar"; relative: 1 0; offset: 0 0; }
-            rel2 { to: "sidebar"; relative: 1 1; offset: 0 -1; }
-         }
-      }
-#define MATRIX_LABEL(NAME, ANCHOR, Y, LABEL_COLOR, LEFT) \
-      part { name: NAME; type: TEXT; mouse_events: 0; \
-         description { state: "default" 0.0; color: LABEL_COLOR; \
-            rel1 { to: ANCHOR; relative: 0 0; offset: LEFT Y; } \
-            rel2 { to: ANCHOR; relative: 1 0; offset: -2 (Y + 16); } \
-            text { font: EXPLORE_UI_FONT; size: 9; align: 0 .5; ellipsis: 1; } \
-         } \
-      }
-#define MATRIX_PLACE(NAME, SOURCE, Y) \
-      part { name: NAME".icon"; type: GROUP; source: SOURCE; mouse_events: 0; \
-         description { state: "default" 0.0; \
-            rel1 { to: "sidebar"; relative: 0 0; offset: 6 Y; } \
-            rel2 { to: "sidebar"; relative: 0 0; offset: 21 (Y + 15); } \
-         } \
-      } \
-      MATRIX_LABEL(NAME".label", "sidebar", Y, EXPLORE_INK, 25)
-      MATRIX_LABEL("places.label", "sidebar", 5, EXPLORE_MUTED, 6)
-      MATRIX_PLACE("home", "explore/icon/home", 25)
-      MATRIX_LABEL("favorites.label", "sidebar", 50, EXPLORE_MUTED, 6)
-      MATRIX_PLACE("project", "explore/action/favorite", 70)
-      part { name: "files"; type: RECT; mouse_events: 0;
-         description { state: "default" 0.0; color: 0 0 0 0;
-            rel1 { to_x: "sidebar"; to_y: "sidebar"; relative: 1 0; offset: 10 0; }
-            rel2.offset: -112 -58;
-         }
-      }
-      MATRIX_LABEL("path", "files", 5, EXPLORE_INK, 1)
-#undef MATRIX_PLACE
-#undef MATRIX_LABEL
-#define MATRIX_FILE(NAME, SOURCE, LEFT, RIGHT) \
-      part { name: NAME; type: GROUP; source: SOURCE; mouse_events: 0; \
-         description { state: "default" 0.0; max: 42 42; \
-            rel1 { to: "files"; relative: LEFT .52; offset: 1 -18; } \
-            rel2 { to: "files"; relative: RIGHT .52; offset: -2 21; } \
-         } \
-      }
-      MATRIX_FILE("folder", "explore/icon/folder", 0, .32)
-      MATRIX_FILE("file", "explore/icon/file", .34, .66)
-      MATRIX_FILE("photo", "explore/icon/photo", .68, 1)
-#undef MATRIX_FILE
-      part { name: "folder.text"; type: TEXT; mouse_events: 0;
-         description { state: "default" 0.0; color: EXPLORE_INK;
-            rel1 { to_x: "files"; to_y: "folder"; relative: 0 1; offset: 0 0; }
-            rel2 { to: "folder"; relative: 1 1; offset: 9 17; }
-            text { font: EXPLORE_UI_FONT; size: 9; ellipsis: 1; }
-         }
-      }
+#define SAMPLE_PATH_IN_FILES
+      #include "../explore_preview_browser.edc"
+#undef SAMPLE_PATH_IN_FILES
       part { name: "status"; type: TEXT; mouse_events: 0;
          description { state: "default" 0.0; color: EXPLORE_INK;
-            rel1 { relative: 0 1; offset: 67 -60; }
-            rel2 { relative: 1 1; offset: -125 -43; }
+            rel.to: "explore.status"; rel1.offset: 4 0; rel2.offset: -5 -1;
             text { font: EXPLORE_UI_FONT; size: 9; align: 0 .5; ellipsis: 1; }
          }
       }
-#define MATRIX_KEY(NAME, SOURCE, Y) \
+      part { name: "preview.keys"; type: SPACER; scale: 1;
+         description { state: "default" 0.0; rel.to: "explore.toolbar";
+            max: -1 172; align: .5 0;
+         }
+      }
+#define MATRIX_KEY(NAME, SOURCE, INDEX) \
       part { name: NAME".key"; type: IMAGE; mouse_events: 0; \
          description { state: "default" 0.0; image.normal: "explore_button.svg"; \
             image.border: 10 10 10 10; \
-            rel1 { relative: 1 0; offset: -62 Y; } \
-            rel2 { relative: 1 0; offset: -34 (Y + 22); } \
+            rel1 { to: "preview.keys"; relative: 0 (INDEX / 6.0); offset: 2 1; } \
+            rel2 { to: "preview.keys"; relative: 1 ((INDEX + 1) / 6.0); offset: -3 -2; } \
          } \
       } \
       part { name: NAME; type: GROUP; source: SOURCE; mouse_events: 0; \
@@ -82,12 +31,12 @@ group { name: "explore/theme_preview"; min: 330 252;
             rel1.offset: 6 4; rel2.offset: -7 -5; \
          } \
       }
-      MATRIX_KEY("back", "explore/icon/back", 60)
-      MATRIX_KEY("forward", "explore/icon/forward", 87)
-      MATRIX_KEY("up", "explore/icon/up", 114)
-      MATRIX_KEY("refresh", "explore/icon/refresh", 141)
-      MATRIX_KEY("view", "explore/icon/grid", 173)
-      MATRIX_KEY("search", "explore/icon/search", 200)
+      MATRIX_KEY("back", "explore/icon/back", 0)
+      MATRIX_KEY("forward", "explore/icon/forward", 1)
+      MATRIX_KEY("up", "explore/icon/up", 2)
+      MATRIX_KEY("refresh", "explore/icon/refresh", 3)
+      MATRIX_KEY("view", "explore/icon/grid", 4)
+      MATRIX_KEY("search", "explore/icon/search", 5)
 #undef MATRIX_KEY
    }
 }

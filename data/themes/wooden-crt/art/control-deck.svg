@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="40" viewBox="0 0 192 40">
+  <defs>
+    <linearGradient id="aluminum" x2="0" y2="1">
+      <stop stop-color="#ede1c6"/>
+      <stop offset=".12" stop-color="#a99e87"/>
+      <stop offset=".38" stop-color="#c5b79c"/>
+      <stop offset=".7" stop-color="#9b8c73"/>
+      <stop offset=".92" stop-color="#b9ac91"/>
+      <stop offset="1" stop-color="#655947"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="190" height="38" rx="7" fill="#211a14" stroke="#4f3525" stroke-width="2"/>
+  <rect x="3" y="2.5" width="186" height="34" rx="5" fill="url(#aluminum)" stroke="#e0d1b4"/>
+  <path d="M15 7H177M15 11H177M15 18H177M15 23H177M15 29H177"
+        stroke="#e6d8bb" stroke-opacity=".27" stroke-width=".5"/>
+  <path d="M15 9H177M15 15H177M15 21H177M15 27H177M15 31H177"
+        stroke="#5a503f" stroke-opacity=".24" stroke-width=".5"/>
+  <g stroke="#42392c" stroke-width=".8">
+    <circle cx="10" cy="20" r="3.2" fill="#827761"/>
+    <circle cx="182" cy="20" r="3.2" fill="#827761"/>
+    <path d="M8.4 21.6l3.2-3.2m169 3.2 3.2-3.2"/>
+  </g>
+  <path d="M8 34H184" stroke="#e0cdb0" stroke-opacity=".54"/>
+</svg>

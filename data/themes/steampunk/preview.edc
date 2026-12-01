@@ -1,77 +1,33 @@
-group { name: "explore/theme_preview"; min: 292 250;
+group { name: "explore/theme_preview"; inherit: "explore/window"; min: 360 280;
    parts {
-      part { name: "cabinet"; type: GROUP; source: "explore/window"; mouse_events: 0;
-         description { state: "default" 0.0; }
-      }
-      part { name: "file.background"; type: IMAGE; mouse_events: 0;
-         description { state: "default" 0.0;
-            rel1.offset: 28 148;
-            rel2 { relative: .73 1; offset: -1 -74; }
-            image.normal: EXPLORE_GRID_TEXTURE;
-            fill.type: TILE;
+      part { name: "workspace"; type: SPACER;
+         description { state: "default" 0.0; rel.to: "explore.workspace";
          }
       }
-      part { name: "path"; type: TEXT; mouse_events: 0;
-         description { state: "default" 0.0; color: EXPLORE_INK;
-            rel1.offset: 34 132;
-            rel2 { relative: .7 0; offset: -1 147; }
-            text { font: EXPLORE_UI_FONT; size: 9; align: 0 .5; ellipsis: 1; }
-         }
-      }
+#define SAMPLE_PLACES_RIGHT
+#define SAMPLE_PATH_IN_FILES
+#define SAMPLE_FILE_TEXTURE EXPLORE_GRID_TEXTURE
+      #include "../explore_preview_browser.edc"
+#undef SAMPLE_PLACES_RIGHT
+#undef SAMPLE_PATH_IN_FILES
+#undef SAMPLE_FILE_TEXTURE
       part { name: "status"; type: TEXT; mouse_events: 0;
          description { state: "default" 0.0; color: EXPLORE_INK;
-            rel1 { relative: 0 0; offset: 139 72; }
-            rel2 { relative: 1 0; offset: -86 95; }
+            rel.to: "engine.readout"; rel1.offset: 4 0; rel2.offset: -5 -1;
             text { font: EXPLORE_UI_FONT; size: 9; align: 1 .5; }
          }
       }
-      part { name: "folder"; type: GROUP; source: "explore/icon/folder"; mouse_events: 0;
-         description { state: "default" 0.0; align: .5 .45; max: 38 38;
-            rel1 { relative: 0 0; offset: 30 145; }
-            rel2 { relative: .68 1; offset: 0 -66; }
+      part { name: "preview.keys"; type: SPACER; scale: 1;
+         description { state: "default" 0.0; rel.to: "explore.toolbar";
+            align: 0 .5; max: 140 32;
          }
       }
-      part { name: "folder.text"; type: TEXT; mouse_events: 0;
-         description { state: "default" 0.0; color: EXPLORE_INK;
-            rel1 { to: "folder"; relative: .5 1; offset: -55 0; }
-            rel2 { to: "folder"; relative: .5 1; offset: 54 13; }
-            text { font: EXPLORE_UI_FONT; size: 9; ellipsis: 1; }
-         }
-      }
-      part { name: "places"; type: RECT; mouse_events: 0;
-         description { state: "default" 0.0; color: EXPLORE_PANEL;
-            rel1 { relative: .73 0; offset: 0 130; }
-            rel2 { relative: 1 1; offset: -32 -67; }
-         }
-      }
-      part { name: "places.label"; type: TEXT; mouse_events: 0;
-         description { state: "default" 0.0; color: EXPLORE_INK;
-            rel1 { to: "places"; offset: 7 4; }
-            rel2 { to: "places"; relative: 1 0; offset: -4 20; }
-            text { font: EXPLORE_UI_FONT; size: 9; align: 0 .5; ellipsis: 1; }
-         }
-      }
-#define STEAMPUNK_PREVIEW_PLACE(NAME, SOURCE, Y) \
-      part { name: NAME".icon"; type: GROUP; source: SOURCE; mouse_events: 0; \
-         description { state: "default" 0.0; \
-            rel1 { to: "places"; relative: 0 0; offset: 7 Y; } \
-            rel2 { to: "places"; relative: 0 0; offset: 22 (Y + 15); } \
-         } \
-      } \
-      part { name: NAME".label"; type: TEXT; mouse_events: 0; \
-         description { state: "default" 0.0; color: EXPLORE_INK; \
-            rel1 { to: "places"; relative: 0 0; offset: 26 Y; } \
-            rel2 { to: "places"; relative: 1 0; offset: -4 (Y + 15); } \
-            text { font: EXPLORE_UI_FONT; size: 9; align: 0 .5; ellipsis: 1; } \
-         } \
-      }
-      STEAMPUNK_PREVIEW_PLACE("home", "explore/icon/home", 23)
-#undef STEAMPUNK_PREVIEW_PLACE
 #define STEAMPUNK_PREVIEW_KEY(NAME, SOURCE, INDEX) \
       part { name: NAME".key"; type: IMAGE; mouse_events: 0; \
          description { state: "default" 0.0; image.normal: "explore_button.svg"; \
-            rel1 { relative: 0 1; offset: (34 + INDEX * 33) -61; } \
-            rel2 { relative: 0 1; offset: (62 + INDEX * 33) -33; } \
+            aspect: 1 1; aspect_preference: BOTH; \
+            rel1 { to: "preview.keys"; relative: (INDEX / 4.0) 0; offset: 1 0; } \
+            rel2 { to: "preview.keys"; relative: ((INDEX + 1) / 4.0) 1; offset: -2 -1; } \
          } \
       } \
       part { name: NAME; type: GROUP; source: SOURCE; mouse_events: 0; \
@@ -81,14 +37,13 @@ group { name: "explore/theme_preview"; min: 292 250;
       }
       part { name: "menu"; type: GROUP; source: "explore/icon/menu"; mouse_events: 0;
          description { state: "default" 0.0;
-            rel1 { relative: 0 1; offset: 31 -58; }
-            rel2 { relative: 0 1; offset: 50 -39; }
+            rel.to: "explore.actions";
          }
       }
-      STEAMPUNK_PREVIEW_KEY("back", "explore/icon/back", 1)
-      STEAMPUNK_PREVIEW_KEY("forward", "explore/icon/forward", 2)
-      STEAMPUNK_PREVIEW_KEY("up", "explore/icon/up", 3)
-      STEAMPUNK_PREVIEW_KEY("refresh", "explore/icon/refresh", 4)
+      STEAMPUNK_PREVIEW_KEY("back", "explore/icon/back", 0)
+      STEAMPUNK_PREVIEW_KEY("forward", "explore/icon/forward", 1)
+      STEAMPUNK_PREVIEW_KEY("up", "explore/icon/up", 2)
+      STEAMPUNK_PREVIEW_KEY("refresh", "explore/icon/refresh", 3)
 #undef STEAMPUNK_PREVIEW_KEY
    }
 }

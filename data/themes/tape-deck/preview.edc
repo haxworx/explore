@@ -1,60 +1,24 @@
-group { name: "explore/theme_preview"; min: 325 225;
+group { name: "explore/theme_preview"; inherit: "explore/window"; min: 360 280;
    parts {
-      part { name: "deck"; type: GROUP; source: "explore/window"; mouse_events: 0;
-         description { state: "default" 0.0; }
-      }
-#define DECK_TEXT(NAME, ANCHOR, X, Y, RIGHT, COLOR, SIZE) \
-      part { name: NAME; type: TEXT; mouse_events: 0; \
-         description { state: "default" 0.0; color: COLOR; \
-            rel1 { to: ANCHOR; relative: 0 0; offset: X Y; } \
-            rel2 { to: ANCHOR; relative: 1 0; offset: RIGHT (Y + 20); } \
-            text { font: EXPLORE_UI_FONT; size: SIZE; align: 0 .5; ellipsis: 1; } \
-         } \
-      }
-      part { name: "surface"; type: RECT; mouse_events: 0;
-         description { state: "default" 0.0; color: EXPLORE_BODY;
-            rel1.offset: 39 133; rel2.offset: -39 -97;
+      part { name: "workspace"; type: SPACER;
+         description { state: "default" 0.0; rel.to: "explore.workspace";
          }
       }
-      part { name: "places"; type: RECT; mouse_events: 0;
-         description { state: "default" 0.0; color: EXPLORE_PANEL;
-            rel1.to: "surface";
-            rel2 { to: "surface"; relative: .28 1; offset: 0 -1; }
+      #include "../explore_preview_browser.edc"
+      part { name: "path"; type: TEXT; mouse_events: 0;
+         description { state: "default" 0.0; color: EXPLORE_ACCENT;
+            rel.to: "explore.path";
+            text { font: EXPLORE_UI_FONT; size: 11; align: 0 .5; ellipsis: 1; }
          }
       }
-      DECK_TEXT("places.label", "places", 9, 5, -4, EXPLORE_ACCENT, 9)
-      DECK_TEXT("home.label", "places", 15, 25, -4, EXPLORE_INK, 9)
-      DECK_TEXT("favorites.label", "places", 9, 37, -4, EXPLORE_ACCENT, 9)
-      DECK_TEXT("project.label", "places", 15, 52, -4, EXPLORE_INK, 9)
-      DECK_TEXT("path", "deck", 54, 72, -215, EXPLORE_ACCENT, 13)
       part { name: "status"; type: TEXT; mouse_events: 0;
          description { state: "default" 0.0; color: EXPLORE_ACCENT;
-            rel1 { relative: 1 0; offset: -198 72; }
-            rel2 { relative: 1 0; offset: -56 92; }
+            rel.to: "explore.status"; rel1.offset: 4 0; rel2.offset: -5 -1;
             text { font: EXPLORE_UI_FONT; size: 11; align: 1 .5; ellipsis: 1; }
          }
       }
-#define DECK_FILE(NAME, SOURCE, X) \
-      part { name: NAME; type: GROUP; source: SOURCE; mouse_events: 0; \
-         description { state: "default" 0.0; aspect: 1 1; aspect_preference: BOTH; max: 50 50; \
-            rel1 { to: "surface"; relative: X .45; offset: -23 -22; } \
-            rel2 { to: "surface"; relative: X .45; offset: 22 23; } \
-         } \
-      }
-      DECK_FILE("folder", "explore/icon/folder", .42)
-      DECK_FILE("file", "explore/icon/file", .64)
-      DECK_FILE("photo", "explore/icon/photo", .86)
-      part { name: "folder.text"; type: TEXT; mouse_events: 0;
-         description { state: "default" 0.0; color: EXPLORE_INK;
-            rel1 { to: "folder"; relative: .5 1; offset: -33 0; }
-            rel2 { to: "folder"; relative: .5 1; offset: 32 16; }
-            text { font: EXPLORE_UI_FONT; size: 9; ellipsis: 1; }
-         }
-      }
       part { name: "transport"; type: SPACER;
-         description { state: "default" 0.0;
-            rel1 { relative: 0 1; offset: 39 -77; }
-            rel2 { relative: 1 1; offset: -191 -36; }
+         description { state: "default" 0.0; rel.to: "explore.toolbar";
          }
       }
 #define DECK_KEY(NAME, SOURCE, N) \
@@ -78,8 +42,6 @@ group { name: "explore/theme_preview"; min: 325 225;
       DECK_KEY("view", "explore/icon/grid", 4)
       DECK_KEY("search", "explore/icon/search", 5)
       DECK_KEY("transfers", "explore/action/transfers", 6)
-#undef DECK_TEXT
-#undef DECK_FILE
 #undef DECK_KEY
    }
 }

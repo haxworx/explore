@@ -9,7 +9,7 @@ custom_target('explore_default',
   command: [explore_edje_shell, '-c', explore_edje_command, 'explore-edje',
             explore_edje_cc, meson.current_source_dir() / 'icons', explore_app_icon_dir, '@INPUT@', '@OUTPUT@'],
   depend_files: action_artwork + explore_app_icon + files(
-    '../explore_theme.edc', '../explore_menus.edc', 'explore_efm_toolbar.edc', '../explore_theme_preview.edc', '../explore_selection.edc',
+    '../explore_theme.edc', '../explore_menus.edc', 'explore_efm_toolbar.edc', '../explore_theme_preview.edc', '../explore_preview_places.edc', '../explore_selection.edc',
     'icons/explore_selection_outline.svg', 'icons/explore_selection_pattern.svg', 'icons/explore_grip.svg',
     'icons/explore_plus.svg', 'icons/explore_refresh.svg', 'icons/explore_back.svg', 'icons/explore_forward.svg',
     'icons/explore_palette.svg',

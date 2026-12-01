@@ -23,6 +23,7 @@ const Explore_Theme explore_themes[EXPLORE_THEME_COUNT] = {
    { "matrix", "Matrix" },
    { "tape-deck", "Tape Deck" },
    { "steampunk", "Steampunk" },
+   { "wooden-crt", "Wooden CRT" },
 };
 
 typedef struct
@@ -99,11 +100,14 @@ explore_theme_preview(Explore_Theme_Chooser *chooser, const Explore_Theme *theme
    if (display == chooser->display) return;
    if (chooser->display)
      {
-        elm_box_unpack(chooser->panel, chooser->display);
+        elm_table_unpack(chooser->panel, chooser->display);
         evas_object_hide(chooser->display);
      }
    chooser->display = display;
-   explore_theme_pack(chooser->panel, display, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
+   evas_object_size_hint_weight_set(display, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
+   evas_object_size_hint_align_set(display, EVAS_HINT_FILL, EVAS_HINT_FILL);
+   elm_table_pack(chooser->panel, display, 0, 0, 1, 1);
+   evas_object_show(display);
 }
 
 static void
@@ -244,12 +248,24 @@ explore_theme_chooser_retheme(Explore_Window *owner)
      }
 }
 
+static void
+explore_theme_chooser_resize(void *data EINA_UNUSED, Evas *canvas EINA_UNUSED,
+                            Evas_Object *window, void *event EINA_UNUSED)
+{
+   Evas_Coord width, height, min_width, min_height;
+
+   evas_object_geometry_get(window, NULL, NULL, &width, &height);
+   evas_object_size_hint_min_get(window, &min_width, &min_height);
+   if (width < min_width || height < min_height)
+     evas_object_resize(window, MAX(width, min_width), MAX(height, min_height));
+}
+
 void
 explore_theme_chooser_open(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA_UNUSED)
 {
    Explore_Window *owner = data;
    Explore_Theme_Chooser *chooser;
-   Evas_Object *window, *box, *body, *sidebar, *width_guide, *list, *buttons;
+   Evas_Object *window, *box, *body, *sidebar, *width_guide, *preview_guide, *list, *buttons;
    int sidebar_width;
 
    if (owner->theme_chooser)
@@ -301,8 +317,14 @@ explore_theme_chooser_open(void *data, Evas_Object *obj EINA_UNUSED, void *event
    evas_object_data_set(list, "explore.theme_chooser", chooser);
    explore_theme_pack(sidebar, list, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
 
-   chooser->panel = elm_box_add(body);
+   chooser->panel = elm_table_add(body);
    explore_theme_pack(body, chooser->panel, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
+   preview_guide = evas_object_rectangle_add(evas_object_evas_get(chooser->panel));
+   evas_object_color_set(preview_guide, 0, 0, 0, 0);
+   evas_object_pass_events_set(preview_guide, EINA_TRUE);
+   evas_object_size_hint_min_set(preview_guide, ELM_SCALE_SIZE(360), ELM_SCALE_SIZE(280));
+   elm_table_pack(chooser->panel, preview_guide, 0, 0, 1, 1);
+   evas_object_show(preview_guide);
    chooser->preview = elm_layout_add(chooser->panel);
    chooser->message = elm_label_add(chooser->panel);
    elm_object_text_set(chooser->message, _("Preview unavailable"));
@@ -320,9 +342,12 @@ explore_theme_chooser_open(void *data, Evas_Object *obj EINA_UNUSED, void *event
    explore_theme_chooser_button(buttons, &chooser->apply, _("Apply Theme"), explore_theme_chooser_apply, chooser);
 
    explore_theme_chooser_items(chooser);
-   evas_object_size_hint_min_set(window, sidebar_width + ELM_SCALE_SIZE(324),
-                                 ELM_SCALE_SIZE(235));
-   evas_object_resize(window, sidebar_width + ELM_SCALE_SIZE(399), ELM_SCALE_SIZE(305));
+   /* Leave room for the theme list, dialog chrome, and footer outside the preview. */
+   evas_object_size_hint_min_set(window, sidebar_width + ELM_SCALE_SIZE(420),
+                                 ELM_SCALE_SIZE(420));
+   evas_object_event_callback_add(window, EVAS_CALLBACK_RESIZE,
+                                  explore_theme_chooser_resize, NULL);
+   evas_object_resize(window, sidebar_width + ELM_SCALE_SIZE(480), ELM_SCALE_SIZE(465));
    elm_win_center(window, EINA_TRUE, EINA_TRUE);
    evas_object_show(window);
    elm_object_focus_set(list, EINA_TRUE);

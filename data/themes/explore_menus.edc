@@ -1,6 +1,21 @@
+#ifndef EXPLORE_MENU_INK
+#define EXPLORE_MENU_INK EXPLORE_INK
+#endif
+#ifndef EXPLORE_MENU_TEXT_SIZE
+#define EXPLORE_MENU_TEXT_SIZE 10
+#endif
 #ifdef EXPLORE_CUSTOM
-#define EXPLORE_MENU_HOVER_PAINT color: EXPLORE_SELECTED;
-#define EXPLORE_MENU_PRESS_PAINT color: EXPLORE_RAISED;
+#ifndef EXPLORE_MENU_HOVER_COLOR
+#define EXPLORE_MENU_HOVER_COLOR EXPLORE_SELECTED
+#endif
+#ifndef EXPLORE_MENU_PRESS_COLOR
+#define EXPLORE_MENU_PRESS_COLOR EXPLORE_RAISED
+#endif
+#ifndef EXPLORE_MENU_MARK_COLOR
+#define EXPLORE_MENU_MARK_COLOR EXPLORE_ACCENT
+#endif
+#define EXPLORE_MENU_HOVER_PAINT color: EXPLORE_MENU_HOVER_COLOR;
+#define EXPLORE_MENU_PRESS_PAINT color: EXPLORE_MENU_PRESS_COLOR;
 #define EXPLORE_MENU_SURFACE_TYPE IMAGE
 #define EXPLORE_MENU_SURFACE_PAINT \
    image.normal: "explore_menu.svg"; \
@@ -147,7 +162,7 @@ group { name: "elm/hover/base/hoversel_vertical/explore/efm";
       description { state: "default" 0.0; offset_scale: 1; color: 0 0 0 0; \
          EXPLORE_MENU_MARK_GEOMETRY \
       } \
-      description { state: "hover" 0.0; inherit: "default" 0.0; color: EXPLORE_ACCENT; } \
+      description { state: "hover" 0.0; inherit: "default" 0.0; color: EXPLORE_MENU_MARK_COLOR; } \
       description { state: "pressed" 0.0; inherit: "hover" 0.0; } \
    }
 #define EXPLORE_MENU_MARK_TARGET target: "row.marker";
@@ -169,9 +184,9 @@ group { name: "elm/hover/base/hoversel_vertical/explore/efm";
 
 #define EXPLORE_MENU_TEXT(LEFT) \
    part { name: "elm.text"; type: TEXT; mouse_events: 0; scale: 1; clip_to: "row.ink"; \
-      description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK; \
+      description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_MENU_INK; \
          rel1.offset: LEFT 3; rel2.offset: (-EXPLORE_MENU_LABEL_PAD - 1) -4; \
-         text { font: EXPLORE_MENU_FONT; size: 10; min: 1 1; align: 0 .5; ellipsis: -1; } \
+         text { font: EXPLORE_MENU_FONT; size: EXPLORE_MENU_TEXT_SIZE; min: 1 1; align: 0 .5; ellipsis: -1; } \
       } \
       description { state: "with_icon" 0.0; inherit: "default" 0.0; rel1.offset: 36 3; } \
    }
@@ -246,7 +261,7 @@ group { name: "elm/menu/item_with_submenu/explore/context";
          }
       }
       part { name: "submenu.arrow"; type: TEXT; mouse_events: 0; scale: 1;
-         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_INK;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_MENU_INK;
             rel1 { relative: 1 0; offset: -26 0; }
             rel2.offset: -10 -1;
             text { text: "›"; font: EXPLORE_MENU_FONT; size: 15; align: 1 .5; }

@@ -412,9 +412,7 @@ collections {
          }
       }
    }
-#ifdef EXPLORE_CUSTOM_PREVIEW
-   #include EXPLORE_CUSTOM_PREVIEW
-#else
+#ifndef EXPLORE_CUSTOM_PREVIEW
    #include "explore_theme_preview.edc"
 #endif
 #if defined(EXPLORE_RETRO) || defined(EXPLORE_PLACE_ICONS)
@@ -617,6 +615,13 @@ collections {
          item: "raised" EXPLORE_STR(EXPLORE_RAISED);
          item: "selected" EXPLORE_STR(EXPLORE_SELECTED);
          item: "accent" EXPLORE_STR(EXPLORE_ACCENT);
+#ifdef EXPLORE_MENU_PANEL
+         item: "menu_panel" EXPLORE_STR(EXPLORE_MENU_PANEL);
+         item: "menu_raised" EXPLORE_STR(EXPLORE_MENU_PRESS_COLOR);
+         item: "menu_selected" EXPLORE_STR(EXPLORE_MENU_HOVER_COLOR);
+         item: "menu_accent" EXPLORE_STR(EXPLORE_MENU_MARK_COLOR);
+         item: "menu_ink" EXPLORE_STR(EXPLORE_MENU_INK);
+#endif
          item: "ink" EXPLORE_STR(EXPLORE_INK);
 #ifdef EXPLORE_EDGE
          item: "menu_edge" EXPLORE_STR(EXPLORE_EDGE);
@@ -994,6 +999,9 @@ collections {
          #include EXPLORE_WINDOW_EXTRA_PROGRAMS
       }
    }
+#endif
+#ifdef EXPLORE_CUSTOM_PREVIEW
+   #include EXPLORE_CUSTOM_PREVIEW
 #endif
    group { name: "explore/details"; inherit: EXPLORE_WINDOW_BASE;
       parts {

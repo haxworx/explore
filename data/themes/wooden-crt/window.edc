@@ -1,0 +1,122 @@
+part { name: "bar";
+   description { state: "default" 0.0; color: 0 0 0 0;
+      rel1 { to: "inner"; relative: 0 1; offset: 12 -51; }
+      rel2 { to: "inner"; relative: 1 1; offset: -13 -12; }
+   }
+}
+part { name: "crt.control.deck"; type: IMAGE; mouse_events: 0; scale: 1;
+   insert_before: "bar";
+   description { state: "default" 0.0; rel.to: "bar";
+      image.normal: "control-deck.svg";
+      image.border: 16 16 12 12; image.border_scale: 1;
+   }
+}
+part { name: "explore.toolbar";
+   description { state: "default" 0.0;
+      rel1 { to: "bar"; offset: 17 3; }
+      rel2 { to: "bar"; offset: -18 -4; }
+   }
+}
+part { name: "accent";
+   description { state: "default" 0.0; visible: 0; }
+}
+part { name: "crt.bezel"; type: IMAGE; mouse_events: 0; scale: 1;
+   insert_before: "explore.workspace";
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "header"; relative: 0 1; offset: 12 1; }
+      rel2 { to: "bar"; relative: 1 0; offset: -77 -7; }
+      image.normal: "tube-bezel.svg";
+      image.border: 25 25 25 25; image.border_scale: 1;
+   }
+}
+part { name: "crt.tuner"; type: IMAGE; mouse_events: 0; scale: 1;
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "crt.bezel"; relative: 1 0; offset: 5 0; }
+      rel2 { to_x: "bar"; to_y: "crt.bezel"; }
+      image.normal: "tuner-panel.svg";
+      image.border: 13 13 12 12; image.border_scale: 1;
+   }
+}
+#define CRT_DIAL(NAME, Y, SIDE, ANGLE) \
+part { name: NAME; type: IMAGE; mouse_events: 0; scale: 1; \
+   description { state: "default" 0.0; offset_scale: 1; \
+      rel1 { to: "crt.tuner"; relative: .5 Y; offset: (-SIDE / 2) (-SIDE / 2); } \
+      rel2 { to: "crt.tuner"; relative: .5 Y; offset: (SIDE / 2 - 1) (SIDE / 2 - 1); } \
+      image.normal: "tuning-dial.svg"; \
+      map { on: 1; smooth: 1; rotation { center: NAME; z: ANGLE; } } \
+   } \
+}
+CRT_DIAL("crt.channel", .34, 36, 18)
+CRT_DIAL("crt.volume", .60, 24, -30)
+#undef CRT_DIAL
+part { name: "crt.speaker"; type: IMAGE; mouse_events: 0; scale: 1;
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "crt.tuner"; relative: 0 .72; offset: 13 1; }
+      rel2 { to: "crt.tuner"; relative: 1 .90; offset: -14 -1; }
+      image.normal: "speaker-grille.svg";
+      image.border: 5 5 5 5; image.border_scale: 1;
+   }
+}
+part { name: "crt.power"; type: RECT; mouse_events: 0; scale: 1;
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "crt.tuner"; relative: .5 1; offset: -3 -10; }
+      rel2 { to: "crt.tuner"; relative: .5 1; offset: 2 -7; }
+      color: 63 46 36 255;
+   }
+   description { state: "on" 0.0; inherit: "default" 0.0; color: 111 255 106 255; }
+}
+part { name: "explore.workspace";
+   description { state: "default" 0.0; rel.to: "crt.bezel";
+      rel1 { relative: 0 0; offset: 19 18; }
+      rel2 { relative: 1 1; offset: -20 -31; }
+   }
+}
+part { name: "explore.status";
+   description { state: "default" 0.0; rel.to: "crt.bezel";
+      rel1 { relative: 0 1; offset: 23 -30; }
+      rel2.offset: -24 -15;
+   }
+}
+part { name: "crt.raster"; type: RECT; mouse_events: 0; scale: 1;
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1.to: "explore.workspace";
+      rel2 { to_x: "explore.workspace"; to_y: "explore.status"; }
+   }
+}
+#include "glass.edc"
+part { name: "crt.warmup"; type: RECT; mouse_events: 0;
+   clip_to: "crt.raster";
+   description { state: "default" 0.0; rel.to: "crt.raster";
+      color: 4 9 6 205;
+   }
+   description { state: "ready" 0.0; inherit: "default" 0.0;
+      color: 4 9 6 0; visible: 0;
+   }
+}
+part { name: "crt.sweep"; type: IMAGE; mouse_events: 0; scale: 1;
+   clip_to: "crt.raster";
+   description { state: "default" 0.0; offset_scale: 1; visible: 0;
+      rel1 { to: "crt.raster"; relative: 0 0; offset: 0 -28; }
+      rel2 { to: "crt.raster"; relative: 1 0; offset: -1 -1; }
+      image.normal: "tuning-sweep.svg";
+   }
+   description { state: "start" 0.0; inherit: "default" 0.0; visible: 1; }
+   description { state: "end" 0.0; inherit: "start" 0.0;
+      rel1 { relative: 0 1; offset: 0 0; }
+      rel2 { relative: 1 1; offset: -1 27; }
+   }
+}
+part { name: "crt.channel.display"; type: RECT; mouse_events: 0; scale: 1;
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "crt.tuner"; relative: 0 0; offset: 14 6; }
+      rel2 { to: "crt.tuner"; relative: 1 0; offset: -15 20; }
+      color: 15 24 19 255;
+   }
+}
+part { name: "crt.channel.number"; type: TEXT; mouse_events: 0; scale: 1;
+   description { state: "default" 0.0; rel.to: "crt.channel.display";
+      color: EXPLORE_ACCENT;
+      text { text: "CH 01"; font: "Monospace:style=Bold"; size: 9; }
+   }
+   description { state: "list" 0.0; inherit: "default" 0.0; text.text: "CH 02"; }
+}

@@ -4,7 +4,7 @@ foreach action : explore_actions
 endforeach
 
 atelier_artwork = action_artwork + explore_app_icon + files(
-  '../explore_theme.edc', '../explore_menus.edc', 'icons/explore_menu.svg', '../explore_theme_preview.edc', '../explore_button.edc', 'icons/explore_shadow.png', 'icons/explore_grip.svg',
+  '../explore_theme.edc', '../explore_menus.edc', 'icons/explore_menu.svg', '../explore_theme_preview.edc', '../explore_preview_places.edc', '../explore_button.edc', 'icons/explore_shadow.png', 'icons/explore_grip.svg',
   'icons/explore_plus.svg', 'icons/explore_refresh.svg', 'icons/explore_back.svg', 'icons/explore_forward.svg',
   'icons/explore_palette.svg',
   'icons/explore_split.svg',

@@ -149,16 +149,44 @@ group { name: "elm/button/base/explore/toolbar"; inherit: "explore/button/base";
       }
       part { name: "face";
          description { state: "default" 0.0;
+#ifdef EXPLORE_TOOLBAR_FACE
+            image.normal: EXPLORE_TOOLBAR_FACE; image.border: 0 0 0 0;
+#endif
 #ifdef EXPLORE_BEVELED_CONTROLS
             color: 255 255 255 255;
 #else
             color: 255 255 255 0;
 #endif
          }
-         description { state: "hover" 0.0; color: 255 255 255 255; }
-         description { state: "pressed" 0.0; color: 255 255 255 255; }
-         description { state: "disabled" 0.0; color: 255 255 255 0; }
+         description { state: "hover" 0.0; color: 255 255 255 255;
+#ifdef EXPLORE_TOOLBAR_HOVER
+            image.normal: EXPLORE_TOOLBAR_HOVER; image.border: 0 0 0 0;
+#endif
+         }
+         description { state: "pressed" 0.0; color: 255 255 255 255;
+#ifdef EXPLORE_TOOLBAR_PRESSED
+            image.normal: EXPLORE_TOOLBAR_PRESSED; image.border: 0 0 0 0;
+#endif
+         }
+         description { state: "disabled" 0.0;
+#ifdef EXPLORE_TOOLBAR_FACE
+            image.normal: EXPLORE_TOOLBAR_FACE; image.border: 0 0 0 0;
+            color: 170 170 170 210;
+#else
+            color: 255 255 255 0;
+#endif
+         }
       }
+#ifdef EXPLORE_TOOLBAR_FOCUS
+      part { name: "focus";
+         description { state: "default" 0.0;
+            image.normal: EXPLORE_TOOLBAR_FOCUS; image.border: 0 0 0 0;
+         }
+         description { state: "shown" 0.0;
+            image.normal: EXPLORE_TOOLBAR_FOCUS; image.border: 0 0 0 0;
+         }
+      }
+#endif
    }
 }
 

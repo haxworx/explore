@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="enamel" x1="0" y1="3" x2="0" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff0c9"/>
+      <stop offset=".52" stop-color="#d6dfba"/>
+      <stop offset="1" stop-color="#9a9877"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 12h20m-17 0 2 14h10l2-14M16 20V5m-5 5 5-5 5 5" transform="translate(0 1)" stroke="#10150e" stroke-width="3.8"/>
+    <path d="M6 12h20m-17 0 2 14h10l2-14M16 20V5m-5 5 5-5 5 5" stroke="#777759" stroke-width="3.4"/>
+    <path d="M6 12h20m-17 0 2 14h10l2-14M16 20V5m-5 5 5-5 5 5" stroke="url(#enamel)" stroke-width="2.15"/>
+  </g>
+</svg>

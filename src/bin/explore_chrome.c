@@ -267,7 +267,7 @@ explore_chrome_widget_font_set(Evas_Object *layout)
 
 static void
 explore_palette_apply(Evas_Object *layout, const Explore_Palette *palette,
-                      unsigned int count, Eina_Bool enabled, int alpha)
+                      unsigned int count, Eina_Bool enabled, int alpha, Eina_Bool menu)
 {
    unsigned int i, j;
    int r, g, b;
@@ -276,7 +276,8 @@ explore_palette_apply(Evas_Object *layout, const Explore_Palette *palette,
 
    for (i = 0; i < count; i++)
      {
-        value = elm_layout_data_get(layout, palette[i].key);
+        value = menu ? elm_layout_data_get(layout, eina_slstr_printf("menu_%s", palette[i].key)) : NULL;
+        if (!value) value = elm_layout_data_get(layout, palette[i].key);
         available = enabled && value && sscanf(value, "%d %d %d", &r, &g, &b) == 3;
         for (j = 0; j < EINA_C_ARRAY_LENGTH(palette[i].classes); j++)
           {
@@ -330,11 +331,11 @@ explore_chrome_palette_set(Evas_Object *layout, Eina_Bool stock)
 
    explore_chrome_widget_font_set(layout);
    if (stock) explore_chrome_default_dropdown_colors(layout);
-   explore_palette_apply(layout, explore_palette, EINA_C_ARRAY_LENGTH(explore_palette), !stock, 255);
-   explore_palette_apply(layout, grid_palette, EINA_C_ARRAY_LENGTH(grid_palette), !stock, 255);
-   explore_palette_apply(layout, explore_menu_palette, EINA_C_ARRAY_LENGTH(explore_menu_palette), !stock, 255);
+   explore_palette_apply(layout, explore_palette, EINA_C_ARRAY_LENGTH(explore_palette), !stock, 255, EINA_FALSE);
+   explore_palette_apply(layout, grid_palette, EINA_C_ARRAY_LENGTH(grid_palette), !stock, 255, EINA_FALSE);
+   explore_palette_apply(layout, explore_menu_palette, EINA_C_ARRAY_LENGTH(explore_menu_palette), !stock, 255, EINA_TRUE);
    explore_palette_apply(layout, explore_disabled_menu_palette,
-                         EINA_C_ARRAY_LENGTH(explore_disabled_menu_palette), !stock, 160);
+                         EINA_C_ARRAY_LENGTH(explore_disabled_menu_palette), !stock, 160, EINA_TRUE);
 }
 
 void

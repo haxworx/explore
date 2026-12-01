@@ -158,7 +158,7 @@
    }
 #endif
 
-group { name: "explore/theme_preview"; min: 292 168;
+group { name: "explore/theme_preview"; min: 360 230;
    parts {
 #ifdef EXPLORE_CUSTOM
       part { name: "frame"; type: IMAGE; mouse_events: 0;
@@ -323,6 +323,15 @@ group { name: "explore/theme_preview"; min: 292 168;
 #endif
          }
       }
+#ifndef EXPLORE_RETRO
+      part { name: "places"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_SIDEBAR;
+            rel1 { to_x: "frame"; to_y: "files"; offset: 6 0; }
+            rel2 { to: "files"; relative: 0 1; offset: -2 -1; }
+         }
+      }
+      #include "explore_preview_places.edc"
+#endif
       part { name: "files"; type: RECT; mouse_events: 0; scale: 1;
          description { state: "default" 0.0; offset_scale: 1; color: EXPLORE_PANEL;
 #ifdef EXPLORE_RETRO
@@ -335,10 +344,10 @@ group { name: "explore/theme_preview"; min: 292 168;
 #endif
             color: 255 255 255 255;
 #elif defined(EXPLORE_CUSTOM)
-            rel1 { to_y: "toolbar"; relative: 0 1; offset: 5 1; }
+            rel1 { to_y: "toolbar"; relative: .23 1; offset: 0 1; }
             rel2.offset: -6 (-EXPLORE_STATUS_HEIGHT - 1);
 #else
-            rel1 { to_y: "toolbar"; relative: 0 1; offset: 9 0; }
+            rel1 { to_y: "toolbar"; relative: .23 1; offset: 0 0; }
             rel2.offset: -10 -25;
 #endif
          }

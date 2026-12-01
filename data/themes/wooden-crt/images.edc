@@ -1,0 +1,12 @@
+image: "tube-bezel.svg" COMP;
+image: "tuner-panel.svg" COMP;
+image: "tuning-dial.svg" COMP;
+image: "speaker-grille.svg" COMP;
+image: "tube-glass.svg" COMP;
+image: "scanlines.svg" COMP;
+image: "tuning-sweep.svg" COMP;
+image: "control-deck.svg" COMP;
+image: EXPLORE_TOOLBAR_FACE COMP;
+image: EXPLORE_TOOLBAR_HOVER COMP;
+image: EXPLORE_TOOLBAR_PRESSED COMP;
+image: EXPLORE_TOOLBAR_FOCUS COMP;

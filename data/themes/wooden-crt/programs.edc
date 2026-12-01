@@ -1,0 +1,31 @@
+program { signal: "load"; source: "";
+   action: STATE_SET "on" 0.0; transition: DECELERATE .32;
+   target: "crt.power";
+}
+program { signal: "load"; source: "";
+   action: STATE_SET "ready" 0.0; transition: DECELERATE .48;
+   target: "crt.warmup";
+}
+program { signal: "explore,view,icons"; source: "explore";
+   action: STATE_SET "default" 0.0; target: "crt.channel.number";
+   after: "crt.sweep.cancel";
+}
+program { signal: "explore,view,list"; source: "explore";
+   action: STATE_SET "list" 0.0; target: "crt.channel.number";
+   after: "crt.sweep.cancel";
+}
+program { name: "crt.sweep.cancel";
+   action: ACTION_STOP; target: "crt.sweep.run"; after: "crt.sweep.start";
+}
+program { name: "crt.sweep.start";
+   action: STATE_SET "start" 0.0; target: "crt.sweep"; after: "crt.sweep.run";
+}
+program { name: "crt.sweep.run";
+   action: STATE_SET "end" 0.0; transition: LINEAR .36;
+   target: "crt.sweep"; after: "crt.sweep.hide";
+}
+program { name: "crt.sweep.hide";
+   action: STATE_SET "default" 0.0; target: "crt.sweep";
+}
+
+#include "refresh.edc"

@@ -17,6 +17,8 @@ retro_artwork = explore_app_icon + files(
   'explore_theme.edc',
   'explore_menus.edc',
   'explore_theme_preview.edc',
+  'explore_preview_browser.edc',
+  'explore_preview_places.edc',
   'explore_places.edc',
   'explore_scroller.edc',
   'explore_dialogs.edc',
@@ -53,3 +55,4 @@ subdir('valve')
 subdir('matrix')
 subdir('tape-deck')
 subdir('steampunk')
+subdir('wooden-crt')
