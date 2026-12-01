@@ -19,7 +19,7 @@ group { name: "elm/button/base/explore/window"; inherit: "elm/button/base/defaul
       }
       part { name: "elm.swallow.content";
          description { state: "default" 0.0;
-#ifdef EXPLORE_ELARO_CHROME
+#if defined(EXPLORE_ELARO_CHROME) || EXPLORE_RETRO_BOTTOM
             rel1.offset: 4 4;
             rel2.offset: -5 -5;
 #else
@@ -64,8 +64,13 @@ group { name: "elm/button/base/explore/header/menu";
    parts {
       part { name: "elm.swallow.content";
          description { state: "default" 0.0;
+#if EXPLORE_RETRO_BOTTOM
+            rel1.offset: 4 4;
+            rel2.offset: -5 -5;
+#else
             rel1.offset: 0 0;
             rel2.offset: -1 -1;
+#endif
          }
       }
    }
@@ -85,7 +90,7 @@ group { name: "elm/button/base/explore/close"; inherit: "elm/button/base/explore
 #ifdef EXPLORE_RETRO
 group { name: "elm/button/base/explore/window/compact";
    inherit: "elm/button/base/explore/window";
-   min: 25 25;
+   min: EXPLORE_TITLE_BUTTON_SIZE EXPLORE_TITLE_BUTTON_SIZE;
    parts {
       part { name: "face";
          description { state: "hover" 0.0; color: 255 255 255 160; }

@@ -1,0 +1,80 @@
+part { name: "title";
+   description { state: "default" 0.0; visible: 0; }
+}
+part { name: "accent";
+   description { state: "default" 0.0; visible: 0; }
+}
+part { name: "bar";
+   description { state: "default" 0.0;
+      color: 0 0 0 0;
+      rel1 { to: "inner"; relative: 1 0; offset: -71 42; }
+      rel2 { to: "inner"; relative: 1 1; offset: -16 -19; }
+   }
+}
+part { name: "terminal.console"; type: IMAGE; mouse_events: 0; scale: 1;
+   insert_before: "bar";
+   description { state: "default" 0.0; offset_scale: 1; rel.to: "bar";
+      rel1.offset: -2 -5; rel2.offset: 1 4;
+      image.normal: "matrix_console.svg"; image.border: 10 10 15 15;
+   }
+}
+part { name: "explore.toolbar";
+   description { state: "default" 0.0; rel.to: "bar";
+      rel1.offset: 6 3; rel2.offset: -7 -5;
+   }
+}
+part { name: "terminal.glass"; type: IMAGE; mouse_events: 0; scale: 1;
+   insert_before: "terminal.trace.clip";
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "inner"; offset: 12 37; }
+      rel2 { to: "inner"; offset: -80 -15; }
+      image.normal: "matrix_glass.svg"; image.border: 32 32 29 30;
+   }
+}
+part { name: "terminal.trace.clip"; type: RECT; mouse_events: 0; scale: 1;
+   insert_before: "terminal.trace";
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "terminal.glass"; offset: 18 9; }
+      rel2 { to: "terminal.glass"; relative: 1 0; offset: -19 37; }
+      color: 255 255 255 225;
+   }
+   description { state: "dim" 0.0; inherit: "default" 0.0; color: 255 255 255 140; }
+}
+part { name: "terminal.trace"; type: IMAGE; mouse_events: 0;
+   insert_before: "terminal.led";
+   clip_to: "terminal.trace.clip";
+   description { state: "default" 0.0; rel.to: "terminal.trace.clip";
+      image.normal: "matrix_trace.png";
+      fill {
+         type: TILE;
+         size { relative: 0 0; offset: 320 48; }
+      }
+   }
+   description { state: "flow" 0.0; inherit: "default" 0.0;
+      fill.origin { relative: 0 0; offset: 0 48; }
+   }
+}
+part { name: "terminal.led"; type: RECT; mouse_events: 0; scale: 1;
+   insert_before: "explore.workspace";
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "terminal.glass"; relative: 0 1; offset: 26 -23; }
+      rel2 { to: "terminal.glass"; relative: 0 1; offset: 31 -18; }
+      color: 110 247 157 255;
+   }
+   description { state: "dim" 0.0; inherit: "default" 0.0; color: 54 130 85 255; }
+}
+part { name: "explore.workspace";
+   description { state: "default" 0.0;
+      rel1 { to: "terminal.glass"; relative: 0 0; offset: 20 42; }
+      rel2 { to: "terminal.glass"; relative: 1 1; offset: -21 -32; }
+   }
+}
+part { name: "explore.status";
+   description { state: "default" 0.0;
+      rel1 { to: "terminal.glass"; relative: 0 1; offset: 39 -29; }
+      rel2 { to: "terminal.glass"; offset: -25 -13; }
+   }
+}
+part { name: "explore.status.label";
+   description { state: "default" 0.0; text.align: 0 .5; }
+}

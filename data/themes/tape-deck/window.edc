@@ -1,0 +1,80 @@
+part { name: "title";
+   description { state: "default" 0.0; visible: 0; }
+}
+part { name: "accent";
+   description { state: "default" 0.0; visible: 0; }
+}
+part { name: "bar";
+   description { state: "default" 0.0;
+      color: 0 0 0 0;
+      rel1 { to: "inner"; relative: 0 1; offset: 20 -69; }
+      rel2 { to: "inner"; relative: 1 1; offset: -165 -15; }
+   }
+}
+part { name: "deck.transport"; type: IMAGE; mouse_events: 0; scale: 1;
+   insert_before: "bar";
+   description { state: "default" 0.0; offset_scale: 1; rel.to: "bar";
+      image.normal: "deck_bay.svg"; image.border: 16 16 16 16;
+   }
+}
+part { name: "explore.toolbar";
+   description { state: "default" 0.0; rel.to: "bar";
+      rel1.offset: 7 5; rel2.offset: -8 -6;
+   }
+}
+part { name: "deck.display"; type: IMAGE; mouse_events: 0; scale: 1;
+   insert_before: "deck.well";
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "inner"; relative: 0 0; offset: 20 41; }
+      rel2 { to: "inner"; relative: 1 0; offset: -21 105; }
+      image.normal: "deck_display.svg"; image.border: 20 20 24 24;
+   }
+}
+part { name: "deck.well"; type: IMAGE; mouse_events: 0; scale: 1;
+   insert_before: "explore.workspace";
+   description { state: "default" 0.0; offset_scale: 1; rel.to: "explore.workspace";
+      rel1.offset: -6 -6; rel2.offset: 5 5;
+      image.normal: "deck_bay.svg"; image.border: 16 16 16 16;
+   }
+}
+part { name: "explore.workspace";
+   description { state: "default" 0.0;
+      rel1 { to_x: "deck.display"; to_y: "deck.display"; relative: 0 1; offset: 7 15; }
+      rel2 { to_x: "deck.display"; to_y: "bar"; relative: 1 0; offset: -8 -14; }
+   }
+}
+part { name: "explore.path"; type: SWALLOW; scale: 1;
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "deck.display"; relative: 0 0; offset: 17 15; }
+      rel2 { to: "deck.display"; relative: 1 1; offset: -178 -16; }
+   }
+}
+part { name: "explore.status";
+   description { state: "default" 0.0;
+      rel1 { to: "deck.display"; relative: 1 0; offset: -166 15; }
+      rel2 { to: "deck.display"; relative: 1 1; offset: -22 -16; }
+   }
+}
+part { name: "explore.status.label";
+   description { state: "default" 0.0; color: 255 179 97 255; text.size: 12; }
+}
+part { name: "deck.reels"; type: IMAGE; mouse_events: 0; scale: 1;
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "inner"; relative: 1 1; offset: -154 -69; }
+      rel2 { to: "inner"; relative: 1 1; offset: -21 -15; }
+      image.normal: "deck_reels.svg";
+   }
+}
+#define DECK_HUB(NAME, X) \
+part { name: NAME; type: IMAGE; mouse_events: 0; scale: 1; \
+   description { state: "default" 0.0; offset_scale: 1; \
+      rel1 { to: "deck.reels"; relative: X .5; offset: -16 -16; } \
+      rel2 { to: "deck.reels"; relative: X .5; offset: 15 15; } \
+      image.normal: "deck_hub.svg"; \
+      map { on: 1; smooth: 1; rotation.center: NAME; } \
+   } \
+   description { state: "turn" 0.0; inherit: "default" 0.0; map.rotation.z: 360; } \
+}
+DECK_HUB("deck.reel.left", .27)
+DECK_HUB("deck.reel.right", .73)
+#undef DECK_HUB

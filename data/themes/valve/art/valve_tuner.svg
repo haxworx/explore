@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="38">
+  <defs><linearGradient id="glass" x2="0" y2="1">
+    <stop stop-color="#1b120c"/><stop offset=".45" stop-color="#49331c"/><stop offset="1" stop-color="#1a120d"/>
+  </linearGradient></defs>
+  <rect x="1" y="1" width="598" height="36" rx="6" fill="#120d09" stroke="#140d08" stroke-width="2"/>
+  <rect x="2.5" y="2.5" width="595" height="33" rx="5" fill="url(#glass)" stroke="#bd9051"/>
+  <path d="M12 6H588" stroke="#ecba74" opacity=".4"/>
+  <path d="M18 29V17 M25 29V23 M32 29V23 M39 29V23 M46 29V23 M53 29V17 M60 29V23 M67 29V23 M74 29V23 M81 29V23 M88 29V17 M95 29V23 M102 29V23 M109 29V23 M116 29V23 M123 29V17 M130 29V23 M137 29V23 M144 29V23 M151 29V23 M158 29V17 M165 29V23 M172 29V23 M179 29V23 M186 29V23 M193 29V17 M200 29V23 M207 29V23 M214 29V23 M221 29V23 M228 29V17 M235 29V23 M242 29V23 M249 29V23 M256 29V23 M263 29V17 M270 29V23 M277 29V23 M284 29V23 M291 29V23 M298 29V17 M305 29V23 M312 29V23 M319 29V23 M326 29V23 M333 29V17 M340 29V23 M347 29V23 M354 29V23 M18 29H354" stroke="#e9b56e" opacity=".75"/>
+</svg>

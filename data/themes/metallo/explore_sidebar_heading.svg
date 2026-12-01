@@ -1,3 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="45" viewBox="0 0 160 45">
-<rect x="0" y="0" width="160" height="45" rx="8" fill="#30323c"/><path d="M2 8L9 2H149L158 11V36L150 43H8L2 37Z" fill="none" stroke="#c4ed83"/><path d="M136 16l-9 13m17-13-9 13m17-13-9 13" stroke="#b68aea" stroke-width="3" opacity=".6"/>
+  <defs><linearGradient id="surface" x2="0" y2="1"><stop offset="0" stop-color="#515e59"/><stop offset="1" stop-color="#252e30"/></linearGradient></defs>
+  <path d="M1 10 10 1H150L159 10V35L150 44H10L1 35Z" fill="url(#surface)" stroke="#748378" stroke-opacity=".73"/>
+  <path d="M13 5H147" stroke="#e4ecf0" stroke-opacity=".2"/>
+  <path d="M13 40H147" stroke="#080d14" stroke-opacity=".63"/>
+  <path d="M151 17v11" stroke="#c4ed83" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
 </svg>

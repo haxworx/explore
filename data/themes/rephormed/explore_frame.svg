@@ -1,4 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="672" viewBox="0 0 320 224">
-  <path d="M0 0H320V208L304 224H0Z" fill="#090c13"/>
-  <path d="M0 2H37L24 6H0Z" fill="#ff7565"/><path d="M286 222h29l5-5v-7Z" fill="#ff7565" opacity=".71"/><path d="M1 12v205m315-207v187" stroke="#dce8ff" opacity=".26"/>
+  <defs>
+    <linearGradient id="shell" x2="0" y2="1"><stop offset="0" stop-color="#46536a"/><stop offset="0.12" stop-color="#2a3448"/><stop offset="0.65" stop-color="#192132"/><stop offset="1" stop-color="#101724"/></linearGradient>
+    <linearGradient id="edge" x2="0" y2="1"><stop offset="0" stop-color="#9babc9"/><stop offset="1" stop-color="#333f54"/></linearGradient>
+    <linearGradient id="coral" x2="0" y2="1"><stop offset="0" stop-color="#ffb3a7"/><stop offset="1" stop-color="#7c323c"/></linearGradient>
+  </defs>
+  <path d="M1 7 7 1H313L319 7V209L305 223H7L1 217Z" fill="url(#shell)" stroke="#080c16" stroke-width="2"/>
+  <path d="M3 8 8 3H312L317 8V208L304 221H8L3 216Z" fill="none" stroke="url(#edge)"/>
+  <path d="M7 27H313M7 205H313" stroke="#0a0f1a" stroke-opacity=".7"/>
+  <path d="M7 28H313M7 206H313" stroke="#9babc9" stroke-opacity=".23"/>
+  <path d="M8 5H33l-7 4H5Z" fill="url(#coral)"/>
+  <path d="M286 219h16l13-13v4l-11 11h-21Z" fill="url(#coral)"/>
+  <path d="M38 6H280" stroke="#e0e9ff" stroke-opacity=".22"/>
+  <path d="M8 9v13m304-13v13" stroke="#e0e9ff" stroke-opacity=".28"/>
 </svg>

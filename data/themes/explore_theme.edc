@@ -154,8 +154,8 @@
 #endif
 #if defined(EXPLORE_RETRO) && EXPLORE_RETRO_BOTTOM
 #define EXPLORE_TOOLBAR_BOUNDS(ANCHOR) \
-   rel1 { to: ANCHOR; relative: 0 1; offset: 3 (-EXPLORE_STATUS_HEIGHT - 32); } \
-   rel2 { to: ANCHOR; offset: -4 (-EXPLORE_STATUS_HEIGHT - 1); }
+   rel1 { to: ANCHOR; relative: 0 1; offset: 7 (-EXPLORE_STATUS_HEIGHT - 56); } \
+   rel2 { to: ANCHOR; offset: -8 (-EXPLORE_STATUS_HEIGHT - 4); }
 #elif defined(EXPLORE_RETRO)
 #define EXPLORE_TOOLBAR_BOUNDS(ANCHOR) \
    rel1 { to: ANCHOR; offset: 3 EXPLORE_HEADER_HEIGHT; } \
@@ -261,10 +261,12 @@
 #else
 #define EXPLORE_CONTROL(NAME, FILE) EXPLORE_MOTION_ICON(NAME, FILE, EXPLORE_CONTROL_PAINT, 0, 0, 0, 1.08)
 #endif
+#ifndef EXPLORE_TOOL_PAINT
 #ifdef EXPLORE_TINT_TOOLS
 #define EXPLORE_TOOL_PAINT EXPLORE_ACCENT
 #else
 #define EXPLORE_TOOL_PAINT 255 255 255 255
+#endif
 #endif
 #define EXPLORE_TOOL_ICON(NAME, FILE) EXPLORE_MOTION_ICON(NAME, FILE, EXPLORE_TOOL_PAINT, 0, -1, 0, 1.08)
 
@@ -275,7 +277,7 @@
 #define EXPLORE_ACTION_VECTOR(NAME) vector: "explore_action_"NAME".svg";
 #define EXPLORE_ACTION_GROUP(NAME) EXPLORE_ICON("explore/action/"NAME, "explore_action_"NAME".svg")
 
-#ifdef EXPLORE_RETRO
+#if defined(EXPLORE_RETRO) || defined(EXPLORE_PLACE_ICONS)
 #define EXPLORE_PLACES(M) M("desktop") M("documents") M("downloads") M("pictures") M("filesystem")
 #define EXPLORE_PLACE_VECTOR(NAME) vector: "explore_place_"NAME".svg";
 #define EXPLORE_PLACE_GROUP(NAME) EXPLORE_ICON("explore/icon/"NAME, "explore_place_"NAME".svg")
@@ -290,13 +292,18 @@ color_classes {
 #endif
 
 images {
+#ifdef EXPLORE_WINDOW_EXTRA_IMAGES
+   #include EXPLORE_WINDOW_EXTRA_IMAGES
+#endif
 #ifdef EXPLORE_CUSTOM
    image: "explore_menu.svg" COMP;
 #endif
    vector: "explore.svg";
    EXPLORE_ACTIONS(EXPLORE_ACTION_VECTOR)
-#ifdef EXPLORE_RETRO
+#if defined(EXPLORE_RETRO) || defined(EXPLORE_PLACE_ICONS)
    EXPLORE_PLACES(EXPLORE_PLACE_VECTOR)
+#endif
+#ifdef EXPLORE_RETRO
 #ifdef EXPLORE_HEADER_GLINT
    vector: "explore_glint.svg";
 #endif
@@ -405,9 +412,15 @@ collections {
          }
       }
    }
+#ifdef EXPLORE_CUSTOM_PREVIEW
+   #include EXPLORE_CUSTOM_PREVIEW
+#else
    #include "explore_theme_preview.edc"
-#ifdef EXPLORE_RETRO
+#endif
+#if defined(EXPLORE_RETRO) || defined(EXPLORE_PLACE_ICONS)
    EXPLORE_PLACES(EXPLORE_PLACE_GROUP)
+#endif
+#ifdef EXPLORE_RETRO
    #include "explore_places.edc"
    #include "explore_scroller.edc"
    #include "explore_dialogs.edc"
@@ -421,7 +434,11 @@ collections {
    EXPLORE_ICON("explore/icon/photo", "explore_photo.svg")
 #endif
    EXPLORE_ICON("explore/icon/folder", "explore_folder.svg")
+#ifdef EXPLORE_FULL_COLOR_TRASH
+   EXPLORE_ICON("explore/icon/trash", "explore_trash.svg")
+#else
    EXPLORE_TOOL_ICON("explore/icon/trash", "explore_trash.svg")
+#endif
    EXPLORE_ICON("explore/icon/file", "explore_file.svg")
    EXPLORE_MOTION_ICON("explore/icon/up", "explore_up.svg", 255 255 255 255, 0, -3, 0, 1)
    EXPLORE_ICON("explore/icon/home", "explore_home.svg")
@@ -544,15 +561,26 @@ collections {
          }
       }
    }
-   group { name: "explore/window";
+#ifdef EXPLORE_WINDOW_EXTRA_PARTS
+#define EXPLORE_WINDOW_BASE "explore/window_base"
+#else
+#define EXPLORE_WINDOW_BASE "explore/window"
+#endif
+   group { name: EXPLORE_WINDOW_BASE;
       data {
+#ifdef EXPLORE_PLACE_ICONS
+         item: "place_icons" "1";
+#endif
+#ifdef EXPLORE_PHOTO_FALLBACK
+         item: "photo_icon" "1";
+#endif
 #ifdef EXPLORE_WIDGET_FONT
          item: "widget_font" EXPLORE_WIDGET_FONT;
 #endif
 #ifdef EXPLORE_RETRO
          item: "retro_artwork" "1";
 #if EXPLORE_RETRO_BOTTOM
-         item: "bottom_dock" "1";
+         item: "toolbar_button_size" "38";
 #endif
 #ifdef EXPLORE_PLACES_BODY
          item: "places_body" EXPLORE_STR(EXPLORE_PLACES_BODY);
@@ -579,6 +607,9 @@ collections {
          item: "close_style" "1";
 #endif
          item: "scrollbar_pressed" EXPLORE_STR(EXPLORE_INK);
+#endif
+#ifdef EXPLORE_TOOLBAR_BUTTON_SIZE
+         item: "toolbar_button_size" EXPLORE_STR(EXPLORE_TOOLBAR_BUTTON_SIZE);
 #endif
          item: "icon_gutter" EXPLORE_STR(EXPLORE_ICON_GUTTER);
          item: "raised" EXPLORE_STR(EXPLORE_RAISED);
@@ -807,7 +838,7 @@ collections {
             description { state: "default" 0.0; offset_scale: 1;
 #if defined(EXPLORE_RETRO) && EXPLORE_RETRO_BOTTOM
                rel1 { to_x: "inner"; to_y: "header"; relative: 0 1; offset: 3 0; }
-               rel2 { to_x: "inner"; to_y: "explore.status"; relative: 1 0; offset: -4 -1; }
+               rel2 { to_x: "inner"; to_y: "bar"; relative: 1 0; offset: -4 -4; }
 #elif defined(EXPLORE_RETRO)
                rel1 { to_x: "inner"; to_y: "bar"; relative: 0 1; offset: 3 0; }
                rel2 { to_x: "inner"; to_y: "explore.status"; relative: 1 0; offset: -4 -1; }
@@ -821,30 +852,20 @@ collections {
             }
          }
 #if defined(EXPLORE_RETRO) && EXPLORE_RETRO_BOTTOM
-         part { name: "dock.clip"; type: RECT; mouse_events: 0;
-            description { state: "default" 0.0;
-               rel1.to: "inner";
-               rel2 { to_x: "inner"; to_y: "explore.status"; relative: 1 0; offset: -1 -1; }
-            }
-         }
-         part { name: "bar"; type: IMAGE; mouse_events: 0; scale: 1; clip_to: "dock.clip";
+         part { name: "bar"; type: IMAGE; mouse_events: 0; scale: 1;
             description { state: "default" 0.0; offset_scale: 1;
-               rel1 { to: "inner"; relative: 0 1; offset: 3 (-EXPLORE_STATUS_HEIGHT); }
-               rel2 { to: "inner"; offset: -4 (31 - EXPLORE_STATUS_HEIGHT); }
+               EXPLORE_TOOLBAR_BOUNDS("inner")
                image.normal: "explore_toolbar.svg";
                image.border: 22 22 22 22; image.border_scale: 1; image.border_scale_by: 0.57;
             }
-            description { state: "open" 0.0; inherit: "default" 0.0;
-               EXPLORE_TOOLBAR_BOUNDS("inner")
-            }
          }
-         part { name: "toolbar.drag"; type: RECT; clip_to: "dock.clip";
+         part { name: "toolbar.drag"; type: RECT;
             description { state: "default" 0.0; rel.to: "bar"; color: 0 0 0 0; }
          }
-         part { name: "explore.toolbar"; type: SWALLOW; scale: 1; clip_to: "dock.clip";
+         part { name: "explore.toolbar"; type: SWALLOW; scale: 1;
             description { state: "default" 0.0; offset_scale: 1;
-               rel1 { to: "bar"; offset: 6 2; }
-               rel2 { to: "bar"; offset: -7 -3; }
+               rel1 { to: "bar"; offset: 10 4; }
+               rel2 { to: "bar"; offset: -11 -5; }
             }
          }
 #endif
@@ -904,31 +925,10 @@ collections {
          EXPLORE_HIT("resize.18", 1 0, -5, -5, 1 0, 5, 7)
          EXPLORE_HIT("resize.12", 0 1, -5, -8, 0 1, 7, 5)
          EXPLORE_HIT("resize.20", 1 1, -8, -8, 1 1, 5, 5)
-#if defined(EXPLORE_RETRO) && EXPLORE_RETRO_BOTTOM
-         part { name: "dock.hit"; type: RECT; repeat_events: 1; scale: 1;
-            description { state: "default" 0.0; offset_scale: 1; color: 0 0 0 0;
-               rel1 { to: "inner"; relative: 0 1; offset: 4 (-EXPLORE_STATUS_HEIGHT); }
-               rel2 { to: "inner"; offset: -5 -1; }
-            }
-            description { state: "open" 0.0; inherit: "default" 0.0;
-               rel1.offset: 4 (-EXPLORE_STATUS_HEIGHT - 32);
-            }
-         }
-#endif
 #endif
       }
 #ifdef EXPLORE_CUSTOM
       programs {
-#if defined(EXPLORE_RETRO) && EXPLORE_RETRO_BOTTOM
-         program { signal: "explore,dock,show"; source: "explore";
-            action: STATE_SET "open" 0.0; target: "dock.hit"; }
-         program { signal: "explore,dock,show"; source: "explore";
-            action: STATE_SET "open" 0.0; transition: DECELERATE .20; target: "bar"; }
-         program { signal: "explore,dock,hide"; source: "explore";
-            action: STATE_SET "default" 0.0; target: "dock.hit"; }
-         program { signal: "explore,dock,hide"; source: "explore";
-            action: STATE_SET "default" 0.0; transition: ACCELERATE .18; target: "bar"; }
-#endif
 #ifdef EXPLORE_RETRO
 #ifdef EXPLORE_LIST_WALLPAPER
          program { signal: "explore,view,list"; source: "explore";
@@ -974,7 +974,23 @@ collections {
          }
       }
    }
-   group { name: "explore/details"; inherit: "explore/window";
+#ifdef EXPLORE_WINDOW_EXTRA_PARTS
+   group { name: "explore/window"; inherit: EXPLORE_WINDOW_BASE;
+#ifdef EXPLORE_WINDOW_PLACES_ON_RIGHT
+      data.item: "places_on_right" "1";
+#endif
+#ifdef EXPLORE_WINDOW_VERTICAL_TOOLBAR
+      data.item: "vertical_toolbar" "1";
+#endif
+      parts {
+         #include EXPLORE_WINDOW_EXTRA_PARTS
+      }
+      programs {
+         #include EXPLORE_WINDOW_EXTRA_PROGRAMS
+      }
+   }
+#endif
+   group { name: "explore/details"; inherit: EXPLORE_WINDOW_BASE;
       parts {
 #ifdef EXPLORE_CUSTOM
 #ifdef EXPLORE_RENDERED_CONTROLS
@@ -1005,11 +1021,6 @@ collections {
          part { name: "toolbar.drag";
             description { state: "default" 0.0; visible: 0; }
          }
-#if defined(EXPLORE_RETRO) && EXPLORE_RETRO_BOTTOM
-         part { name: "dock.hit";
-            description { state: "default" 0.0; visible: 0; }
-         }
-#endif
 #endif
          part { name: "bar";
             description { state: "default" 0.0; visible: 0; }

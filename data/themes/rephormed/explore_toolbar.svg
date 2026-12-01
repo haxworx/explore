@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="64" viewBox="0 0 192 64">
-  <rect x="1" y="1" width="190" height="62" rx="7" fill="#11151f" stroke="#ff7565" stroke-width="2"/>
-  <path d="M13 5H179M13 58H179" stroke="#c6d6ee" stroke-opacity=".43"/>
+  <defs>
+    <linearGradient id="rail" x2="0" y2="1"><stop offset="0" stop-color="#76859c"/><stop offset="0.18" stop-color="#344255"/><stop offset="0.72" stop-color="#222d3e"/><stop offset="1" stop-color="#414f65"/></linearGradient>
+    <linearGradient id="well" x2="0" y2="1"><stop offset="0" stop-color="#101622"/><stop offset="1" stop-color="#26334a"/></linearGradient>
+    <linearGradient id="coral" x2="0" y2="1"><stop offset="0" stop-color="#ffbaab"/><stop offset="1" stop-color="#883d49"/></linearGradient>
+  </defs>
+  <path d="M1 9 9 1H185L191 7V53L181 63H7L1 57Z" fill="url(#rail)" stroke="#0b111c" stroke-width="2"/>
+  <path d="M5 12 12 5H181L187 11V49L177 59H11L5 53Z" fill="url(#well)" stroke="#111929"/>
+  <path d="M10 6H181L187 12M12 58H177" fill="none" stroke="#aabdd8" stroke-opacity=".53"/>
+  <path d="M6 21v25h2V19ZM184 19v27l-5 5h2l5-5V17Z" fill="url(#coral)"/>
+  <path d="M14 54H174" stroke="#ff9c8a" stroke-opacity=".28"/>
 </svg>

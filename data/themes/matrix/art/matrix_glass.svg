@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="100" viewBox="0 0 144 100">
+  <defs>
+    <linearGradient id="bezel" x2="0" y2="1"><stop stop-color="#0b120f"/><stop offset=".55" stop-color="#15211c"/><stop offset="1" stop-color="#394c40"/></linearGradient>
+    <linearGradient id="phosphor" x2="0" y2="1"><stop stop-color="#102a1d"/><stop offset=".45" stop-color="#061610"/><stop offset="1" stop-color="#0b2017"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="142" height="98" rx="18" fill="url(#bezel)" stroke="#080e0b" stroke-width="2"/>
+  <rect x="5" y="5" width="134" height="90" rx="14" fill="#070f0b" stroke="#5b7566" stroke-opacity=".6"/>
+  <rect x="9" y="8" width="126" height="83" rx="12" fill="url(#phosphor)" stroke="#2b4938"/>
+  <path d="M22 11h99M23 89h97" stroke="#a7f7c5" opacity=".19" stroke-linecap="round"/>
+  <path d="M23 15h98" stroke="#cef8db" opacity=".07" stroke-width="4" stroke-linecap="round"/>
+  <rect x="21" y="73" width="15" height="10" rx="3" fill="#05120b" stroke="#304738"/>
+  <path d="M43 83h77" stroke="#32744d" opacity=".35"/>
+</svg>

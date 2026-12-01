@@ -566,6 +566,8 @@ explore_transfers_toolbar_update(Explore_Window *window)
    else snprintf(label, sizeof(label), _("Transfers"));
    elm_object_access_info_set(window->transfers_button, label);
    elm_object_tooltip_text_set(window->transfers_button, label);
+   elm_layout_signal_emit(window->layout, service->transfer_active ?
+                          "explore,transfer,active" : "explore,transfer,idle", "explore");
 }
 
 static void

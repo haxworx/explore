@@ -316,12 +316,19 @@ explore_toolbar_separator_add(Evas_Object *toolbar)
 }
 
 static void
-explore_toolbar_separator_theme(Explore_Window *window)
+explore_toolbar_separator_theme(Explore_Window *window, Eina_Bool vertical)
 {
    const char *edge = elm_layout_data_get(window->layout, "menu_edge");
    Evas_Object *line = evas_object_data_get(window->toolbar_separator, "explore.separator.line");
    int r = 128, g = 128, b = 128, a = 255;
+   int width = ELM_SCALE_SIZE(vertical ? 16 : 1);
+   int height = ELM_SCALE_SIZE(vertical ? 1 : 16);
 
+   evas_object_size_hint_min_set(line, width, height);
+   evas_object_size_hint_max_set(line, width, height);
+   evas_object_size_hint_min_set(window->toolbar_separator,
+                                 ELM_SCALE_SIZE(vertical ? 16 : 9),
+                                 ELM_SCALE_SIZE(vertical ? 9 : 16));
    if (edge) sscanf(edge, "%d %d %d %d", &r, &g, &b, &a);
    evas_object_color_set(line, r * a / 255, g * a / 255, b * a / 255, a);
 }
@@ -330,10 +337,13 @@ static void
 explore_toolbar_icon(Explore_Window *window, Evas_Object *button,
                      const char *icon, const char *hint)
 {
-   int size;
+   int size, configured_size;
+   const char *button_size = elm_layout_data_get(window->layout, "toolbar_button_size");
    Eina_Bool efm = elm_layout_data_get(window->layout, "efm_toolbar") != NULL;
 
    size = efm || window->widget_theme ? ELM_SCALE_SIZE(28) : 0;
+   if (button_size && sscanf(button_size, "%d", &configured_size) == 1 && configured_size > 0)
+     size = ELM_SCALE_SIZE(configured_size);
    elm_object_style_set(button, efm ? "explore/efm" : size ? "explore/toolbar" : "default");
    elm_object_content_set(button, explore_icon_add(window, button, icon));
    if (!evas_object_data_get(button, "explore.icon_motion"))
@@ -364,24 +374,30 @@ static void
 explore_toolbar_location(Explore_Window *window)
 {
    Explore_Pane *pane = &window->panes[0];
-   Eina_Bool show = window->view != EXPLORE_SPLIT &&
-                    window->widget_theme != NULL;
+   Eina_Bool vertical = elm_layout_data_get(window->layout, "vertical_toolbar") != NULL;
+   Eina_Bool single = window->view != EXPLORE_SPLIT && window->widget_theme != NULL;
+   Eina_Bool dedicated = single && edje_object_part_exists(elm_layout_edje_get(window->layout), "explore.path");
+   Eina_Bool toolbar = single && !vertical && !dedicated &&
+                      !elm_layout_data_get(window->layout, "places_on_right");
 
-   evas_object_size_hint_weight_set(window->toolbar_spacer, show ? 0 : EVAS_HINT_EXPAND, 0);
+   evas_object_size_hint_weight_set(window->toolbar_spacer, toolbar || vertical ? 0 : EVAS_HINT_EXPAND, 0);
    evas_object_size_hint_align_set(window->toolbar_spacer, EVAS_HINT_FILL, 0.5);
 
-   if (show == window->path_in_toolbar) return;
-   if (show)
-     {
-        elm_box_unpack(pane->box, pane->path_entry);
-        elm_box_pack_before(window->toolbar, pane->path_entry, window->toolbar_spacer);
-     }
-   else
-     {
-        elm_box_unpack(window->toolbar, pane->path_entry);
-        elm_box_pack_start(pane->box, pane->path_entry);
-     }
-   window->path_in_toolbar = show;
+   if (toolbar == window->path_in_toolbar && dedicated == window->path_in_display) return;
+   if (window->path_in_display)
+     elm_object_part_content_unset(window->layout, "explore.path");
+   else if (window->path_in_toolbar)
+     elm_box_unpack(window->toolbar, pane->path_entry);
+   else elm_box_unpack(pane->box, pane->path_entry);
+
+   if (dedicated)
+     elm_object_part_content_set(window->layout, "explore.path", pane->path_entry);
+   else if (toolbar)
+     elm_box_pack_before(window->toolbar, pane->path_entry, window->toolbar_spacer);
+   else elm_box_pack_start(pane->box, pane->path_entry);
+   evas_object_show(pane->path_entry);
+   window->path_in_toolbar = toolbar;
+   window->path_in_display = dedicated;
 }
 
 static void
@@ -662,13 +678,46 @@ explore_dock_bind(Explore_Window *window)
    evas_object_smart_callback_add(window->view_menu, "dismissed", explore_dock_menu_dismissed, window);
 }
 
+static double
+explore_places_fraction(const Explore_Window *window)
+{
+   double left = elm_panes_content_left_size_get(window->browser);
+
+   return elm_object_part_content_get(window->browser, "left") == window->places
+          ? left : 1.0 - left;
+}
+
+static void
+explore_places_position(Explore_Window *window)
+{
+   Eina_Bool right = elm_layout_data_get(window->layout, "places_on_right") != NULL;
+   const char *places_part = right ? "right" : "left";
+   double fraction = window->settings.places_percent / 100.0;
+
+   if (elm_object_part_content_get(window->browser, places_part) == window->places)
+     return;
+
+   elm_object_part_content_unset(window->browser, "left");
+   elm_object_part_content_unset(window->browser, "right");
+   elm_panes_content_left_min_size_set(window->browser, ELM_SCALE_SIZE(right ? 180 : 86));
+   elm_panes_content_right_min_size_set(window->browser, ELM_SCALE_SIZE(right ? 86 : 180));
+   elm_object_part_content_set(window->browser, places_part, window->places);
+   elm_object_part_content_set(window->browser, right ? "left" : "right", window->workspace);
+   elm_panes_content_left_size_set(window->browser, right ? 1.0 - fraction : fraction);
+}
+
 static void
 explore_theme_content(Explore_Window *window)
 {
+   Eina_Bool vertical = elm_layout_data_get(window->layout, "vertical_toolbar") != NULL;
+   Eina_Bool spaced_toolbar = elm_layout_data_get(window->layout, "toolbar_button_size") != NULL;
+
    window->dock_visible = EINA_FALSE;
    window->dock_hovered = EINA_FALSE;
    window->dock_focused = NULL;
    explore_chrome_theme(window->win, window->layout, window->controls, window->theme);
+   elm_box_horizontal_set(window->toolbar, !vertical);
+   elm_box_align_set(window->toolbar, vertical ? 0.5 : 0.0, vertical ? 0.0 : 0.5);
    explore_toolbar_location(window);
    explore_view_surface_update(window);
    elm_object_part_content_set(window->layout, "explore.toolbar", window->toolbar);
@@ -677,9 +726,12 @@ explore_theme_content(Explore_Window *window)
    elm_theme_flush(elm_object_theme_get(window->win));
    explore_theme_labels_update(window);
    elm_box_padding_set(window->toolbar,
+                       spaced_toolbar ? ELM_SCALE_SIZE(3) :
                        window->widget_theme || elm_layout_data_get(window->layout, "efm_toolbar")
-                       ? 0 : ELM_SCALE_SIZE(4), 0);
-   explore_toolbar_separator_theme(window);
+                       ? 0 : ELM_SCALE_SIZE(4), vertical ? ELM_SCALE_SIZE(3) : 0);
+   evas_object_size_hint_min_set(window->win, MAX(640, ELM_SCALE_SIZE(455)),
+                                  vertical ? MAX(360, ELM_SCALE_SIZE(350)) : 360);
+   explore_toolbar_separator_theme(window, vertical);
    if (window->actions_menu)
      {
         evas_object_del(window->actions_menu);
@@ -692,6 +744,7 @@ explore_theme_content(Explore_Window *window)
    explore_toolbar_state(window);
    explore_toolbar_actions_theme(window);
    explore_toolbar_icon(window, window->search_button, "search", _("Search this folder (Ctrl+F)"));
+   explore_places_position(window);
    explore_places_theme(window);
    explore_toolbar_icon(window, window->transfers_button, "transfers", _("Transfers"));
    if (window->about_window)
@@ -709,6 +762,12 @@ explore_theme_apply_browser(Explore_Window *window, const char *name, int theme)
 {
    if (elm_layout_data_get(window->layout, "custom_chrome"))
      elm_object_part_content_unset(window->layout, "explore.controls");
+   if (window->path_in_display)
+     {
+        elm_object_part_content_unset(window->layout, "explore.path");
+        elm_box_pack_start(window->panes[0].box, window->panes[0].path_entry);
+        window->path_in_display = EINA_FALSE;
+     }
    elm_object_part_content_unset(window->layout, "explore.toolbar");
    elm_object_part_content_unset(window->layout, "explore.workspace");
    elm_object_part_content_unset(window->layout, "explore.status");
@@ -814,13 +873,13 @@ explore_size_select(void *data, Evas_Object *obj EINA_UNUSED, void *event_info)
 }
 
 static void
-explore_places_resized(void *data, Evas_Object *obj, void *event EINA_UNUSED)
+explore_places_resized(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA_UNUSED)
 {
    Explore_Window *window;
    int percent;
 
    window = data;
-   percent = elm_panes_content_left_size_get(obj) * 100.0 + 0.5;
+   percent = explore_places_fraction(window) * 100.0 + 0.5;
 
    if (percent <= 0 || percent >= 100 || percent == window->settings.places_percent) return;
    window->settings.places_percent = percent;
@@ -1078,7 +1137,7 @@ explore_window_deleted(void *data, Evas *evas EINA_UNUSED,
 
    if (window->browser)
      {
-        width = elm_panes_content_left_size_get(window->browser);
+        width = explore_places_fraction(window);
 
         if (width > 0.0 && width < 1.0) window->settings.places_percent = width * 100.0 + 0.5;
      }
@@ -1182,7 +1241,6 @@ explore_window_open(Explore_Window *service, const char *path)
    explore_window_build(window, path);
    explore_transfers_sync(window);
    evas_object_show(window->layout);
-   evas_object_size_hint_min_set(window->win, MAX(640, ELM_SCALE_SIZE(455)), 360);
    evas_object_resize(window->win, window->settings.width, window->settings.height);
    evas_object_show(window->win);
    return EINA_TRUE;

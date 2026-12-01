@@ -1,0 +1,15 @@
+program { signal: "explore,transfer,active"; source: "explore"; after: "reels.turn"; }
+program { name: "reels.turn";
+   action: STATE_SET "turn" 0.0; transition: LINEAR 2.4;
+   target: "deck.reel.left"; target: "deck.reel.right"; after: "reels.reset";
+}
+program { name: "reels.reset";
+   action: STATE_SET "default" 0.0;
+   target: "deck.reel.left"; target: "deck.reel.right"; after: "reels.turn";
+}
+program { signal: "explore,transfer,idle"; source: "explore";
+   action: ACTION_STOP; target: "reels.turn"; target: "reels.reset"; after: "reels.park";
+}
+program { name: "reels.park"; action: STATE_SET "default" 0.0;
+   target: "deck.reel.left"; target: "deck.reel.right";
+}

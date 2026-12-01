@@ -6,7 +6,7 @@ Explore is written in C and uses EFL, with Elementary for the interface and Edje
 
 ## Screenshots
 
-All seven themes show the same Home folder in icon view.
+All twelve themes show the same Home folder in icon view.
 
 ### Default
 
@@ -35,6 +35,26 @@ All seven themes show the same Home folder in icon view.
 ### Photon
 
 ![Photon theme in icon view](docs/screenshots/photon.png)
+
+### Observatory
+
+![Observatory theme in icon view](docs/screenshots/observatory.png)
+
+### Crazy Lab
+
+![Crazy Lab theme in icon view](docs/screenshots/crazy-lab.png)
+
+### Valve
+
+![Valve theme in icon view](docs/screenshots/valve.png)
+
+### Matrix
+
+![Matrix theme in icon view](docs/screenshots/matrix.png)
+
+### Tape Deck
+
+![Tape Deck theme in icon view](docs/screenshots/tape-deck.png)
 
 ## Build and install
 

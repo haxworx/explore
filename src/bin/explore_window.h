@@ -52,7 +52,7 @@ struct Explore_Window
    const char *bin_dir;
    Evas_Object *win, *layout, *toolbar, *browser, *workspace, *status;
    Evas_Object *toolbar_separator, *toolbar_spacer, *actions_button, *actions_menu;
-   Eina_Bool path_in_toolbar, actions_in_header;
+   Eina_Bool path_in_toolbar, path_in_display, actions_in_header;
    Eina_Bool dock_visible, dock_hovered;
    Evas_Object *dock_focused;
    Evas_Object *places, *drop_marker, *drop_target;

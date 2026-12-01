@@ -250,7 +250,7 @@ explore_places_theme(Explore_Window *window)
    const char *favorite, *background;
    Evas_Object *edje;
    int r, g, b;
-   Eina_Bool custom;
+   Eina_Bool custom, themed_icons;
 
    heading = elm_genlist_item_class_new();
    row = elm_genlist_item_class_new();
@@ -262,6 +262,8 @@ explore_places_theme(Explore_Window *window)
         return;
      }
    custom = elm_layout_data_get(window->layout, "retro_artwork") != NULL;
+
+   themed_icons = custom || elm_layout_data_get(window->layout, "place_icons") != NULL;
 
    heading->item_style = custom ? "explore_place_heading" : "group_index";
    heading->func.text_get = explore_place_text;
@@ -285,7 +287,7 @@ explore_places_theme(Explore_Window *window)
         if (!places[i].path || (i > 0 && i < EINA_C_ARRAY_LENGTH(places) - 1 &&
                                home && !strcmp(places[i].path, home))) continue;
         explore_place_add(window, row, group, places[i].name, places[i].path,
-                          custom || i == 0 ? places[i].icon : "folder", EINA_FALSE);
+                          themed_icons || i == 0 ? places[i].icon : "folder", EINA_FALSE);
      }
    explore_place_add(window, row, group, _("Trash"), EXPLORE_TRASH_PATH, "trash", EINA_FALSE);
    if ((*explore_application_favorites(window)))
@@ -298,7 +300,7 @@ explore_places_theme(Explore_Window *window)
              name = strrchr(favorite, '/');
 
              explore_place_add(window, row, group, name && name[1] ? name + 1 : favorite,
-                               favorite, custom ? "favorite" : "folder", EINA_TRUE);
+                               favorite, themed_icons ? "favorite" : "folder", EINA_TRUE);
           }
      }
    elm_genlist_item_class_free(row);

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100">
+  <defs>
+    <linearGradient id="leather" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#46362a"/><stop offset=".4" stop-color="#271f19"/><stop offset="1" stop-color="#15110e"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#eed098"/><stop offset=".35" stop-color="#a3753e"/><stop offset="1" stop-color="#593b25"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="118" height="98" rx="12" fill="url(#leather)" stroke="#100b08" stroke-width="2"/>
+  <rect x="3.5" y="3.5" width="113" height="93" rx="9" fill="none" stroke="#69503a"/>
+  <rect x="8" y="35" width="104" height="58" rx="6" fill="#160f0a" stroke="url(#brass)" stroke-width="2"/>
+  <rect x="10.5" y="37.5" width="99" height="53" rx="4" fill="none" stroke="#513922"/>
+</svg>

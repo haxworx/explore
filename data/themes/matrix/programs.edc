@@ -1,0 +1,16 @@
+program { signal: "explore,view,icons"; source: "explore";
+   action: STATE_SET "default" 0.0; transition: SINUSOIDAL .22;
+   target: "terminal.trace.clip"; target: "terminal.led";
+}
+program { signal: "explore,view,list"; source: "explore";
+   action: STATE_SET "dim" 0.0; transition: SINUSOIDAL .22;
+   target: "terminal.trace.clip"; target: "terminal.led";
+}
+program { signal: "load"; source: ""; after: "trace.flow"; }
+program { name: "trace.flow";
+   action: STATE_SET "flow" 0.0; transition: LINEAR 6.0;
+   target: "terminal.trace"; after: "trace.reset";
+}
+program { name: "trace.reset";
+   action: STATE_SET "default" 0.0; target: "terminal.trace"; after: "trace.flow";
+}

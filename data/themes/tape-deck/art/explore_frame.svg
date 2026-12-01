@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="112" viewBox="0 0 160 112">
+  <defs><linearGradient id="metal" x2="0" y2="1"><stop offset="0" stop-color="#ded1b2"/><stop offset="0.333333" stop-color="#a79981"/><stop offset="0.666667" stop-color="#716251"/><stop offset="1" stop-color="#b2a086"/></linearGradient><linearGradient id="bevel" x2="0" y2="1"><stop offset="0" stop-color="#fff1d2"/><stop offset="1" stop-color="#796953"/></linearGradient></defs>
+  <rect x="1" y="1" width="158" height="110" rx="11" fill="#251d17" stroke="#1a1510" stroke-width="2"/>
+  <rect x="3" y="3" width="154" height="106" rx="9" fill="url(#metal)" stroke="url(#bevel)" stroke-width="1.4"/>
+  <path d="M4 13h152 M4 54h152 M4 44h152 M4 90h152 M4 7h152 M4 50h152 M4 85h152 M4 34h152 M4 58h152 M4 94h152 M4 11h152 M4 52h152 M4 75h152 M4 15h152 M4 69h152 M4 89h152 M4 31h152 M4 60h152 M4 27h152 M4 30h152 M4 16h152 M4 56h152 M4 9h152 M4 49h152 M4 22h152 M4 63h152 M4 29h152 M4 5h152 M4 106h152 M4 105h152 M4 76h152 M4 88h152 M4 53h152 M4 10h152 M4 57h152 M4 6h152 M4 61h152 M4 51h152 M4 71h152 M4 73h152 M4 33h152 M4 23h152 M4 43h152 M4 87h152 M4 64h152 M4 46h152 M4 14h152 M4 42h152 M4 72h152 M4 28h152 M4 99h152 M4 70h152 M4 20h152 M4 19h152" fill="none" stroke="#fcf1df" stroke-width=".3" opacity=".30"/>
+  <path d="M8 8H152M8 103H152" stroke="#fff2d5" stroke-opacity=".52"/>
+  <path d="M6 40H154M6 101H154" stroke="#44362b" stroke-opacity=".62"/>
+  <g fill="#655543" stroke="#f4dfb9" stroke-width=".45">
+    <circle cx="11" cy="12" r="3"/><circle cx="149" cy="12" r="3"/>
+    <circle cx="11" cy="99" r="3"/><circle cx="149" cy="99" r="3"/>
+  </g>
+  <path d="m9 14 4-4m134 4 4-4M9 101l4-4m134 4 4-4" stroke="#32251b"/>
+
+</svg>

@@ -135,8 +135,16 @@ group { name: "elm/button/base/explore/toolbar"; inherit: "explore/button/base";
    parts {
       part { name: "elm.swallow.content";
          description { state: "default" 0.0;
+#ifdef EXPLORE_TOOLBAR_ICON_INSET
+            rel1.offset: EXPLORE_TOOLBAR_ICON_INSET EXPLORE_TOOLBAR_ICON_INSET;
+            rel2.offset: (-EXPLORE_TOOLBAR_ICON_INSET - 1) (-EXPLORE_TOOLBAR_ICON_INSET - 1);
+#elif EXPLORE_RETRO_BOTTOM
+            rel1.offset: 8 8;
+            rel2.offset: -9 -9;
+#else
             rel1.offset: 1 1;
             rel2.offset: -2 -2;
+#endif
          }
       }
       part { name: "face";
@@ -159,6 +167,7 @@ group { name: "elm/button/base/hoversel_vertical/explore/toolbar";
    alias: "elm/button/base/hoversel_horizontal/explore/toolbar";
    alias: "elm/button/base/hoversel_vertical/default";
    alias: "elm/button/base/hoversel_horizontal/default";
+#if !EXPLORE_RETRO_BOTTOM && !defined(EXPLORE_TOOLBAR_ICON_INSET)
    parts {
       part { name: "face";
          description { state: "default" 0.0; visible: 0; }
@@ -167,4 +176,5 @@ group { name: "elm/button/base/hoversel_vertical/explore/toolbar";
          description { state: "disabled" 0.0; visible: 0; }
       }
    }
+#endif
 }

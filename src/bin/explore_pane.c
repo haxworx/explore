@@ -98,7 +98,8 @@ explore_item_icon(void *data, Evas_Object *obj, const char *part)
         const char *icon = file->directory ? "folder" : "file";
 
         if (file->thumbnail && (!pane->window->widget_theme ||
-                                elm_layout_data_get(pane->window->layout, "retro_artwork")))
+                                elm_layout_data_get(pane->window->layout, "retro_artwork") ||
+                                elm_layout_data_get(pane->window->layout, "photo_icon")))
           icon = "photo";
         image = explore_icon_add(pane->window, obj, icon);
      }

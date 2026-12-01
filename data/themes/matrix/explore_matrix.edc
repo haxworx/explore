@@ -1,0 +1,39 @@
+#define EXPLORE_FRAME_SLICES image.border: 24 24 32 24;
+#define EXPLORE_MENU_ROW_HEIGHT 30
+#define EXPLORE_MENU_LABEL_PAD 13
+#define EXPLORE_MENU_ROW_INSET 4
+#define EXPLORE_MENU_MARK 1
+#define EXPLORE_MENU_REVEAL 0
+#define EXPLORE_MENU_OPEN 0.17
+#define EXPLORE_MENU_HOVER 0.13
+#define EXPLORE_MENU_SEPARATOR_HEIGHT 8
+#define EXPLORE_CUSTOM 1
+#define EXPLORE_ELARO_CHROME 1
+#define EXPLORE_TINT_TOOLS 1
+#define EXPLORE_BODY 7 19 15 255
+#define EXPLORE_BAR 24 33 30 255
+#define EXPLORE_SIDEBAR 12 25 20 255
+#define EXPLORE_ACCENT 120 250 171 255
+#define EXPLORE_PANEL 13 27 22 255
+#define EXPLORE_RAISED 32 53 44 255
+#define EXPLORE_SELECTED 28 67 48 255
+#define EXPLORE_INK 207 246 219 255
+#define EXPLORE_MUTED 141 187 158 255
+#define EXPLORE_CHROME 15 23 21 255
+#define EXPLORE_EDGE 55 88 72 255
+#define EXPLORE_HEADER_HEIGHT 34
+#define EXPLORE_WINDOW_VERTICAL_TOOLBAR
+#define EXPLORE_UI_FONT "Monospace"
+#define EXPLORE_UI_BOLD_FONT "Monospace:style=Bold"
+#define EXPLORE_UI_BOLD_TAG "+ font=Monospace:style=Bold"
+#define EXPLORE_FILENAME_STYLE "font=Monospace font_size=10 align=center color=#cff6db wrap=mixed ellipsis=1.0"
+#define EXPLORE_PLACE_ICONS
+#define EXPLORE_PHOTO_ICON
+#define EXPLORE_PHOTO_FALLBACK
+#define EXPLORE_FULL_COLOR_TRASH
+#define EXPLORE_THEME_ICON "explore_place_desktop.svg"
+#define EXPLORE_WINDOW_EXTRA_IMAGES "matrix/images.edc"
+#define EXPLORE_WINDOW_EXTRA_PARTS "matrix/window.edc"
+#define EXPLORE_WINDOW_EXTRA_PROGRAMS "matrix/programs.edc"
+#define EXPLORE_CUSTOM_PREVIEW "matrix/preview.edc"
+#include "../explore_theme.edc"

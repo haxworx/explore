@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="64" viewBox="0 0 192 64">
-  <rect x="1" y="1" width="190" height="62" rx="11" fill="#1c1e24" stroke="#c4ed83" stroke-width="2"/>
-  <path d="M13 5H179M13 58H179" stroke="#b68aea" stroke-opacity=".43"/>
+  <defs>
+    <linearGradient id="channel" x2="0" y2="1"><stop offset="0" stop-color="#89928a"/><stop offset="0.18" stop-color="#3f4847"/><stop offset="0.28" stop-color="#22292e"/><stop offset="0.74" stop-color="#1d2228"/><stop offset="1" stop-color="#515c55"/></linearGradient>
+    <linearGradient id="well" x2="0" y2="1"><stop offset="0" stop-color="#101619"/><stop offset="1" stop-color="#2b3338"/></linearGradient>
+  </defs>
+  <path d="M1 11 11 1H181L191 11V53L181 63H11L1 53Z" fill="url(#channel)" stroke="#0b1012" stroke-width="2"/>
+  <path d="M3 12 12 3H180L189 12" fill="none" stroke="#d1dad0" stroke-opacity=".65"/>
+  <path d="M6 17 13 9H179L186 17V47L179 55H13L6 47Z" fill="url(#well)" stroke="#12181b"/>
+  <path d="M13 54H179" stroke="#a5bf8c" stroke-opacity=".54"/>
+  <path d="M13 59H179" stroke="#0c1215" stroke-opacity=".72"/>
+  <path d="M10 19v26m172-26v26" stroke="#b1d095" stroke-width="1.4" stroke-opacity=".78"/>
 </svg>

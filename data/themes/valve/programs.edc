@@ -1,0 +1,6 @@
+program { signal: "explore,view,icons"; source: "explore";
+   action: STATE_SET "default" 0.0; transition: DECELERATE .25; target: "cabinet.needle";
+}
+program { signal: "explore,view,list"; source: "explore";
+   action: STATE_SET "list" 0.0; transition: DECELERATE .25; target: "cabinet.needle";
+}

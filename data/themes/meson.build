@@ -49,3 +49,6 @@ elaro_icons = [
 foreach theme : ['observatory', 'crazy-lab']
   subdir(theme)
 endforeach
+subdir('valve')
+subdir('matrix')
+subdir('tape-deck')
