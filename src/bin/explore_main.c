@@ -256,18 +256,6 @@ explore_forward(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA_UNUSE
 }
 
 static void
-explore_home_go(void *data, Evas_Object *obj EINA_UNUSED, void *event_info EINA_UNUSED)
-{
-   Explore_Window *window;
-   const char *home;
-
-   window = data;
-   home = eina_environment_home_get();
-
-   explore_pane_go(window->active, home ? home : "/");
-}
-
-static void
 explore_up_go(void *data, Evas_Object *obj EINA_UNUSED, void *event_info EINA_UNUSED)
 {
    Explore_Window *window;
@@ -931,11 +919,16 @@ explore_toolbar_actions(void *data, Evas_Object *button, void *event EINA_UNUSED
    elm_menu_parent_set(menu, window->layout);
 
    if (window->service)
-     explore_context_item(window, menu, "plus", _("New Window"), explore_new_window, window, EINA_TRUE);
-   explore_context_item(window, menu, "home", _("Home Folder"), explore_home_go, window, EINA_TRUE);
-   explore_context_item(window, menu, "refresh", _("Refresh"), explore_refresh, window, EINA_TRUE);
+     {
+        explore_context_item(window, menu, "plus", _("New Window"), explore_new_window, window, EINA_TRUE);
+        elm_menu_item_separator_add(menu, NULL);
+     }
    explore_context_item(window, menu, "search", _("Find Files…"), explore_search_names, window, EINA_TRUE);
    explore_context_item(window, menu, "search", _("Find in Files…"), explore_search_contents, window, EINA_TRUE);
+   elm_menu_item_separator_add(menu, NULL);
+   explore_context_item(window, menu, window->settings.hidden ? "visible" : "hidden",
+                        window->settings.hidden ? _("Hide Hidden Files") : _("Show Hidden Files"),
+                        explore_hidden_toggle, window, EINA_TRUE);
    elm_menu_item_separator_add(menu, NULL);
    snprintf(size_label, sizeof(size_label), _("Icon Size: %s"),
             _(explore_size_labels[window->settings.icon_size[window->view]]));
@@ -946,9 +939,6 @@ explore_toolbar_actions(void *data, Evas_Object *button, void *event EINA_UNUSED
         for (i = 0; i < EINA_C_ARRAY_LENGTH(explore_size_labels); i++)
           elm_menu_item_add(menu, sizes, NULL, _(explore_size_labels[i]), explore_size_select, window);
      }
-   explore_context_item(window, menu, window->settings.hidden ? "visible" : "hidden",
-                        window->settings.hidden ? _("Hide Hidden Files") : _("Show Hidden Files"),
-                        explore_hidden_toggle, window, EINA_TRUE);
    explore_context_item(window, menu, "palette", _("Themes…"), explore_theme_chooser_open, window, EINA_TRUE);
    elm_menu_item_separator_add(menu, NULL);
    explore_context_item(window, menu, "about", _("About Explore"), explore_about_show, window, EINA_TRUE);
