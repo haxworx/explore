@@ -1,14 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="134" height="55" viewBox="0 0 134 55">
-  <defs><linearGradient id="case" x2="0" y2="1"><stop offset="0" stop-color="#37291e"/><stop offset="0.5" stop-color="#100e0c"/><stop offset="1" stop-color="#2e251c"/></linearGradient><linearGradient id="spool" x2="0" y2="1"><stop offset="0" stop-color="#97744f"/><stop offset="0.5" stop-color="#4e3728"/><stop offset="1" stop-color="#765535"/></linearGradient></defs>
+  <defs>
+    <linearGradient id="case" x2="0" y2="1">
+      <stop stop-color="#392c21"/>
+      <stop offset=".46" stop-color="#100d0a"/>
+      <stop offset="1" stop-color="#2d241c"/>
+    </linearGradient>
+    <radialGradient id="tape">
+      <stop stop-color="#352018"/>
+      <stop offset=".72" stop-color="#563526"/>
+      <stop offset="1" stop-color="#8b5939"/>
+    </radialGradient>
+  </defs>
   <rect x="1" y="1" width="132" height="53" rx="8" fill="url(#case)" stroke="#e5c89d"/>
-  <path d="M18 27q0-15 17-15h64q17 0 17 15v2q0 14-17 14H35q-17 0-17-14Z" fill="#271d16" stroke="#7c5b3a"/>
-  <path d="M35 11h64m-64 33h64" stroke="#b47d49" opacity=".52"/>
-  <g fill="url(#spool)" stroke="#c59766">
-    <circle cx="36" cy="27.5" r="21"/><circle cx="98" cy="27.5" r="21"/>
+  <rect x="5" y="5" width="124" height="45" rx="5" fill="#130f0c" stroke="#6d5338"/>
+  <path d="M35 10.5 99 14.5" stroke="#080604" stroke-width="4"/>
+  <path d="M35 10.5 99 14.5" stroke="#995f3c" stroke-width="2"/>
+  <path d="M48 11.9 87 14.3" stroke="#e4a575" stroke-width=".55" opacity=".75"/>
+  <g fill="url(#tape)" stroke="#2b1b15">
+    <circle cx="36" cy="27.5" r="17.5"/>
+    <circle cx="98" cy="27.5" r="13.2"/>
   </g>
-  <g fill="none" stroke="#332214" stroke-width=".6">
-    <circle cx="36" cy="27.5" r="18"/><circle cx="98" cy="27.5" r="18"/>
-    <circle cx="36" cy="27.5" r="16"/><circle cx="98" cy="27.5" r="16"/>
+  <g fill="none" stroke="#35251b" stroke-width=".55">
+    <circle cx="36" cy="27.5" r="16"/>
+    <circle cx="36" cy="27.5" r="14.7"/>
+    <circle cx="36" cy="27.5" r="13.4"/>
+    <circle cx="98" cy="27.5" r="11.8"/>
+    <circle cx="98" cy="27.5" r="10.5"/>
   </g>
-
 </svg>

@@ -1,15 +1,17 @@
-program { signal: "explore,transfer,active"; source: "explore"; after: "reels.turn"; }
-program { name: "reels.turn";
-   action: STATE_SET "turn" 0.0; transition: LINEAR 2.4;
-   target: "deck.reel.left"; target: "deck.reel.right"; after: "reels.reset";
+program { signal: "load"; source: "";
+   after: "reels.left.turn"; after: "reels.right.turn";
 }
-program { name: "reels.reset";
-   action: STATE_SET "default" 0.0;
-   target: "deck.reel.left"; target: "deck.reel.right"; after: "reels.turn";
+
+/* The fuller supply reel moves more slowly at the same tape speed. */
+#define DECK_REEL_PROGRAMS(SIDE, PERIOD) \
+program { name: "reels."SIDE".turn"; \
+   action: STATE_SET "turn" 0.0; transition: LINEAR PERIOD; \
+   target: "deck.reel."SIDE; after: "reels."SIDE".reset"; \
+} \
+program { name: "reels."SIDE".reset"; \
+   action: STATE_SET "default" 0.0; target: "deck.reel."SIDE; \
+   after: "reels."SIDE".turn"; \
 }
-program { signal: "explore,transfer,idle"; source: "explore";
-   action: ACTION_STOP; target: "reels.turn"; target: "reels.reset"; after: "reels.park";
-}
-program { name: "reels.park"; action: STATE_SET "default" 0.0;
-   target: "deck.reel.left"; target: "deck.reel.right";
-}
+DECK_REEL_PROGRAMS("left", 1.60)
+DECK_REEL_PROGRAMS("right", 1.20)
+#undef DECK_REEL_PROGRAMS

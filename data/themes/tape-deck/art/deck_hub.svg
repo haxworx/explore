@@ -1,7 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <defs><linearGradient id="hub" x2="0" y2="1"><stop offset="0" stop-color="#e8cb9a"/><stop offset="0.5" stop-color="#7f5f3f"/><stop offset="1" stop-color="#b9905d"/></linearGradient></defs>
-  <circle cx="16" cy="16" r="14" fill="url(#hub)" stroke="#352518" stroke-width="1.4"/>
-  <path d="M13 6h6l-1 7h-4Zm10 14 3 5-7 1-2-5Zm-14 0 6 1-2 5-7-1Z" fill="#372619" stroke="#23160d" stroke-width=".65"/>
-  <circle cx="16" cy="16" r="3" fill="#2b1d14" stroke="#e7cba2"/>
-
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">
+  <defs>
+    <linearGradient id="metal" x2=".24" y2="1">
+      <stop stop-color="#f2dcb6"/>
+      <stop offset=".36" stop-color="#b69362"/>
+      <stop offset=".64" stop-color="#745538"/>
+      <stop offset="1" stop-color="#ddba83"/>
+    </linearGradient>
+  </defs>
+  <circle cx="22" cy="22" r="20.25" fill="none" stroke="#261a13" stroke-width="3.5"/>
+  <circle cx="22" cy="22" r="19.4" fill="none" stroke="url(#metal)" stroke-width="2.5"/>
+  <path d="M18.5 4h7l-1 13 11 8 4 6-5 4-13-9-11 9-5-4 4-6 10-8Z"
+        fill="url(#metal)" stroke="#48301d" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M19.8 6h4.4M36.5 30.2l-2.6 2.2M8 30.2l2.6 2.2"
+        stroke="#fff0cc" stroke-width="1" stroke-linecap="round"/>
+  <circle cx="22" cy="22" r="5.5" fill="#a88457" stroke="#432f20"/>
+  <circle cx="22" cy="22" r="3.2" fill="#281d16" stroke="#ead1a6"/>
+  <path d="M22 1.8v2.8" stroke="#fff1d1" stroke-width="1.5" stroke-linecap="round"/>
 </svg>

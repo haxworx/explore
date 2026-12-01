@@ -65,16 +65,16 @@ part { name: "deck.reels"; type: IMAGE; mouse_events: 0; scale: 1;
       image.normal: "deck_reels.svg";
    }
 }
-#define DECK_HUB(NAME, X) \
+#define DECK_REEL(NAME, X) \
 part { name: NAME; type: IMAGE; mouse_events: 0; scale: 1; \
    description { state: "default" 0.0; offset_scale: 1; \
-      rel1 { to: "deck.reels"; relative: X .5; offset: -16 -16; } \
-      rel2 { to: "deck.reels"; relative: X .5; offset: 15 15; } \
+      rel1 { to: "deck.reels"; relative: X .5; offset: -21 -21; } \
+      rel2 { to: "deck.reels"; relative: X .5; offset: 20 20; } \
       image.normal: "deck_hub.svg"; \
       map { on: 1; smooth: 1; rotation.center: NAME; } \
    } \
    description { state: "turn" 0.0; inherit: "default" 0.0; map.rotation.z: 360; } \
 }
-DECK_HUB("deck.reel.left", .27)
-DECK_HUB("deck.reel.right", .73)
-#undef DECK_HUB
+DECK_REEL("deck.reel.left", .27)
+DECK_REEL("deck.reel.right", .73)
+#undef DECK_REEL
