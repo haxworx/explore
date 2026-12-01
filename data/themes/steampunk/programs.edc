@@ -1,0 +1,9 @@
+program { signal: "load"; source: ""; after: "engine.turn"; }
+program { name: "engine.turn";
+   action: STATE_SET "turn" 0.0; transition: LINEAR 22;
+   target: "engine.gear"; target: "engine.pinion"; after: "engine.reset";
+}
+program { name: "engine.reset";
+   action: STATE_SET "default" 0.0;
+   target: "engine.gear"; target: "engine.pinion"; after: "engine.turn";
+}

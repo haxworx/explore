@@ -463,7 +463,10 @@ explore_chrome_dialog_theme(Evas_Object *window, Elm_Theme *theme, const char *f
              return;
           }
         evas_object_data_set(window, "explore.dialog.layout", layout);
-        evas_object_data_set(layout, "explore.dialog.controls", explore_chrome_add(window, layout));
+        controls = explore_chrome_add(window, layout);
+        /* Let dialog content receive the initial keyboard focus. */
+        elm_object_tree_focus_allow_set(controls, EINA_FALSE);
+        evas_object_data_set(layout, "explore.dialog.controls", controls);
         evas_object_size_hint_weight_set(layout, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
         evas_object_size_hint_align_set(layout, EVAS_HINT_FILL, EVAS_HINT_FILL);
         elm_win_resize_object_add(window, layout);

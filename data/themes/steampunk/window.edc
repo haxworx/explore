@@ -1,0 +1,87 @@
+part { name: "engine.bay"; type: IMAGE; mouse_events: 0; scale: 1;
+   insert_before: "engine.readout";
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "header"; relative: 0 1; offset: 12 4; }
+      rel2 { to: "header"; offset: -13 67; }
+      image.normal: "chamber.svg"; image.border: 27 27 0 0;
+   }
+}
+#define ENGINE_DIAL(NAME, ART, FROM, TO, HALF, ANGLE) \
+part { name: NAME; type: IMAGE; mouse_events: 0; scale: 1; \
+   description { state: "default" 0.0; offset_scale: 1; \
+      rel1 { to: "engine.bay"; relative: 0 .5; offset: FROM (-HALF); } \
+      rel2 { to: "engine.bay"; relative: 0 .5; offset: TO (HALF - 1); } \
+      image.normal: ART; \
+      map { on: 1; smooth: 1; rotation.center: NAME; } \
+   } \
+   description { state: "turn" 0.0; inherit: "default" 0.0; map.rotation.z: ANGLE; } \
+}
+ENGINE_DIAL("engine.gear", "gear.svg", 18, 69, 26, 720)
+ENGINE_DIAL("engine.pinion", "pinion.svg", 65, 100, 18, -1080)
+#undef ENGINE_DIAL
+part { name: "engine.gauge"; type: IMAGE; mouse_events: 0; scale: 1;
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "engine.bay"; relative: 1 .5; offset: -65 -27; }
+      rel2 { to: "engine.bay"; relative: 1 .5; offset: -12 26; }
+      image.normal: "gauge.svg";
+   }
+}
+part { name: "engine.readout"; type: IMAGE; mouse_events: 0; scale: 1;
+   insert_before: "explore.status.label";
+   description { state: "default" 0.0; offset_scale: 1;
+      rel1 { to: "engine.bay"; relative: 0 .5; offset: 111 -15; }
+      rel2 { to: "engine.gauge"; relative: 0 .5; offset: -10 14; }
+      image.normal: "valve_recess.svg"; image.border: 8 8 8 8;
+   }
+}
+part { name: "explore.status";
+   description { state: "default" 0.0;
+      rel1 { to: "engine.readout"; offset: 8 2; }
+      rel2 { to: "engine.readout"; offset: -9 -3; }
+   }
+}
+part { name: "bar";
+   description { state: "default" 0.0;
+      color: EXPLORE_BAR;
+      rel1 { to: "inner"; relative: 0 1; offset: 12 -50; }
+      rel2 { to: "inner"; relative: 1 1; offset: -13 -12; }
+   }
+}
+part { name: "explore.actions";
+   insert_after: "toolbar.drag";
+   description { state: "default" 0.0;
+      rel1 { to: "bar"; relative: 0 .5; offset: 7 -10; }
+      rel2 { to: "bar"; relative: 0 .5; offset: 26 9; }
+   }
+}
+part { name: "explore.toolbar";
+   description { state: "default" 0.0;
+      rel1 { to: "bar"; offset: 35 2; }
+   }
+}
+part { name: "accent";
+   description { state: "default" 0.0; visible: 0; }
+}
+part { name: "engine.bezel"; type: IMAGE; mouse_events: 0; scale: 1;
+   insert_before: "explore.workspace";
+   description { state: "default" 0.0; offset_scale: 1; rel.to: "explore.workspace";
+      rel1.offset: -4 -4; rel2.offset: 3 3;
+      image.normal: "valve_recess.svg"; image.border: 8 8 8 8;
+   }
+}
+part { name: "explore.workspace";
+   description { state: "default" 0.0;
+      rel1 { to_x: "inner"; to_y: "engine.bay"; relative: 0 1; offset: 16 10; }
+      rel2 { to_x: "inner"; to_y: "bar"; relative: 1 0; offset: -17 -9; }
+   }
+}
+part { name: "title";
+   description { state: "default" 0.0;
+      rel1 { to: "header"; offset: 20 0; }
+   }
+}
+part { name: "drag";
+   description { state: "default" 0.0;
+      rel1 { to: "header"; offset: 18 0; }
+   }
+}

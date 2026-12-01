@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="100">
+  <defs>
+    <linearGradient id="copper" x2="0" y2="1">
+      <stop stop-color="#e2a878"/><stop offset=".16" stop-color="#78442c"/>
+      <stop offset=".44" stop-color="#563222"/><stop offset=".8" stop-color="#834c30"/>
+      <stop offset="1" stop-color="#3d2319"/>
+    </linearGradient>
+    <linearGradient id="header" x2="0" y2="1">
+      <stop stop-color="#81492e"/><stop offset=".10" stop-color="#543220"/>
+      <stop offset=".7" stop-color="#2b2119"/><stop offset="1" stop-color="#39271d"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="126" height="98" rx="13" fill="url(#copper)" stroke="#180e0b" stroke-width="2"/>
+  <rect x="4" y="4" width="120" height="92" rx="10" fill="url(#header)" stroke="#c68b53"/>
+  <rect x="7" y="7" width="114" height="86" rx="8" fill="none" stroke="#160f0c"/>
+  <path d="M9 39H119" stroke="#a0653e"/>
+  <path d="M9 40H119" stroke="#180f0b"/>
+  <g fill="#cb9456" stroke="#3e2316">
+    <circle cx="13" cy="11" r="3"/><circle cx="115" cy="11" r="3"/>
+    <circle cx="13" cy="88" r="3"/><circle cx="115" cy="88" r="3"/>
+  </g>
+  <path d="M11 12l4-2m98 2 4-2M11 89l4-2m98 2 4-2" stroke="#604027"/>
+</svg>

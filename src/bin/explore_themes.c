@@ -22,6 +22,7 @@ const Explore_Theme explore_themes[EXPLORE_THEME_COUNT] = {
    { "valve", "Valve" },
    { "matrix", "Matrix" },
    { "tape-deck", "Tape Deck" },
+   { "steampunk", "Steampunk" },
 };
 
 typedef struct

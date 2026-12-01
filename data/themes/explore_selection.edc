@@ -163,7 +163,7 @@ group { name: "elm/gengrid/item/explore/default";
    parts {
       part { name: "surface"; type: RECT; scale: 1;
          description { state: "default" 0.0; offset_scale: 1;
-#ifdef EXPLORE_RETRO
+#if defined(EXPLORE_RETRO) || defined(EXPLORE_GRID_TEXTURE)
             color: 0 0 0 0;
 #else
             color: EXPLORE_PANEL;

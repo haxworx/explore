@@ -666,9 +666,11 @@ explore_pane_render_items(Explore_Pane *pane, Eina_Bool preserve_state)
      {
         static const int widths[] = { 115, 155, 195 };
         int width, gutter, r, g, b;
-        const char *panel, *padding;
+        const char *panel, *padding, *grid_style;
 
         pane->items = elm_gengrid_add(pane->box);
+        grid_style = elm_layout_data_get(window->layout, "grid_style");
+        if (grid_style) elm_object_style_set(pane->items, grid_style);
         width = widths[window->settings.icon_size[EXPLORE_ICONS]];
         panel = window->widget_theme ? elm_layout_data_get(window->layout, "panel") : NULL;
         padding = window->widget_theme ? elm_layout_data_get(window->layout, "icon_gutter") : NULL;

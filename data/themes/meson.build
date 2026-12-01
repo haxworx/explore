@@ -52,3 +52,4 @@ endforeach
 subdir('valve')
 subdir('matrix')
 subdir('tape-deck')
+subdir('steampunk')

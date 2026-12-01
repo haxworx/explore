@@ -20,17 +20,27 @@
 group { name: "elm/scroller/base/default";
    alias: "elm/list/base/default";
    alias: "elm/genlist/base/default";
+#ifndef EXPLORE_GRID_TEXTURE
    alias: "elm/gengrid/base/default";
+   alias: "elm/gengrid/base/explore/rails";
+#endif
    alias: "elm/genscroller/base/default";
    alias: "elm/scroller/base/explore/rails";
    alias: "elm/genlist/base/explore/rails";
-   alias: "elm/gengrid/base/explore/rails";
    alias: "elm/list/base/explore/rails";
    data.item: "focus_highlight" "on";
    parts {
       part { name: "bg"; type: RECT; mouse_events: 0;
          description { state: "default" 0.0; color_class: "/bg/normal/scroller/base"; }
       }
+#ifdef EXPLORE_SCROLLER_TEXTURE
+      part { name: "texture"; type: IMAGE; mouse_events: 0;
+         description { state: "default" 0.0;
+            image.normal: EXPLORE_SCROLLER_TEXTURE;
+            fill.type: TILE;
+         }
+      }
+#endif
       part { name: "viewport"; type: RECT; mouse_events: 0;
          description { state: "default" 0.0; }
       }
@@ -58,6 +68,18 @@ group { name: "elm/scroller/base/default";
       EXPLORE_SCROLL_PROGRAMS("hbar", -1.0 0.0, 1.0 0.0)
    }
 }
+
+#ifdef EXPLORE_GRID_TEXTURE
+group { name: "elm/gengrid/base/default";
+   alias: "elm/gengrid/base/explore/rails";
+   inherit: "elm/scroller/base/default";
+   parts {
+      part { name: "texture";
+         description { state: "default" 0.0; image.normal: EXPLORE_GRID_TEXTURE; }
+      }
+   }
+}
+#endif
 
 #undef EXPLORE_SCROLL_PARTS
 #undef EXPLORE_SCROLL_PROGRAMS

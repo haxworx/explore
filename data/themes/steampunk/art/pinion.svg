@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#ffe2aa"/><stop offset=".43" stop-color="#ba6941"/><stop offset="1" stop-color="#5c2b1c"/></linearGradient></defs>
+  <path d="M88.80,33.93 90.84,40.20 98.27,41.58 98.27,58.42 90.84,59.80 88.80,66.07 85.81,71.94 90.09,78.18 78.18,90.09 71.94,85.81 66.07,88.80 59.80,90.84 58.42,98.27 41.58,98.27 40.20,90.84 33.93,88.80 28.06,85.81 21.82,90.09 9.91,78.18 14.19,71.94 11.20,66.07 9.16,59.80 1.73,58.42 1.73,41.58 9.16,40.20 11.20,33.93 14.19,28.06 9.91,21.82 21.82,9.91 28.06,14.19 33.93,11.20 40.20,9.16 41.58,1.73 58.42,1.73 59.80,9.16 66.07,11.20 71.94,14.19 78.18,9.91 90.09,21.82 85.81,28.06Z M23 50a27 27 0 1 0 54 0a27 27 0 1 0-54 0Z" fill-rule="evenodd" fill="url(#metal)" stroke="#4d2b18" stroke-width="1.5"/>
+  <path d="M45 48L43 16H57L55 48Z" fill="url(#metal)" stroke="#4d2c19" transform="rotate(0 50 50)"/><path d="M45 48L43 16H57L55 48Z" fill="url(#metal)" stroke="#4d2c19" transform="rotate(72 50 50)"/><path d="M45 48L43 16H57L55 48Z" fill="url(#metal)" stroke="#4d2c19" transform="rotate(144 50 50)"/><path d="M45 48L43 16H57L55 48Z" fill="url(#metal)" stroke="#4d2c19" transform="rotate(216 50 50)"/><path d="M45 48L43 16H57L55 48Z" fill="url(#metal)" stroke="#4d2c19" transform="rotate(288 50 50)"/>
+  <circle cx="50" cy="50" r="35" fill="none" stroke="#ffe2aa" stroke-opacity=".55"/>
+  <circle cx="50" cy="50" r="29" fill="none" stroke="#492b1a"/>
+  <circle cx="50" cy="50" r="12" fill="url(#metal)" stroke="#4d2c19" stroke-width="2"/>
+  <path d="M44 50h12" stroke="#3e2719" stroke-width="2" stroke-linecap="round"/>
+</svg>
